@@ -1,0 +1,299 @@
+
+"use client";
+
+import Image from "next/image";
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
+import { useState, type FormEvent } from "react";
+import {
+    Menu,
+    X,
+    Search,
+    UserRound,
+    LayoutDashboard,
+    LogOut,
+    Sparkles,
+} from "lucide-react";
+
+type UserRole = "buyer" | "seller" | "admin";
+
+interface NavbarUser {
+    name: string;
+    email?: string;
+    role: UserRole;
+}
+
+interface NavbarProps {
+    user?: NavbarUser | null;
+    onLogout?: () => void | Promise<void>;
+}
+
+const navLinks = [
+    { name: "Home", href: "/" },
+    { name: "Explore Products", href: "/products" },
+    { name: "Become a Seller", href: "/become-a-seller" },
+];
+
+const dashboardRoutes: Record<UserRole, string> = {
+    buyer: "/dashboard/buyer",
+    seller: "/dashboard/seller",
+    admin: "/dashboard/admin",
+};
+
+export default function Navbar({
+    user = null,
+    onLogout,
+}: NavbarProps) {
+    const pathname = usePathname();
+    const router = useRouter();
+
+    const [menuOpen, setMenuOpen] = useState(false);
+    const [searchQuery, setSearchQuery] = useState("");
+
+    const handleSearch = (e: FormEvent<HTMLFormElement>) => {
+        e.preventDefault();
+
+        const query = searchQuery.trim();
+
+        if (!query) return;
+
+        router.push(`/products?search=${encodeURIComponent(query)}`);
+        setMenuOpen(false);
+    };
+
+    const isActive = (href: string) => {
+        if (href === "/") return pathname === "/";
+        return pathname === href || pathname.startsWith(`${href}/`);
+    };
+
+    const handleNavigation = () => {
+        setMenuOpen(false);
+    };
+
+    const handleLogout = async () => {
+        setMenuOpen(false);
+        await onLogout?.();
+    };
+
+    return (
+        <header className="sticky top-0 z-50 px-4 pt-4 sm:px-6">
+
+            {/* Floating Navbar */}
+            <div className="mx-auto max-w-[1500px] rounded-2xl border border-[#E8CFF0] bg-[#FDF5F3]/95 shadow-[0_8px_30px_rgba(64,16,71,0.08)] backdrop-blur-xl">
+
+                <div className="flex h-[68px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+
+                    {/* Logo */}
+                    <Link
+                        href="/"
+                        onClick={handleNavigation}
+                        className="group flex shrink-0 items-center gap-2"
+                    >
+                        <Image
+                            src="/image/logo.png"
+                            alt="PixelMart Logo"
+                            width={140}
+                            height={40}
+                        />
+                    </Link>
+
+                    {/* Desktop Navigation */}
+                    <nav className="hidden items-center gap-1 xl:flex">
+                        {navLinks.map((link) => (
+                            <Link
+                                key={link.href}
+                                href={link.href}
+                                className={`relative rounded-full px-4 py-2 text-[13px] font-semibold transition-all duration-300 ${isActive(link.href)
+                                    ? "bg-[#401047] text-white shadow-md"
+                                    : "text-[#401047] hover:bg-[#E8CFF0]"
+                                    }`}
+                            >
+                                {link.name}
+
+                                {isActive(link.href) && (
+                                    <span className="absolute -bottom-2 left-1/2 h-1 w-7 -translate-x-1/2 rounded-full bg-[#D9A94A]" />
+                                )}
+                            </Link>
+                        ))}
+                    </nav>
+
+                    {/* Desktop Search */}
+                    <form
+                        onSubmit={handleSearch}
+                        className="hidden w-full max-w-[220px] items-center rounded-full border border-[#E8CFF0] bg-white px-4 py-2.5 transition-all focus-within:border-[#8F51EA] focus-within:ring-2 focus-within:ring-[#E8CFF0] xl:flex"
+                    >
+                        <Search
+                            size={17}
+                            className="shrink-0 text-[#59349A]"
+                        />
+
+                        <input
+                            type="text"
+                            value={searchQuery}
+                            onChange={(e) => setSearchQuery(e.target.value)}
+                            placeholder="Search products..."
+                            className="ml-2 w-full bg-transparent text-xs text-[#401047] outline-none placeholder:text-[#A18BA5]"
+                        />
+                    </form>
+
+                    {/* Desktop Authentication */}
+                    <div className="hidden items-center gap-2 xl:flex">
+
+                        {user ? (
+                            <>
+                                <Link
+                                    href={dashboardRoutes[user.role]}
+                                    className="flex items-center gap-2 rounded-full px-4 py-2 text-[13px] font-semibold text-[#401047] transition hover:bg-[#E8CFF0]"
+                                >
+                                    <LayoutDashboard size={17} />
+                                    Dashboard
+                                </Link>
+
+                                <Link
+                                    href={`${dashboardRoutes[user.role]}/profile`}
+                                    className="flex h-9 w-9 items-center justify-center rounded-full border border-[#E8CFF0] bg-white text-[#401047] transition hover:bg-[#E8CFF0]"
+                                    title="Profile"
+                                >
+                                    <UserRound size={17} />
+                                </Link>
+
+                                <button
+                                    onClick={handleLogout}
+                                    className="flex items-center gap-2 rounded-full bg-[#401047] px-5 py-2.5 text-[13px] font-semibold text-white transition hover:bg-[#59349A]"
+                                >
+                                    <LogOut size={16} />
+                                    Logout
+                                </button>
+                            </>
+                        ) : (
+                            <>
+                                <Link
+                                    href="/login"
+                                    className="rounded-full px-5 py-2.5 text-[13px] font-semibold text-[#401047] transition hover:bg-[#E8CFF0]"
+                                >
+                                    Login
+                                </Link>
+
+                                <Link
+                                    href="/register"
+                                    className="rounded-full bg-[#401047] px-6 py-2.5 text-[13px] font-semibold text-white shadow-md transition hover:-translate-y-0.5 hover:bg-[#59349A] hover:shadow-lg"
+                                >
+                                    Register
+                                </Link>
+                            </>
+                        )}
+                    </div>
+
+                    {/* Mobile Menu Button */}
+                    <button
+                        onClick={() => setMenuOpen(!menuOpen)}
+                        className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#401047] text-white transition hover:bg-[#59349A] xl:hidden"
+                        aria-label={menuOpen ? "Close menu" : "Open menu"}
+                        aria-expanded={menuOpen}
+                    >
+                        {menuOpen ? <X size={21} /> : <Menu size={21} />}
+                    </button>
+                </div>
+
+                {/* Mobile Navigation */}
+                {menuOpen && (
+                    <div className="border-t border-[#E8CFF0] px-4 py-5 sm:px-6 xl:hidden">
+
+                        <nav className="flex flex-col gap-2">
+                            {navLinks.map((link) => (
+                                <Link
+                                    key={link.href}
+                                    href={link.href}
+                                    onClick={handleNavigation}
+                                    className={`rounded-xl px-4 py-3 text-sm font-semibold transition ${isActive(link.href)
+                                        ? "bg-[#401047] text-white"
+                                        : "text-[#401047] hover:bg-[#E8CFF0]"
+                                        }`}
+                                >
+                                    {link.name}
+                                </Link>
+                            ))}
+                        </nav>
+
+                        {/* Mobile Search */}
+                        <form
+                            onSubmit={handleSearch}
+                            className="mt-4 flex items-center rounded-xl border border-[#E8CFF0] bg-white px-4 py-3"
+                        >
+                            <Search size={18} className="text-[#59349A]" />
+
+                            <input
+                                type="text"
+                                value={searchQuery}
+                                onChange={(e) => setSearchQuery(e.target.value)}
+                                placeholder="Search products..."
+                                className="ml-3 w-full bg-transparent text-sm text-[#401047] outline-none"
+                            />
+                        </form>
+
+                        {/* Mobile Authentication */}
+                        <div className="mt-5 flex flex-col gap-3 border-t border-[#E8CFF0] pt-5">
+
+                            {user ? (
+                                <>
+                                    <Link
+                                        href={dashboardRoutes[user.role]}
+                                        onClick={handleNavigation}
+                                        className="flex items-center gap-3 rounded-xl bg-[#E8CFF0] px-4 py-3 font-semibold text-[#401047]"
+                                    >
+                                        <LayoutDashboard size={19} />
+                                        Dashboard
+
+                                        <span className="ml-auto text-xs capitalize text-[#59349A]">
+                                            {user.role}
+                                        </span>
+                                    </Link>
+
+                                    <Link
+                                        href={`${dashboardRoutes[user.role]}/profile`}
+                                        onClick={handleNavigation}
+                                        className="flex items-center gap-3 rounded-xl px-4 py-3 font-semibold text-[#401047] hover:bg-[#E8CFF0]"
+                                    >
+                                        <UserRound size={19} />
+                                        Profile
+                                    </Link>
+
+                                    <button
+                                        onClick={handleLogout}
+                                        className="flex items-center justify-center gap-2 rounded-xl bg-[#401047] px-5 py-3 font-semibold text-white transition hover:bg-[#59349A]"
+                                    >
+                                        <LogOut size={18} />
+                                        Logout
+                                    </button>
+                                </>
+                            ) : (
+                                <>
+                                    <Link
+                                        href="/login"
+                                        onClick={handleNavigation}
+                                        className="rounded-xl border border-[#401047] px-5 py-3 text-center font-semibold text-[#401047] transition hover:bg-[#E8CFF0]"
+                                    >
+                                        Login
+                                    </Link>
+
+                                    <Link
+                                        href="/register"
+                                        onClick={handleNavigation}
+                                        className="rounded-xl bg-[#401047] px-5 py-3 text-center font-semibold text-white transition hover:bg-[#59349A]"
+                                    >
+                                        Register
+                                    </Link>
+                                </>
+                            )}
+                        </div>
+
+                        <div className="mt-5 flex items-center justify-center gap-2 text-xs text-[#8B6B91]">
+                            <Sparkles size={14} className="text-[#D9A94A]" />
+                            Discover something creative with PixelMart
+                        </div>
+                    </div>
+                )}
+            </div>
+        </header >
+    );
+}
