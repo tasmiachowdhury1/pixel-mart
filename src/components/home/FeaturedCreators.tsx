@@ -54,34 +54,36 @@ export default function FeaturedCreators() {
             <div className="mx-auto max-w-7xl">
 
                 {/* Section Heading */}
-                <div className="mb-12 flex flex-col justify-between gap-6 sm:flex-row sm:items-end">
-                    <div>
-                        <span className="mb-4 inline-flex items-center gap-2 rounded-full bg-[#E8CFF0] px-4 py-2 text-xs font-bold uppercase tracking-[2px] text-[#59349A]">
+                <div className="mb-12">
+                    <div className="mx-auto max-w-2xl text-center">
+                        <span className="mb-4 inline-flex items-center gap-2 rounded-full border border-[#E8CFF0] bg-white px-4 py-2 text-sm font-semibold text-[#59349A]">
                             <Sparkles size={14} />
                             Meet The Creators
                         </span>
 
-                        <h2 className="text-3xl font-bold text-[#401047] sm:text-4xl">
+                        <h2 className="text-3xl font-bold tracking-tight text-[#401047] sm:text-4xl lg:text-5xl">
                             Discover Our{" "}
-                            <span className="text-[#8F51EA]">
+                            <span className="text-[#D9A94A]">
                                 Featured Creators
                             </span>
                         </h2>
 
-                        <p className="mt-4 max-w-xl text-sm leading-7 text-[#77718B] sm:text-base">
+                        <p className="mt-4 text-base leading-7 text-[#77718B] sm:text-lg">
                             Meet the talented people behind the digital
                             products you love. Explore their creativity
                             and discover something inspiring.
                         </p>
                     </div>
 
-                    <Link
-                        href="/creators"
-                        className="inline-flex items-center gap-2 text-sm font-bold text-[#59349A] transition-colors hover:text-[#BE3984]"
-                    >
-                        Explore Creators
-                        <ArrowRight size={18} />
-                    </Link>
+                    <div className="mt-6 text-center">
+                        <Link
+                            href="/creators"
+                            className="inline-flex items-center gap-2 text-sm font-bold text-[#59349A] transition-colors hover:text-[#BE3984]"
+                        >
+                            Explore Creators
+                            <ArrowRight size={18} />
+                        </Link>
+                    </div>
                 </div>
 
                 {/* Loading */}

@@ -44,19 +44,19 @@ export default function WhyChooseUs() {
             <div className="mx-auto max-w-7xl">
 
                 {/* Heading */}
-                <div className="mx-auto mb-14 max-w-2xl text-center">
-                    <span className="mb-4 inline-block rounded-full bg-[#E8CFF0] px-4 py-2 text-xs font-bold uppercase tracking-[2px] text-[#59349A]">
+                <div className="mx-auto mb-12 max-w-2xl text-center">
+                    <span className="mb-4 inline-block rounded-full border border-[#E8CFF0] bg-white px-4 py-2 text-sm font-semibold text-[#59349A]">
                         The PixelMart Difference
                     </span>
 
-                    <h2 className="text-3xl font-bold leading-tight text-[#401047] sm:text-4xl">
+                    <h2 className="text-3xl font-bold tracking-tight text-[#401047] sm:text-4xl lg:text-5xl">
                         Why Choose{" "}
-                        <span className="text-[#8F51EA]">
+                        <span className="text-[#D9A94A]">
                             PixelMart?
                         </span>
                     </h2>
 
-                    <p className="mt-4 text-sm leading-7 text-[#77718B] sm:text-base">
+                    <p className="mt-4 text-base leading-7 text-[#77718B] sm:text-lg">
                         Everything you need to discover creative digital
                         resources or turn your creativity into income.
                     </p>

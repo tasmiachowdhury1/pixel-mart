@@ -72,7 +72,7 @@ export default function Categories() {
 
                     <h2 className="text-3xl font-bold tracking-tight text-[#401047] sm:text-4xl lg:text-5xl">
                         Find the Perfect
-                        <span className="text-[#8F51EA]"> Digital Assets</span>
+                        <span className="text-[#D9A94A]"> Digital Assets</span>
                     </h2>
 
                     <p className="mt-4 text-base leading-7 text-[#77718B] sm:text-lg">

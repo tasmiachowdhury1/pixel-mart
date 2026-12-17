@@ -53,32 +53,34 @@ export default function FeaturedProducts() {
             <div className="mx-auto max-w-7xl">
 
                 {/* Section Heading */}
-                <div className="mb-12 flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
-                    <div>
-                        <p className="mb-3 text-sm font-semibold uppercase tracking-[3px] text-[#8F51EA]">
+                <div className="mb-12">
+                    <div className="mx-auto max-w-2xl text-center">
+                        <span className="mb-4 inline-block rounded-full border border-[#E8CFF0] bg-white px-4 py-2 text-sm font-semibold text-[#59349A]">
                             Handpicked for you
-                        </p>
+                        </span>
 
-                        <h2 className="text-3xl font-bold text-[#401047] sm:text-4xl">
-                            Featured Products
+                        <h2 className="text-3xl font-bold tracking-tight text-[#401047] sm:text-4xl lg:text-5xl">
+                            Featured <span className="text-[#D9A94A]">Products</span>
                         </h2>
 
-                        <p className="mt-3 max-w-xl text-sm leading-7 text-[#77718B] sm:text-base">
+                        <p className="mt-4 text-base leading-7 text-[#77718B] sm:text-lg">
                             Explore popular digital products selected to
                             inspire your next creative project.
                         </p>
                     </div>
 
-                    <Link
-                        href="/products"
-                        className="group inline-flex w-fit items-center gap-2 font-semibold text-[#59349A] transition hover:text-[#BE3984]"
-                    >
-                        Explore All Products
-                        <ArrowRight
-                            size={18}
-                            className="transition-transform group-hover:translate-x-1"
-                        />
-                    </Link>
+                    <div className="mt-6 text-center">
+                        <Link
+                            href="/products"
+                            className="group inline-flex w-fit items-center gap-2 font-semibold text-[#59349A] transition hover:text-[#BE3984]"
+                        >
+                            Explore All Products
+                            <ArrowRight
+                                size={18}
+                                className="transition-transform group-hover:translate-x-1"
+                            />
+                        </Link>
+                    </div>
                 </div>
 
                 {/* Loading State */}

@@ -52,18 +52,18 @@ export default function CustomerReviews() {
             <div className="mx-auto max-w-7xl">
 
                 {/* Heading */}
-                <div className="mx-auto mb-14 max-w-2xl text-center">
-                    <span className="inline-flex items-center gap-2 rounded-full border border-[#e2c0ee] bg-[#fae4de] px-4 py-2 text-sm font-semibold text-[#59349A]">
+                <div className="mx-auto mb-12 max-w-2xl text-center">
+                    <span className="mb-4 inline-flex items-center gap-2 rounded-full border border-[#E8CFF0] bg-white px-4 py-2 text-sm font-semibold text-[#59349A]">
                         <MessageSquareQuote size={16} />
                         Customer Stories
                     </span>
 
-                    <h2 className="mt-5 text-3xl font-extrabold text-[#401047] md:text-5xl">
+                    <h2 className="text-3xl font-bold tracking-tight text-[#401047] sm:text-4xl lg:text-5xl">
                         Loved by Our
-                        <span className="text-[#8F51EA]"> Community</span>
+                        <span className="text-[#D9A94A]"> Community</span>
                     </h2>
 
-                    <p className="mt-5 text-base leading-7 text-[#77718B]">
+                    <p className="mt-4 text-base leading-7 text-[#77718B] sm:text-lg">
                         Discover what our customers say about their
                         experience with PixelMart and the products
                         they love.
