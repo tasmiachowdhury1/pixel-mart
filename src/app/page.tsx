@@ -1,4 +1,5 @@
 import Categories from "@/components/home/categories";
+import FeaturedCreators from "@/components/home/FeaturedCreators";
 import FeaturedProducts from "@/components/home/FeaturedProducts";
 import TrendingProducts from "@/components/home/TrendingProducts";
 import WhyChooseUs from "@/components/home/WhyChooseUs";
@@ -12,6 +13,7 @@ export default function Home() {
       <Categories />
       <FeaturedProducts />
       <TrendingProducts />
+      <FeaturedCreators />
       <WhyChooseUs />
     </main>
   );

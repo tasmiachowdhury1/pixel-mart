@@ -13,6 +13,7 @@ import {
     LayoutDashboard,
     LogOut,
     Sparkles,
+    Users,
 } from "lucide-react";
 
 type UserRole = "buyer" | "seller" | "admin";
@@ -31,6 +32,7 @@ interface NavbarProps {
 const navLinks = [
     { name: "Home", href: "/" },
     { name: "Explore Products", href: "/products" },
+    { name: "Explore Creators", href: "/creators" },
     { name: "Become a Seller", href: "/become-a-seller" },
 ];
 
@@ -77,8 +79,6 @@ export default function Navbar({
 
     return (
         <header className="sticky top-0 z-50 bg-transparent px-4 pt-4 pb-2 sm:px-6">
-
-            {/* Floating Navbar */}
             <div className="mx-auto max-w-[1500px] overflow-hidden rounded-2xl border border-[#E8CFF0] bg-[#FDF5F3] shadow-[0_8px_30px_rgba(64,16,71,0.09)]">
 
                 <div className="flex h-[68px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
@@ -104,8 +104,8 @@ export default function Navbar({
                                 key={link.href}
                                 href={link.href}
                                 className={`relative rounded-full px-4 py-2 text-[13px] font-semibold transition-all duration-300 ${isActive(link.href)
-                                    ? "bg-[#401047] text-white shadow-md"
-                                    : "text-[#401047] hover:bg-[#E8CFF0]"
+                                        ? "bg-[#401047] text-white shadow-md"
+                                        : "text-[#401047] hover:bg-[#E8CFF0]"
                                     }`}
                             >
                                 {link.name}
@@ -122,10 +122,7 @@ export default function Navbar({
                         onSubmit={handleSearch}
                         className="hidden w-full max-w-[220px] items-center rounded-full border border-[#E8CFF0] bg-white/80 px-4 py-2.5 transition-all focus-within:border-[#8F51EA] focus-within:ring-2 focus-within:ring-[#E8CFF0] xl:flex"
                     >
-                        <Search
-                            size={17}
-                            className="shrink-0 text-[#59349A]"
-                        />
+                        <Search size={17} className="shrink-0 text-[#59349A]" />
 
                         <input
                             type="text"
@@ -197,7 +194,6 @@ export default function Navbar({
                 {/* Mobile Navigation */}
                 {menuOpen && (
                     <div className="border-t border-[#E8CFF0] bg-[#FDF5F3] px-4 py-5 sm:px-6 xl:hidden">
-
                         <nav className="flex flex-col gap-2">
                             {navLinks.map((link) => (
                                 <Link
@@ -205,8 +201,8 @@ export default function Navbar({
                                     href={link.href}
                                     onClick={handleNavigation}
                                     className={`rounded-xl px-4 py-3 text-sm font-semibold transition ${isActive(link.href)
-                                        ? "bg-[#401047] text-white"
-                                        : "text-[#401047] hover:bg-[#E8CFF0]"
+                                            ? "bg-[#401047] text-white"
+                                            : "text-[#401047] hover:bg-[#E8CFF0]"
                                         }`}
                                 >
                                     {link.name}
@@ -219,10 +215,7 @@ export default function Navbar({
                             onSubmit={handleSearch}
                             className="mt-4 flex items-center rounded-xl border border-[#E8CFF0] bg-white/80 px-4 py-3"
                         >
-                            <Search
-                                size={18}
-                                className="text-[#59349A]"
-                            />
+                            <Search size={18} className="text-[#59349A]" />
 
                             <input
                                 type="text"
@@ -289,10 +282,7 @@ export default function Navbar({
                         </div>
 
                         <div className="mt-5 flex items-center justify-center gap-2 text-xs text-[#8B6B91]">
-                            <Sparkles
-                                size={14}
-                                className="text-[#D9A94A]"
-                            />
+                            <Sparkles size={14} className="text-[#D9A94A]" />
                             Discover something creative with PixelMart
                         </div>
                     </div>
