@@ -76,10 +76,10 @@ export default function Navbar({
     };
 
     return (
-        <header className="sticky top-0 z-50 px-4 pt-4 sm:px-6">
+        <header className="sticky top-0 z-50 bg-transparent px-4 pt-4 pb-2 sm:px-6">
 
             {/* Floating Navbar */}
-            <div className="mx-auto max-w-[1500px] rounded-2xl border border-[#E8CFF0] bg-[#FDF5F3]/95 shadow-[0_8px_30px_rgba(64,16,71,0.08)] backdrop-blur-xl">
+            <div className="mx-auto max-w-[1500px] overflow-hidden rounded-2xl border border-[#E8CFF0] bg-[#FDF5F3] shadow-[0_8px_30px_rgba(64,16,71,0.09)]">
 
                 <div className="flex h-[68px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
 
@@ -87,13 +87,15 @@ export default function Navbar({
                     <Link
                         href="/"
                         onClick={handleNavigation}
-                        className="group flex shrink-0 items-center gap-2"
+                        className="group flex shrink-0 items-center transition-transform duration-300 hover:scale-105"
                     >
                         <Image
                             src="/image/logo.png"
                             alt="PixelMart Logo"
                             width={140}
                             height={40}
+                            priority
+                            className="h-10 w-auto object-contain"
                         />
                     </Link>
 
@@ -120,7 +122,7 @@ export default function Navbar({
                     {/* Desktop Search */}
                     <form
                         onSubmit={handleSearch}
-                        className="hidden w-full max-w-[220px] items-center rounded-full border border-[#E8CFF0] bg-white px-4 py-2.5 transition-all focus-within:border-[#8F51EA] focus-within:ring-2 focus-within:ring-[#E8CFF0] xl:flex"
+                        className="hidden w-full max-w-[220px] items-center rounded-full border border-[#E8CFF0] bg-white/80 px-4 py-2.5 transition-all focus-within:border-[#8F51EA] focus-within:ring-2 focus-within:ring-[#E8CFF0] xl:flex"
                     >
                         <Search
                             size={17}
@@ -138,7 +140,6 @@ export default function Navbar({
 
                     {/* Desktop Authentication */}
                     <div className="hidden items-center gap-2 xl:flex">
-
                         {user ? (
                             <>
                                 <Link
@@ -151,7 +152,7 @@ export default function Navbar({
 
                                 <Link
                                     href={`${dashboardRoutes[user.role]}/profile`}
-                                    className="flex h-9 w-9 items-center justify-center rounded-full border border-[#E8CFF0] bg-white text-[#401047] transition hover:bg-[#E8CFF0]"
+                                    className="flex h-9 w-9 items-center justify-center rounded-full border border-[#E8CFF0] bg-white/80 text-[#401047] transition hover:bg-[#E8CFF0]"
                                     title="Profile"
                                 >
                                     <UserRound size={17} />
@@ -197,7 +198,7 @@ export default function Navbar({
 
                 {/* Mobile Navigation */}
                 {menuOpen && (
-                    <div className="border-t border-[#E8CFF0] px-4 py-5 sm:px-6 xl:hidden">
+                    <div className="border-t border-[#E8CFF0] bg-[#FDF5F3] px-4 py-5 sm:px-6 xl:hidden">
 
                         <nav className="flex flex-col gap-2">
                             {navLinks.map((link) => (
@@ -218,9 +219,12 @@ export default function Navbar({
                         {/* Mobile Search */}
                         <form
                             onSubmit={handleSearch}
-                            className="mt-4 flex items-center rounded-xl border border-[#E8CFF0] bg-white px-4 py-3"
+                            className="mt-4 flex items-center rounded-xl border border-[#E8CFF0] bg-white/80 px-4 py-3"
                         >
-                            <Search size={18} className="text-[#59349A]" />
+                            <Search
+                                size={18}
+                                className="text-[#59349A]"
+                            />
 
                             <input
                                 type="text"
@@ -233,7 +237,6 @@ export default function Navbar({
 
                         {/* Mobile Authentication */}
                         <div className="mt-5 flex flex-col gap-3 border-t border-[#E8CFF0] pt-5">
-
                             {user ? (
                                 <>
                                     <Link
@@ -288,12 +291,15 @@ export default function Navbar({
                         </div>
 
                         <div className="mt-5 flex items-center justify-center gap-2 text-xs text-[#8B6B91]">
-                            <Sparkles size={14} className="text-[#D9A94A]" />
+                            <Sparkles
+                                size={14}
+                                className="text-[#D9A94A]"
+                            />
                             Discover something creative with PixelMart
                         </div>
                     </div>
                 )}
             </div>
-        </header >
+        </header>
     );
 }
