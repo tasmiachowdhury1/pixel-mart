@@ -167,7 +167,7 @@ export default function Hero() {
                         </div>
 
                         {/* Featured Product */}
-                        <div className="relative mt-5 overflow-hidden rounded-2xl bg-[#401047] p-5 sm:p-7">
+                        <div className="relative mt-5 overflow-hidden rounded-2xl   bg-[#401047] p-5 sm:p-7">
 
                             <div className="absolute -right-10 -top-16 h-48 w-48 rounded-full border-[30px] border-white/10" />
 

@@ -1,3 +1,4 @@
+import CallToAction from "@/components/home/CallToAction";
 import Categories from "@/components/home/categories";
 import CustomerReviews from "@/components/home/CustomerReviews";
 import FeaturedCreators from "@/components/home/FeaturedCreators";
@@ -19,6 +20,7 @@ export default function Home() {
       <WhyChooseUs />
       <HowItWorks />
       <CustomerReviews />
+      <CallToAction />
     </main>
   );
 }
