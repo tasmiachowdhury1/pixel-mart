@@ -3,7 +3,7 @@
 
 import Image from "next/image";
 import { useEffect, useState } from "react";
-import { Star, MessageSquareQuote, Quote } from "lucide-react";
+import { Star, MessageSquareQuote } from "lucide-react";
 
 interface Review {
     _id: string;
@@ -50,16 +50,21 @@ export default function CustomerReviews() {
     return (
         <section className="relative overflow-hidden bg-[#FDF5F3] px-6 py-20 md:py-24">
 
-            {/* Decoration: oversized quote marks */}
-            <Quote
-                size={170}
-                strokeWidth={1.5}
-                className="pointer-events-none absolute -left-8 top-20 text-[#E8CFF0] opacity-80"
+            {/* Decoration: soft halo + gold glow */}
+            <div className="pointer-events-none absolute left-1/2 top-0 h-72 w-[680px] -translate-x-1/2 rounded-full bg-[#E8CFF0]/55 blur-3xl" />
+            <div className="pointer-events-none absolute -right-20 bottom-8 h-56 w-56 rounded-full bg-[#D9A94A]/12 blur-3xl" />
+            <div className="pointer-events-none absolute -left-16 top-1/3 h-44 w-44 rounded-full bg-[#8F51EA]/10 blur-3xl" />
+
+            {/* Accent stars */}
+            <Star
+                size={20}
+                fill="#D9A94A"
+                className="pointer-events-none absolute left-8 top-44 text-[#D9A94A] opacity-60"
             />
-            <Quote
-                size={120}
-                strokeWidth={1.5}
-                className="pointer-events-none absolute -right-6 bottom-28 rotate-180 text-[#D9A94A]/30"
+            <Star
+                size={13}
+                fill="#D9A94A"
+                className="pointer-events-none absolute right-12 bottom-52 text-[#D9A94A] opacity-50"
             />
 
             <div className="relative mx-auto max-w-7xl">
