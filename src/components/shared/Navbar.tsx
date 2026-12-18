@@ -13,7 +13,6 @@ import {
     LayoutDashboard,
     LogOut,
     Sparkles,
-    Users,
 } from "lucide-react";
 
 type UserRole = "buyer" | "seller" | "admin";
@@ -27,6 +26,18 @@ interface NavbarUser {
 interface NavbarProps {
     user?: NavbarUser | null;
     onLogout?: () => void | Promise<void>;
+}
+
+interface SearchProduct {
+    _id: string;
+    name: string;
+    slug: string;
+}
+
+interface SearchApiResponse {
+    success: boolean;
+    products: SearchProduct[];
+    message?: string;
 }
 
 const navLinks = [
@@ -51,16 +62,56 @@ export default function Navbar({
 
     const [menuOpen, setMenuOpen] = useState(false);
     const [searchQuery, setSearchQuery] = useState("");
+    const [searching, setSearching] = useState(false);
+    const [searchError, setSearchError] = useState("");
 
-    const handleSearch = (e: FormEvent<HTMLFormElement>) => {
+    const handleSearch = async (e: FormEvent<HTMLFormElement>) => {
         e.preventDefault();
 
         const query = searchQuery.trim();
 
-        if (!query) return;
+        if (!query || searching) return;
 
-        router.push(`/products?search=${encodeURIComponent(query)}`);
-        setMenuOpen(false);
+        try {
+            setSearching(true);
+            setSearchError("");
+
+            const response = await fetch(
+                `${process.env.NEXT_PUBLIC_API_URL}/api/products?search=${encodeURIComponent(query)}&page=1&limit=10`
+            );
+
+            const data: SearchApiResponse = await response.json();
+
+            if (!response.ok || !data.success) {
+                throw new Error(data.message || "Failed to search products");
+            }
+
+            if (!data.products || data.products.length === 0) {
+                setSearchError("No matching products found.");
+                return;
+            }
+
+            const exactMatch = data.products.find(
+                (product) =>
+                    product.name.toLowerCase() === query.toLowerCase() ||
+                    product.slug.toLowerCase() === query.toLowerCase()
+            );
+
+            const selectedProduct = exactMatch || data.products[0];
+
+            setSearchQuery("");
+            setMenuOpen(false);
+            router.push(`/products/${selectedProduct._id}`);
+        } catch (error) {
+            console.error("Product search failed:", error);
+            setSearchError(
+                error instanceof Error
+                    ? error.message
+                    : "Something went wrong. Please try again."
+            );
+        } finally {
+            setSearching(false);
+        }
     };
 
     const isActive = (href: string) => {
@@ -118,20 +169,39 @@ export default function Navbar({
                     </nav>
 
                     {/* Desktop Search */}
-                    <form
-                        onSubmit={handleSearch}
-                        className="hidden w-full max-w-[220px] items-center rounded-full border border-[#E8CFF0] bg-white/80 px-4 py-2.5 transition-all focus-within:border-[#8F51EA] focus-within:ring-2 focus-within:ring-[#E8CFF0] xl:flex"
-                    >
-                        <Search size={17} className="shrink-0 text-[#59349A]" />
+                    <div className="hidden w-full max-w-[220px] xl:block">
+                        <form
+                            onSubmit={handleSearch}
+                            className="flex items-center rounded-full border border-[#E8CFF0] bg-white/80 px-4 py-2.5 transition-all focus-within:border-[#8F51EA] focus-within:ring-2 focus-within:ring-[#E8CFF0]"
+                        >
+                            <Search size={17} className="shrink-0 text-[#59349A]" />
 
-                        <input
-                            type="text"
-                            value={searchQuery}
-                            onChange={(e) => setSearchQuery(e.target.value)}
-                            placeholder="Search products..."
-                            className="ml-2 w-full bg-transparent text-xs text-[#401047] outline-none placeholder:text-[#A18BA5]"
-                        />
-                    </form>
+                            <input
+                                type="text"
+                                value={searchQuery}
+                                onChange={(e) => {
+                                    setSearchQuery(e.target.value);
+                                    setSearchError("");
+                                }}
+                                placeholder="Search products..."
+                                className="ml-2 w-full bg-transparent text-xs text-[#401047] outline-none placeholder:text-[#A18BA5]"
+                            />
+
+                            <button
+                                type="submit"
+                                disabled={searching}
+                                className="sr-only"
+                            >
+                                Search
+                            </button>
+                        </form>
+
+                        {searchError && (
+                            <p className="absolute mt-2 rounded-lg bg-white px-3 py-2 text-xs text-red-600 shadow">
+                                {searchError}
+                            </p>
+                        )}
+                    </div>
 
                     {/* Desktop Authentication */}
                     <div className="hidden items-center gap-2 xl:flex">
@@ -220,11 +290,28 @@ export default function Navbar({
                             <input
                                 type="text"
                                 value={searchQuery}
-                                onChange={(e) => setSearchQuery(e.target.value)}
+                                onChange={(e) => {
+                                    setSearchQuery(e.target.value);
+                                    setSearchError("");
+                                }}
                                 placeholder="Search products..."
                                 className="ml-3 w-full bg-transparent text-sm text-[#401047] outline-none"
                             />
+
+                            <button
+                                type="submit"
+                                disabled={searching}
+                                className="text-sm font-semibold text-[#59349A] disabled:opacity-50"
+                            >
+                                {searching ? "..." : "Go"}
+                            </button>
                         </form>
+
+                        {searchError && (
+                            <p className="mt-2 text-sm text-red-600">
+                                {searchError}
+                            </p>
+                        )}
 
                         {/* Mobile Authentication */}
                         <div className="mt-5 flex flex-col gap-3 border-t border-[#E8CFF0] pt-5">
