@@ -3,7 +3,7 @@
 
 import Image from "next/image";
 import { useEffect, useState } from "react";
-import { Star, MessageSquareQuote } from "lucide-react";
+import { Star, MessageSquareQuote, Quote } from "lucide-react";
 
 interface Review {
     _id: string;
@@ -48,8 +48,21 @@ export default function CustomerReviews() {
     }, []);
 
     return (
-        <section className="bg-[#FDF5F3] px-6 py-20 md:py-24">
-            <div className="mx-auto max-w-7xl">
+        <section className="relative overflow-hidden bg-[#FDF5F3] px-6 py-20 md:py-24">
+
+            {/* Decoration: oversized quote marks */}
+            <Quote
+                size={170}
+                strokeWidth={1.5}
+                className="pointer-events-none absolute -left-8 top-20 text-[#E8CFF0] opacity-80"
+            />
+            <Quote
+                size={120}
+                strokeWidth={1.5}
+                className="pointer-events-none absolute -right-6 bottom-28 rotate-180 text-[#D9A94A]/30"
+            />
+
+            <div className="relative mx-auto max-w-7xl">
 
                 {/* Heading */}
                 <div className="mx-auto mb-12 max-w-2xl text-center">

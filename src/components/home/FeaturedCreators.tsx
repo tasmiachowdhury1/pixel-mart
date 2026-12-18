@@ -50,8 +50,27 @@ export default function FeaturedCreators() {
     }, []);
 
     return (
-        <section className="bg-[#FDF5F3] px-5 py-20 sm:px-8 lg:px-16">
-            <div className="mx-auto max-w-7xl">
+        <section className="relative overflow-hidden bg-[#FDF5F3] px-5 py-20 sm:px-8 lg:px-16">
+
+            {/* Decoration: floating sparkles */}
+            <Sparkles
+                size={30}
+                className="pointer-events-none absolute left-5 top-24 text-[#D9A94A]/60"
+            />
+            <Sparkles
+                size={18}
+                className="pointer-events-none absolute right-8 top-36 text-[#8F51EA]/40"
+            />
+            <Sparkles
+                size={38}
+                className="pointer-events-none absolute bottom-24 left-12 text-[#BE3984]/25"
+            />
+            <Sparkles
+                size={22}
+                className="pointer-events-none absolute bottom-20 right-16 text-[#D9A94A]/50"
+            />
+
+            <div className="relative mx-auto max-w-7xl">
 
                 {/* Section Heading */}
                 <div className="mb-12">

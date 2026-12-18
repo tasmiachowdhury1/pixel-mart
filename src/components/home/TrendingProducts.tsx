@@ -49,8 +49,14 @@ export default function TrendingProducts() {
     }, []);
 
     return (
-        <section className="bg-[#FDF5F3] px-5 py-20 sm:px-8 lg:px-16">
-            <div className="mx-auto max-w-7xl">
+        <section className="relative overflow-hidden bg-[#FDF5F3] px-5 py-20 sm:px-8 lg:px-16">
+
+            {/* Decoration: concentric rings */}
+            <div className="pointer-events-none absolute -left-28 -top-24 h-72 w-72 rounded-full border-2 border-[#D9A94A]/40" />
+            <div className="pointer-events-none absolute -left-12 -top-8 h-44 w-44 rounded-full border border-[#8F51EA]/25" />
+            <div className="pointer-events-none absolute -left-40 top-32 h-32 w-32 rounded-full border border-[#E8CFF0]" />
+
+            <div className="relative mx-auto max-w-7xl">
 
                 {/* Heading */}
                 <div className="mb-12">

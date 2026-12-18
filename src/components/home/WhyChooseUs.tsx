@@ -40,8 +40,14 @@ const features = [
 
 export default function WhyChooseUs() {
     return (
-        <section className="bg-[#FDF5F3] px-5 py-20 sm:px-8 lg:px-16">
-            <div className="mx-auto max-w-7xl">
+        <section className="relative overflow-hidden bg-[#FDF5F3] px-5 py-20 sm:px-8 lg:px-16">
+
+            {/* Decoration: rotated diamonds */}
+            <div className="pointer-events-none absolute -right-24 top-28 h-44 w-44 rotate-45 rounded-3xl border-2 border-[#8F51EA]/25" />
+            <div className="pointer-events-none absolute right-44 top-80 h-20 w-20 rotate-45 rounded-2xl border border-[#D9A94A]/50" />
+            <div className="pointer-events-none absolute -left-20 bottom-28 h-36 w-36 rotate-45 rounded-3xl border border-[#E8CFF0]" />
+
+            <div className="relative mx-auto max-w-7xl">
 
                 {/* Heading */}
                 <div className="mx-auto mb-12 max-w-2xl text-center">

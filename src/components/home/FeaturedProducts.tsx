@@ -49,8 +49,13 @@ export default function FeaturedProducts() {
     }, []);
 
     return (
-        <section className="bg-[#FDF5F3] px-5 py-20 sm:px-8 lg:px-16">
-            <div className="mx-auto max-w-7xl">
+        <section className="relative overflow-hidden bg-[#FDF5F3] px-5 py-20 sm:px-8 lg:px-16">
+
+            {/* Decoration: dotted grid */}
+            <div className="pointer-events-none absolute -right-10 -top-10 h-80 w-80 bg-[radial-gradient(#8F51EA_1.5px,transparent_1.5px)] [background-size:22px_22px] opacity-20" />
+            <div className="pointer-events-none absolute bottom-16 left-4 h-20 w-20 rounded-full border border-[#D9A94A]/40" />
+
+            <div className="relative mx-auto max-w-7xl">
 
                 {/* Section Heading */}
                 <div className="mb-12">

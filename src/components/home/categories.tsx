@@ -59,8 +59,9 @@ export default function Categories() {
     return (
         <section className="relative overflow-hidden bg-[#FDF5F3] px-4 py-20 sm:px-6 lg:px-8">
             {/* Decorative backgrounds */}
-            <div className="pointer-events-none absolute -left-24 top-20 h-64 w-64 rounded-full bg-[#E8CFF0]/50 blur-3xl" />
-            <div className="pointer-events-none absolute -right-24 bottom-10 h-64 w-64 rounded-full bg-[#D9A94A]/10 blur-3xl" />
+            <div className="pointer-events-none absolute -right-28 -top-28 h-80 w-80 rounded-full border-2 border-dashed border-[#8F51EA]/25" />
+            <div className="pointer-events-none absolute right-28 top-44 h-16 w-16 rounded-full border border-[#D9A94A]/50" />
+            <div className="pointer-events-none absolute -left-24 bottom-16 h-48 w-48 rounded-full border border-[#E8CFF0]" />
 
             <div className="relative mx-auto max-w-[1400px]">
 

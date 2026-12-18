@@ -40,8 +40,14 @@ const steps = [
 
 const HowItWorks = () => {
     return (
-        <section className="bg-[#FDF5F3] py-20 md:py-24">
-            <div className="mx-auto max-w-7xl px-5 md:px-8">
+        <section className="relative overflow-hidden bg-[#FDF5F3] py-20 md:py-24">
+
+            {/* Decoration: diagonal stripes + step trail */}
+            <div className="pointer-events-none absolute -right-24 -top-20 h-72 w-72 rotate-12 bg-[repeating-linear-gradient(45deg,#8F51EA_0px,#8F51EA_2px,transparent_2px,transparent_16px)] opacity-15" />
+            <div className="pointer-events-none absolute inset-x-0 top-1/2 hidden border-t-2 border-dashed border-[#D9A94A]/30 lg:block" />
+            <div className="pointer-events-none absolute -left-24 bottom-16 h-48 w-48 rounded-full border border-[#E8CFF0]" />
+
+            <div className="relative mx-auto max-w-7xl px-5 md:px-8">
 
                 {/* Section Heading */}
                 <div className="mx-auto mb-12 max-w-2xl text-center">

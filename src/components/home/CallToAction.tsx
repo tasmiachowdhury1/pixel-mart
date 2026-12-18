@@ -4,8 +4,14 @@ import { ArrowRight, Sparkles, Store } from "lucide-react";
 
 const CallToAction = () => {
     return (
-        <section className="bg-[#FDF5F3] px-5 py-20 sm:px-8 lg:px-16">
-            <div className="mx-auto max-w-7xl">
+        <section className="relative overflow-hidden bg-[#FDF5F3] px-5 py-20 sm:px-8 lg:px-16">
+
+            {/* Decoration: centered glow + halo ring */}
+            <div className="pointer-events-none absolute left-1/2 top-1/2 h-[460px] w-[640px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#E8CFF0]/60 blur-3xl" />
+            <div className="pointer-events-none absolute left-1/2 top-1/2 h-64 w-64 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#D9A94A]/20 blur-3xl" />
+            <div className="pointer-events-none absolute left-1/2 top-1/2 h-[560px] w-[560px] -translate-x-1/2 -translate-y-1/2 rounded-full border border-[#8F51EA]/20" />
+
+            <div className="relative mx-auto max-w-7xl">
 
                 {/* Section Heading */}
                 <div className="mx-auto mb-12 max-w-2xl text-center">
