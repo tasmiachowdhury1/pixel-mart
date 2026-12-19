@@ -2,7 +2,7 @@
 import type { Metadata } from "next";
 import { Figtree } from "next/font/google";
 import "./globals.css";
-
+import { Toaster } from "react-hot-toast";
 import Navbar from "@/components/shared/Navbar";
 import Footer from "@/components/shared/Footer";
 
@@ -25,6 +25,7 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${figtree.variable} antialiased`}>
       <body className="flex min-h-screen flex-col">
+        <Toaster position="top-right" reverseOrder={false} />
         <Navbar />
         {children}
         <Footer />

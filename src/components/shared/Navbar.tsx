@@ -1,4 +1,3 @@
-
 "use client";
 
 import Image from "next/image";
@@ -14,6 +13,7 @@ import {
     LogOut,
     Sparkles,
 } from "lucide-react";
+import { authClient } from "@/lib/auth-client";
 
 type UserRole = "buyer" | "seller" | "admin";
 
@@ -54,16 +54,36 @@ const dashboardRoutes: Record<UserRole, string> = {
 };
 
 export default function Navbar({
-    user = null,
+    user: propUser = null,
     onLogout,
 }: NavbarProps) {
     const pathname = usePathname();
     const router = useRouter();
 
+    // Get the current Better Auth session
+    const { data: session, isPending } = authClient.useSession();
+
     const [menuOpen, setMenuOpen] = useState(false);
     const [searchQuery, setSearchQuery] = useState("");
     const [searching, setSearching] = useState(false);
     const [searchError, setSearchError] = useState("");
+
+    // Get the logged-in user from Better Auth
+    const sessionUser = session?.user as
+        | {
+            name: string;
+            email?: string;
+            role?: UserRole;
+        }
+        | undefined;
+
+    const user = sessionUser
+        ? {
+            name: sessionUser.name,
+            email: sessionUser.email,
+            role: sessionUser.role || "buyer",
+        }
+        : propUser;
 
     const handleSearch = async (e: FormEvent<HTMLFormElement>) => {
         e.preventDefault();
@@ -125,8 +145,22 @@ export default function Navbar({
 
     const handleLogout = async () => {
         setMenuOpen(false);
-        await onLogout?.();
+
+        try {
+            if (onLogout) {
+                await onLogout();
+            } else {
+                await authClient.signOut();
+            }
+
+            router.push("/");
+            router.refresh();
+        } catch (error) {
+            console.error("Logout failed:", error);
+        }
     };
+
+    const dashboardRoute = dashboardRoutes[user?.role || "buyer"];
 
     return (
         <header className="sticky top-0 z-50 bg-transparent px-4 pt-4 pb-2 sm:px-6">
@@ -205,10 +239,12 @@ export default function Navbar({
 
                     {/* Desktop Authentication */}
                     <div className="hidden items-center gap-2 xl:flex">
-                        {user ? (
+                        {isPending ? (
+                            <div className="h-9 w-24 animate-pulse rounded-full bg-[#E8CFF0]" />
+                        ) : user ? (
                             <>
                                 <Link
-                                    href={dashboardRoutes[user.role]}
+                                    href={dashboardRoute}
                                     className="flex items-center gap-2 rounded-full px-4 py-2 text-[13px] font-semibold text-[#401047] transition hover:bg-[#E8CFF0]"
                                 >
                                     <LayoutDashboard size={17} />
@@ -216,7 +252,7 @@ export default function Navbar({
                                 </Link>
 
                                 <Link
-                                    href={`${dashboardRoutes[user.role]}/profile`}
+                                    href={`${dashboardRoute}/profile`}
                                     className="flex h-9 w-9 items-center justify-center rounded-full border border-[#E8CFF0] bg-white/80 text-[#401047] transition hover:bg-[#E8CFF0]"
                                     title="Profile"
                                 >
@@ -264,6 +300,7 @@ export default function Navbar({
                 {/* Mobile Navigation */}
                 {menuOpen && (
                     <div className="border-t border-[#E8CFF0] bg-[#FDF5F3] px-4 py-5 sm:px-6 xl:hidden">
+
                         <nav className="flex flex-col gap-2">
                             {navLinks.map((link) => (
                                 <Link
@@ -315,10 +352,12 @@ export default function Navbar({
 
                         {/* Mobile Authentication */}
                         <div className="mt-5 flex flex-col gap-3 border-t border-[#E8CFF0] pt-5">
-                            {user ? (
+                            {isPending ? (
+                                <div className="h-12 animate-pulse rounded-xl bg-[#E8CFF0]" />
+                            ) : user ? (
                                 <>
                                     <Link
-                                        href={dashboardRoutes[user.role]}
+                                        href={dashboardRoute}
                                         onClick={handleNavigation}
                                         className="flex items-center gap-3 rounded-xl bg-[#E8CFF0] px-4 py-3 font-semibold text-[#401047]"
                                     >
@@ -331,7 +370,7 @@ export default function Navbar({
                                     </Link>
 
                                     <Link
-                                        href={`${dashboardRoutes[user.role]}/profile`}
+                                        href={`${dashboardRoute}/profile`}
                                         onClick={handleNavigation}
                                         className="flex items-center gap-3 rounded-xl px-4 py-3 font-semibold text-[#401047] hover:bg-[#E8CFF0]"
                                     >

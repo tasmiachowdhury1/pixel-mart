@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
 import Link from "next/link";
+import toast from "react-hot-toast";
 import { useRouter } from "next/navigation";
 import {
     UserRound,
@@ -74,6 +75,7 @@ const getPasswordStrength = (pwd: string) => {
     if (!pwd) return { score: 0, label: "", color: "" };
 
     let score = 0;
+
     if (pwd.length >= 6) score++;
     if (pwd.length >= 10) score++;
     if (/[A-Z]/.test(pwd) && /[a-z]/.test(pwd)) score++;
@@ -89,7 +91,11 @@ const getPasswordStrength = (pwd: string) => {
     const clamped = Math.min(score, 4);
     const level = levels[clamped - 1] ?? levels[0];
 
-    return { score: clamped, label: level.label, color: level.color };
+    return {
+        score: clamped,
+        label: level.label,
+        color: level.color,
+    };
 };
 
 const RegisterPage = () => {
@@ -114,9 +120,11 @@ const RegisterPage = () => {
             !/[a-z]/.test(password) ||
             password.length < 6
         ) {
-            setError(
-                "Password must contain uppercase, lowercase, and at least 6 characters."
-            );
+            const message =
+                "Password must contain uppercase, lowercase, and at least 6 characters.";
+
+            setError(message);
+            toast.error(message);
             return;
         }
 
@@ -131,16 +139,22 @@ const RegisterPage = () => {
             });
 
             if (registerError) {
-                setError(
+                const message =
                     registerError.message ||
-                    "Registration failed. Please try again."
-                );
+                    "Registration failed. Please try again.";
+
+                setError(message);
+                toast.error(message);
                 return;
             }
 
+            toast.success("Account created successfully!");
             router.push("/login");
         } catch {
-            setError("Something went wrong. Please try again.");
+            const message = "Something went wrong. Please try again.";
+
+            setError(message);
+            toast.error(message);
         } finally {
             setLoading(false);
         }
@@ -149,11 +163,12 @@ const RegisterPage = () => {
     return (
         <section className="relative min-h-screen overflow-hidden bg-[#FDF5F3] px-5 py-16 sm:px-8 lg:px-16">
 
-            {/* Soft dot texture */}
+            {/* Soft Dot Texture */}
             <div
                 className="pointer-events-none absolute inset-0 opacity-50"
                 style={{
-                    backgroundImage: "radial-gradient(#E8CFF0 1px, transparent 1px)",
+                    backgroundImage:
+                        "radial-gradient(#E8CFF0 1px, transparent 1px)",
                     backgroundSize: "26px 26px",
                     WebkitMaskImage:
                         "radial-gradient(ellipse 75% 65% at 50% 45%, black, transparent)",
@@ -163,22 +178,25 @@ const RegisterPage = () => {
                 aria-hidden="true"
             />
 
-            {/* Decorative rings & dots */}
+            {/* Decorative Rings & Dots */}
             <span
                 aria-hidden="true"
                 className="pointer-events-none absolute -left-24 top-1/4 h-64 w-64 rounded-full border border-[#E8CFF0]"
             />
+
             <span
                 aria-hidden="true"
                 className="pointer-events-none absolute -right-20 bottom-16 h-48 w-48 rounded-full border border-[#E8CFF0]"
             />
+
             <span
                 aria-hidden="true"
                 className="pointer-events-none absolute right-[18%] top-12 h-2.5 w-2.5 rounded-full bg-[#D9A94A]/70"
             />
+
             <span
                 aria-hidden="true"
-                className="pointer-events-none absolute left-[12%] bottom-24 h-2 w-2 rounded-full bg-[#8F51EA]/50"
+                className="pointer-events-none absolute bottom-24 left-[12%] h-2 w-2 rounded-full bg-[#8F51EA]/50"
             />
 
             {/* Animated Background Glows */}
@@ -303,7 +321,8 @@ const RegisterPage = () => {
                                     whileHover={{
                                         y: -9,
                                         scale: 1.04,
-                                        boxShadow: "0px 15px 30px rgba(89,52,154,0.12)",
+                                        boxShadow:
+                                            "0px 15px 30px rgba(89,52,154,0.12)",
                                     }}
                                     transition={{ duration: 0.3 }}
                                     className="group rounded-2xl border border-[#E8CFF0] bg-white p-5 shadow-sm transition-colors duration-300 hover:border-[#8F51EA]"
@@ -352,11 +371,13 @@ const RegisterPage = () => {
 
                 {/* Registration Form */}
                 <div className="relative mx-auto w-full max-w-lg">
-                    {/* Soft glow behind the card */}
+
+                    {/* Soft Glow Behind the Card */}
                     <div
                         aria-hidden="true"
                         className="pointer-events-none absolute -inset-5 -z-10 rounded-[2.25rem] bg-[#E8CFF0]/55 blur-2xl"
                     />
+
                     <div
                         aria-hidden="true"
                         className="pointer-events-none absolute -bottom-6 left-1/2 -z-10 h-32 w-56 -translate-x-1/2 rounded-full bg-[#D9A94A]/12 blur-2xl"
@@ -379,13 +400,26 @@ const RegisterPage = () => {
                         }}
                         className="relative w-full rounded-3xl border border-[#E8CFF0] bg-gradient-to-b from-white to-[#FFFAF8] p-7 shadow-[0_30px_70px_-40px_rgba(64,16,71,0.45)] sm:p-10"
                     >
-                        {/* Top accent strip */}
+                        {/* Gold Corner Accents */}
+                        <span
+                            aria-hidden="true"
+                            className="pointer-events-none absolute -left-2.5 -top-2.5 h-6 w-6 border-l-2 border-t-2 border-[#D9A94A]"
+                        />
 
-                        {/* Gold corner accents */}
-                        <span aria-hidden="true" className="pointer-events-none absolute -left-2.5 -top-2.5 h-6 w-6 border-l-2 border-t-2 border-[#D9A94A]" />
-                        <span aria-hidden="true" className="pointer-events-none absolute -right-2.5 -top-2.5 h-6 w-6 border-r-2 border-t-2 border-[#D9A94A]" />
-                        <span aria-hidden="true" className="pointer-events-none absolute -bottom-2.5 -left-2.5 h-6 w-6 border-b-2 border-l-2 border-[#D9A94A]" />
-                        <span aria-hidden="true" className="pointer-events-none absolute -bottom-2.5 -right-2.5 h-6 w-6 border-b-2 border-r-2 border-[#D9A94A]" />
+                        <span
+                            aria-hidden="true"
+                            className="pointer-events-none absolute -right-2.5 -top-2.5 h-6 w-6 border-r-2 border-t-2 border-[#D9A94A]"
+                        />
+
+                        <span
+                            aria-hidden="true"
+                            className="pointer-events-none absolute -bottom-2.5 -left-2.5 h-6 w-6 border-b-2 border-l-2 border-[#D9A94A]"
+                        />
+
+                        <span
+                            aria-hidden="true"
+                            className="pointer-events-none absolute -bottom-2.5 -right-2.5 h-6 w-6 border-b-2 border-r-2 border-[#D9A94A]"
+                        />
 
                         {/* Form Heading */}
                         <motion.div
@@ -394,7 +428,7 @@ const RegisterPage = () => {
                             transition={{ delay: 0.3, duration: 0.6 }}
                             className="mb-8 text-center"
                         >
-                            <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-[#F3EAFB] to-[#FDF5F3] text-[#59349A] ring-1 ring-inset ring-white shadow-sm">
+                            <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-[#F3EAFB] to-[#FDF5F3] text-[#59349A] shadow-sm ring-1 ring-inset ring-white">
                                 <UserRound size={31} />
                             </div>
 
@@ -407,6 +441,7 @@ const RegisterPage = () => {
                             </p>
                         </motion.div>
 
+                        {/* Registration Form */}
                         <motion.form
                             variants={containerVariants}
                             initial="hidden"
@@ -523,6 +558,11 @@ const RegisterPage = () => {
                                         type="button"
                                         onClick={() => setShowPassword(!showPassword)}
                                         className="rounded-lg p-1.5 text-[#77718B] transition hover:bg-[#F3EAFB] hover:text-[#59349A]"
+                                        aria-label={
+                                            showPassword
+                                                ? "Hide password"
+                                                : "Show password"
+                                        }
                                     >
                                         {showPassword ? (
                                             <EyeOff size={19} />
@@ -533,10 +573,11 @@ const RegisterPage = () => {
                                 </div>
 
                                 <p className="mt-2 text-xs leading-5 text-[#77718B]">
-                                    At least 6 characters, including uppercase and lowercase letters.
+                                    At least 6 characters, including uppercase
+                                    and lowercase letters.
                                 </p>
 
-                                {/* Password strength meter */}
+                                {/* Password Strength Meter */}
                                 {password.length > 0 && (
                                     <motion.div
                                         initial={{ opacity: 0, y: -6 }}
@@ -584,7 +625,8 @@ const RegisterPage = () => {
                                 whileHover={{
                                     scale: 1.035,
                                     y: -4,
-                                    boxShadow: "0px 12px 25px rgba(89,52,154,0.25)",
+                                    boxShadow:
+                                        "0px 12px 25px rgba(89,52,154,0.25)",
                                 }}
                                 whileTap={{
                                     scale: 0.96,
@@ -594,7 +636,7 @@ const RegisterPage = () => {
                                 disabled={loading}
                                 className="group relative flex w-full items-center justify-center gap-3 overflow-hidden rounded-xl bg-gradient-to-r from-[#59349A] to-[#401047] py-4 font-bold text-white shadow-lg shadow-[#59349A]/25 transition-all hover:from-[#6B41B5] hover:to-[#59349A] disabled:cursor-not-allowed disabled:opacity-60"
                             >
-                                {/* Sheen */}
+                                {/* Button Sheen */}
                                 <span
                                     aria-hidden="true"
                                     className="pointer-events-none absolute inset-y-0 -left-full w-1/2 bg-gradient-to-r from-transparent via-white/25 to-transparent transition-all duration-700 group-hover:left-full"
@@ -645,7 +687,8 @@ const RegisterPage = () => {
                             transition={{ delay: 1.2 }}
                             className="mt-5 text-center text-xs text-[#A69AAF]"
                         >
-                            By creating an account, you agree to our Terms & Conditions.
+                            By creating an account, you agree to our Terms &
+                            Conditions.
                         </motion.p>
                     </motion.div>
                 </div>
