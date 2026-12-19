@@ -12,6 +12,8 @@ import {
     Package,
     Sparkles,
     Settings,
+    CreditCard,
+    Download,
 } from "lucide-react";
 import { authClient } from "@/lib/auth-client";
 
@@ -28,13 +30,108 @@ const BuyerDashboard = () => {
 
     const [purchaseCount, setPurchaseCount] = useState(0);
     const [reviewCount, setReviewCount] = useState(0);
+    const [totalSpent, setTotalSpent] = useState(0);
+    const [downloadableProducts, setDownloadableProducts] = useState(0);
 
+    // Fetch purchase statistics
     useEffect(() => {
-        // Purchase and review statistics will be connected
-        // to the backend in the next step.
-        setPurchaseCount(0);
-        setReviewCount(0);
-    }, []);
+        if (!session?.user?.id) return;
+
+        const controller = new AbortController();
+
+        const fetchDashboardStats = async () => {
+            try {
+                const apiUrl = process.env.NEXT_PUBLIC_API_URL
+                    ?.trim()
+                    .replace(/\/+$/, "");
+
+                const response = await fetch(
+                    `${apiUrl}/api/orders/my-orders`,
+                    {
+                        credentials: "include",
+                        cache: "no-store",
+                        signal: controller.signal,
+                    }
+                );
+
+                const result = await response.json();
+
+                if (!response.ok || !result.success) {
+                    throw new Error(
+                        result.message || "Failed to load purchases."
+                    );
+                }
+
+                setPurchaseCount(Number(result.count ?? 0));
+                setTotalSpent(Number(result.totalSpent ?? 0));
+                setDownloadableProducts(
+                    Number(result.downloadableProducts ?? 0)
+                );
+
+            } catch (error) {
+                if (
+                    error instanceof Error &&
+                    error.name === "AbortError"
+                ) {
+                    return;
+                }
+
+                console.error("Dashboard statistics error:", error);
+            }
+        };
+
+        fetchDashboardStats();
+
+        return () => controller.abort();
+    }, [session?.user?.id]);
+
+    // Fetch total reviews
+    useEffect(() => {
+        if (!session?.user?.id) return;
+
+        const controller = new AbortController();
+
+        const fetchReviewCount = async () => {
+            try {
+                const apiUrl = process.env.NEXT_PUBLIC_API_URL
+                    ?.trim()
+                    .replace(/\/+$/, "");
+
+                const response = await fetch(
+                    `${apiUrl}/api/reviews/my-reviews`,
+                    {
+                        credentials: "include",
+                        cache: "no-store",
+                        signal: controller.signal,
+                    }
+                );
+
+                const result = await response.json();
+
+                if (!response.ok || !result.success) {
+                    throw new Error(
+                        result.message || "Failed to load reviews."
+                    );
+                }
+
+                setReviewCount(Number(result.count ?? 0));
+
+            } catch (error) {
+                if (
+                    error instanceof Error &&
+                    error.name === "AbortError"
+                ) {
+                    return;
+                }
+
+                console.error("Review count error:", error);
+            }
+        };
+
+        fetchReviewCount();
+
+        return () => controller.abort();
+    }, [session?.user?.id]);
 
     if (isPending) {
         return (
@@ -48,12 +145,15 @@ const BuyerDashboard = () => {
         return (
             <main className="flex min-h-screen flex-col items-center justify-center bg-[#FDF5F3] px-5 text-center">
                 <UserRound size={48} className="mb-4 text-[#59349A]" />
+
                 <h1 className="text-2xl font-bold text-[#401047]">
                     Please log in first
                 </h1>
+
                 <p className="mt-2 text-[#77718B]">
                     You need an account to access your dashboard.
                 </p>
+
                 <Link
                     href="/login"
                     className="mt-6 rounded-xl bg-[#401047] px-7 py-3 font-semibold text-white transition hover:bg-[#59349A]"
@@ -69,13 +169,28 @@ const BuyerDashboard = () => {
             title: "Total Purchases",
             value: purchaseCount,
             icon: ShoppingBag,
-            description: "Products you've purchased",
+            description: "Paid orders you've completed",
         },
         {
             title: "My Reviews",
             value: reviewCount,
             icon: Star,
             description: "Reviews you've written",
+        },
+        {
+            title: "Total Amount Spent",
+            value: new Intl.NumberFormat("en-US", {
+                style: "currency",
+                currency: "USD",
+            }).format(totalSpent),
+            icon: CreditCard,
+            description: "Total paid purchases",
+        },
+        {
+            title: "Downloadable Products",
+            value: downloadableProducts,
+            icon: Download,
+            description: "Unique products you've purchased",
         },
     ];
 
@@ -157,7 +272,7 @@ const BuyerDashboard = () => {
                 </motion.section>
 
                 {/* Statistics */}
-                <section className="mb-10 grid gap-5 sm:grid-cols-2">
+                <section className="mb-10 grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
                     {stats.map((stat, index) => {
                         const Icon = stat.icon;
 
@@ -173,13 +288,13 @@ const BuyerDashboard = () => {
                                 whileHover={{ y: -6 }}
                                 className="rounded-2xl border border-[#E8CFF0] bg-white p-6 shadow-sm transition-shadow hover:shadow-lg"
                             >
-                                <div className="flex items-center justify-between">
-                                    <div>
+                                <div className="flex items-center justify-between gap-3">
+                                    <div className="min-w-0">
                                         <p className="text-sm font-medium text-[#77718B]">
                                             {stat.title}
                                         </p>
 
-                                        <h3 className="mt-3 text-4xl font-extrabold text-[#401047]">
+                                        <h3 className="mt-3 break-words text-3xl font-extrabold text-[#401047]">
                                             {stat.value}
                                         </h3>
 
@@ -188,7 +303,7 @@ const BuyerDashboard = () => {
                                         </p>
                                     </div>
 
-                                    <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#F3EAFB] text-[#59349A]">
+                                    <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-[#F3EAFB] text-[#59349A]">
                                         <Icon size={27} />
                                     </div>
                                 </div>
@@ -203,7 +318,7 @@ const BuyerDashboard = () => {
                         Quick Actions
                     </h2>
 
-                    <div className="grid gap-5 md:grid-cols-2">
+                    <div className="grid gap-5 md:grid-cols-3">
                         <Link
                             href="/products"
                             className="group flex items-center justify-between rounded-2xl border border-[#E8CFF0] bg-white p-6 transition-all duration-300 hover:-translate-y-1 hover:border-[#8F51EA] hover:shadow-lg"
@@ -217,6 +332,7 @@ const BuyerDashboard = () => {
                                     <h3 className="font-bold text-[#401047]">
                                         Explore Products
                                     </h3>
+
                                     <p className="mt-1 text-sm text-[#77718B]">
                                         Discover digital products.
                                     </p>
@@ -242,8 +358,36 @@ const BuyerDashboard = () => {
                                     <h3 className="font-bold text-[#401047]">
                                         My Purchases
                                     </h3>
+
                                     <p className="mt-1 text-sm text-[#77718B]">
                                         View your purchased products.
+                                    </p>
+                                </div>
+                            </div>
+
+                            <ArrowRight
+                                size={21}
+                                className="text-[#59349A] transition-transform group-hover:translate-x-2"
+                            />
+                        </Link>
+
+                        {/* My Reviews */}
+                        <Link
+                            href="/dashboard/buyer/reviews"
+                            className="group flex items-center justify-between rounded-2xl border border-[#E8CFF0] bg-white p-6 transition-all duration-300 hover:-translate-y-1 hover:border-[#8F51EA] hover:shadow-lg"
+                        >
+                            <div className="flex items-center gap-4">
+                                <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#F3EAFB] text-[#59349A]">
+                                    <Star size={26} />
+                                </div>
+
+                                <div>
+                                    <h3 className="font-bold text-[#401047]">
+                                        My Reviews
+                                    </h3>
+
+                                    <p className="mt-1 text-sm text-[#77718B]">
+                                        Manage your reviews.
                                     </p>
                                 </div>
                             </div>

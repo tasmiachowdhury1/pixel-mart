@@ -3,7 +3,7 @@
 
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
 import {
@@ -16,6 +16,7 @@ import {
     Package,
 } from "lucide-react";
 import ProductReviews from "@/app/products/ProductReviews";
+import { authClient } from "@/lib/auth-client";
 
 interface Product {
     _id: string;
@@ -44,7 +45,6 @@ interface ProductApiResponse {
     message?: string;
 }
 
-// Strong entrance animations
 const fadeUp = {
     hidden: { opacity: 0, y: 100, scale: 0.85 },
     visible: {
@@ -89,6 +89,9 @@ const cardVariants = {
 
 export default function ProductDetailsPage() {
     const params = useParams<{ id: string }>();
+    const router = useRouter();
+
+    const { data: session, isPending } = authClient.useSession();
 
     const [product, setProduct] = useState<Product | null>(null);
     const [selectedImage, setSelectedImage] = useState("");
@@ -103,8 +106,16 @@ export default function ProductDetailsPage() {
                 setLoading(true);
                 setError("");
 
+                const apiUrl = process.env.NEXT_PUBLIC_API_URL
+                    ?.trim()
+                    .replace(/\/+$/, "");
+
+                if (!apiUrl) {
+                    throw new Error("API URL is missing. Check your .env.local file.");
+                }
+
                 const response = await fetch(
-                    `${process.env.NEXT_PUBLIC_API_URL}/api/products/${params.id}`,
+                    `${apiUrl}/api/products/${encodeURIComponent(params.id)}`,
                     { signal: controller.signal }
                 );
 
@@ -117,6 +128,7 @@ export default function ProductDetailsPage() {
                 }
 
                 setProduct(result.product);
+
                 setSelectedImage(
                     result.product.thumbnail ||
                     result.product.previewImages?.[0] ||
@@ -145,6 +157,15 @@ export default function ProductDetailsPage() {
 
         return () => controller.abort();
     }, [params.id]);
+
+    // Buy Now
+    const handleBuyNow = () => {
+        if (isPending || !product) return;
+
+        router.push(
+            `/checkout?productId=${encodeURIComponent(product._id)}`
+        );
+    };
 
     if (loading) {
         return (
@@ -393,7 +414,7 @@ export default function ProductDetailsPage() {
                             >
                                 {images.map((image, index) => (
                                     <motion.button
-                                        key={`${image}-${index}`}
+                                        key={`${image} -${index} `}
                                         variants={{
                                             hidden: {
                                                 opacity: 0,
@@ -417,15 +438,15 @@ export default function ProductDetailsPage() {
                                         whileTap={{ scale: 0.9 }}
                                         type="button"
                                         onClick={() => setSelectedImage(image)}
-                                        aria-label={`View image ${index + 1}`}
-                                        className={`relative aspect-square overflow-hidden rounded-xl border-2 bg-white transition-all duration-300 ${selectedImage === image
-                                                ? "border-[#8F51EA] shadow-md"
-                                                : "border-[#E8CFF0] opacity-70 hover:opacity-100"
-                                            }`}
+                                        aria-label={`View image ${index + 1} `}
+                                        className={`relative aspect - square overflow - hidden rounded - xl border - 2 bg - white transition - all duration - 300 ${selectedImage === image
+                                            ? "border-[#8F51EA] shadow-md"
+                                            : "border-[#E8CFF0] opacity-70 hover:opacity-100"
+                                            } `}
                                     >
                                         <Image
                                             src={image}
-                                            alt={`${product.name} preview ${index + 1}`}
+                                            alt={`${product.name} preview ${index + 1} `}
                                             fill
                                             unoptimized
                                             className="object-cover"
@@ -564,19 +585,23 @@ export default function ProductDetailsPage() {
                                     </li>
                                 </ul>
 
+                                {/* Buy Now */}
                                 <button
                                     type="button"
-                                    disabled
-                                    className="mt-6 flex w-full cursor-not-allowed items-center justify-center gap-2 rounded-xl bg-[#401047] px-6 py-4 text-sm font-semibold text-white opacity-75 transition-all duration-300"
-                                    title="Purchase functionality will be connected with the order system."
+                                    onClick={handleBuyNow}
+                                    disabled={isPending}
+                                    className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl bg-[#401047] px-6 py-4 text-sm font-semibold text-white transition-all duration-300 hover:-translate-y-1 hover:bg-[#59349A] disabled:cursor-wait disabled:opacity-60"
                                 >
                                     <ShoppingCart size={19} />
-                                    Buy Now
+                                    {isPending
+                                        ? "Checking Account..."
+                                        : "Buy Now"}
                                 </button>
 
                                 <p className="mt-3 text-center text-xs text-[#A18BA5]">
-                                    Purchase will be available once checkout is
-                                    connected.
+                                    {session?.user
+                                        ? "Continue to secure checkout."
+                                        : "You will be asked to log in before checkout."}
                                 </p>
                             </div>
                         </motion.div>
@@ -689,7 +714,7 @@ export default function ProductDetailsPage() {
 
                                 {product.sellerId && (
                                     <Link
-                                        href={`/creators/${product.sellerId}`}
+                                        href={`/ creators / ${product.sellerId} `}
                                         className="group/link inline-flex shrink-0 items-center gap-1.5 rounded-full border border-[#E8CFF0] px-4 py-2 text-xs font-bold text-[#59349A] transition-all duration-300 hover:border-[#8F51EA] hover:bg-[#FDF5F3]"
                                     >
                                         View Profile
