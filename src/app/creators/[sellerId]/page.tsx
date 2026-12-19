@@ -1,16 +1,19 @@
-
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
 import { useParams } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
+import { motion, AnimatePresence } from "framer-motion";
 import {
     ArrowLeft,
     ArrowRight,
     Package,
     Store,
     Star,
+    Sparkles,
+    Gem,
+    ShoppingBag,
 } from "lucide-react";
 
 interface Creator {
@@ -37,6 +40,47 @@ interface CreatorsApiResponse {
     creators: Creator[];
     message?: string;
 }
+
+const containerVariants = {
+    hidden: {},
+    visible: {
+        transition: {
+            staggerChildren: 0.16,
+        },
+    },
+};
+
+const itemVariants = {
+    hidden: {
+        opacity: 0,
+        y: 45,
+    },
+    visible: {
+        opacity: 1,
+        y: 0,
+        transition: {
+            duration: 0.7,
+            ease: "easeOut" as const,
+        },
+    },
+};
+
+const cardVariants = {
+    hidden: {
+        opacity: 0,
+        y: 85,
+        scale: 0.85,
+    },
+    visible: {
+        opacity: 1,
+        y: 0,
+        scale: 1,
+        transition: {
+            duration: 0.7,
+            ease: "easeOut" as const,
+        },
+    },
+};
 
 export default function CreatorProfilePage() {
     const params = useParams<{ sellerId: string }>();
@@ -139,10 +183,23 @@ export default function CreatorProfilePage() {
         return (
             <main className="min-h-screen bg-[#FDF5F3] px-5 py-10 md:px-8 lg:py-14">
                 <div className="mx-auto max-w-6xl">
-                    <div className="h-9 w-40 animate-pulse rounded-full bg-white" />
+                    <motion.div
+                        initial={{ opacity: 0, x: -30 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        className="h-9 w-40 animate-pulse rounded-full bg-white"
+                    />
 
-                    <div className="mt-6 flex items-center gap-4 rounded-3xl border border-[#E8CFF0] bg-white px-6 py-7 md:px-9">
-                        <div className="h-16 w-16 shrink-0 animate-pulse rounded-full bg-[#F1E8F4]" />
+                    <motion.div
+                        initial={{ opacity: 0, y: 40 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 0.6 }}
+                        className="mt-6 flex items-center gap-4 rounded-3xl border border-[#E8CFF0] bg-white px-6 py-7 md:px-9"
+                    >
+                        <motion.div
+                            animate={{ opacity: [0.4, 1, 0.4] }}
+                            transition={{ duration: 1.5, repeat: Infinity }}
+                            className="h-16 w-16 shrink-0 rounded-full bg-[#F1E8F4]"
+                        />
 
                         <div className="flex-1 space-y-3">
                             <div className="h-5 w-28 animate-pulse rounded-full bg-[#F1E8F4]" />
@@ -154,13 +211,23 @@ export default function CreatorProfilePage() {
                             <div className="h-16 w-28 animate-pulse rounded-2xl bg-[#F1E8F4]" />
                             <div className="h-16 w-28 animate-pulse rounded-2xl bg-[#F1E8F4]" />
                         </div>
-                    </div>
+                    </motion.div>
 
-                    <div className="mt-12 h-8 w-64 animate-pulse rounded-lg bg-white" />
+                    <motion.div
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        className="mt-12 h-8 w-64 animate-pulse rounded-lg bg-white"
+                    />
 
-                    <div className="mt-6 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                    <motion.div
+                        variants={containerVariants}
+                        initial="hidden"
+                        animate="visible"
+                        className="mt-6 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3"
+                    >
                         {Array.from({ length: 6 }).map((_, index) => (
-                            <div
+                            <motion.div
+                                variants={itemVariants}
                                 key={index}
                                 className="overflow-hidden rounded-2xl border border-[#E8CFF0] bg-white"
                             >
@@ -170,9 +237,9 @@ export default function CreatorProfilePage() {
                                     <div className="h-5 w-3/4 rounded bg-[#E8CFF0]" />
                                     <div className="h-9 w-full rounded bg-[#E8CFF0]" />
                                 </div>
-                            </div>
+                            </motion.div>
                         ))}
-                    </div>
+                    </motion.div>
                 </div>
             </main>
         );
@@ -180,26 +247,51 @@ export default function CreatorProfilePage() {
 
     if (error || !creator) {
         return (
-            <main className="flex min-h-screen flex-col items-center justify-center bg-[#FDF5F3] px-6 text-center">
-                <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-[#E8CFF0] text-[#59349A]">
-                    <Store size={30} />
-                </div>
-
-                <h1 className="mt-6 text-2xl font-bold text-[#401047]">
-                    Creator Not Found
-                </h1>
-
-                <p className="mt-2 max-w-sm text-sm leading-6 text-[#77718B]">
-                    {error || "This creator profile is not available."}
-                </p>
-
-                <Link
-                    href="/creators"
-                    className="mt-7 rounded-xl bg-[#401047] px-6 py-3.5 text-sm font-semibold text-white transition-all duration-300 hover:bg-[#59349A]"
+            <motion.main
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                className="flex min-h-screen flex-col items-center justify-center bg-[#FDF5F3] px-6 text-center"
+            >
+                <motion.div
+                    initial={{ scale: 0.5, rotate: -25 }}
+                    animate={{ scale: 1, rotate: 0 }}
+                    transition={{ type: "spring", stiffness: 180 }}
+                    className="flex h-16 w-16 items-center justify-center rounded-2xl bg-[#E8CFF0] text-[#59349A]"
                 >
-                    Explore Creators
-                </Link>
-            </main>
+                    <Store size={30} />
+                </motion.div>
+
+                <motion.h1
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: 0.2 }}
+                    className="mt-6 text-2xl font-bold text-[#401047]"
+                >
+                    Creator Not Found
+                </motion.h1>
+
+                <motion.p
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: 0.3 }}
+                    className="mt-2 max-w-sm text-sm leading-6 text-[#77718B]"
+                >
+                    {error || "This creator profile is not available."}
+                </motion.p>
+
+                <motion.div
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: 0.4 }}
+                >
+                    <Link
+                        href="/creators"
+                        className="mt-7 inline-block rounded-xl bg-[#401047] px-6 py-3.5 text-sm font-semibold text-white transition-all duration-300 hover:bg-[#59349A]"
+                    >
+                        Explore Creators
+                    </Link>
+                </motion.div>
+            </motion.main>
         );
     }
 
@@ -211,42 +303,146 @@ export default function CreatorProfilePage() {
         <main className="relative min-h-screen overflow-hidden bg-[#FDF5F3]">
 
             {/* Decoration */}
-            <div className="pointer-events-none absolute -left-40 -top-40 h-[28rem] w-[28rem] rounded-full bg-[#E8CFF0]/45 blur-3xl" />
-            <div className="pointer-events-none absolute -right-40 top-56 h-96 w-96 rounded-full bg-[#D9A94A]/10 blur-3xl" />
-            <div className="pointer-events-none absolute left-1/2 top-[26rem] hidden h-24 w-24 -translate-x-1/2 rotate-45 rounded-2xl border border-[#E8CFF0] lg:block" />
+            <motion.div
+                animate={{
+                    x: [0, 35, 0],
+                    y: [0, 25, 0],
+                    scale: [1, 1.15, 1],
+                }}
+                transition={{
+                    duration: 9,
+                    repeat: Infinity,
+                    ease: "easeInOut",
+                }}
+                className="pointer-events-none absolute -left-40 -top-40 h-[28rem] w-[28rem] rounded-full bg-[#E8CFF0]/45 blur-3xl"
+            />
+
+            <motion.div
+                animate={{
+                    x: [0, -30, 0],
+                    y: [0, 35, 0],
+                    scale: [1, 1.12, 1],
+                }}
+                transition={{
+                    duration: 10,
+                    repeat: Infinity,
+                    ease: "easeInOut",
+                }}
+                className="pointer-events-none absolute -right-40 top-56 h-96 w-96 rounded-full bg-[#D9A94A]/10 blur-3xl"
+            />
+
+            <motion.div
+                animate={{ rotate: [45, 135, 225, 405] }}
+                transition={{
+                    duration: 22,
+                    repeat: Infinity,
+                    ease: "linear",
+                }}
+                className="pointer-events-none absolute left-1/2 top-[26rem] hidden h-24 w-24 -translate-x-1/2 rotate-45 rounded-2xl border border-[#E8CFF0] lg:block"
+            />
+
+            {/* Floating Icons */}
+            <motion.div
+                animate={{ y: [0, -18, 0], rotate: [0, 15, 0] }}
+                transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
+                className="pointer-events-none absolute left-[8%] top-64 hidden text-[#D9A94A]/60 lg:block"
+            >
+                <Sparkles size={30} />
+            </motion.div>
+
+            <motion.div
+                animate={{ y: [0, 20, 0], rotate: [0, -15, 0] }}
+                transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}
+                className="pointer-events-none absolute right-[8%] top-[35rem] hidden text-[#8F51EA]/40 lg:block"
+            >
+                <Gem size={32} />
+            </motion.div>
+
+            <motion.div
+                animate={{ y: [0, -15, 0], rotate: [0, 12, 0] }}
+                transition={{ duration: 4.5, repeat: Infinity, ease: "easeInOut" }}
+                className="pointer-events-none absolute bottom-72 left-[5%] hidden text-[#BE3984]/30 lg:block"
+            >
+                <ShoppingBag size={27} />
+            </motion.div>
 
             <section className="relative mx-auto max-w-6xl px-5 py-10 md:px-8 lg:py-14">
 
                 {/* Back link */}
-                <Link
-                    href="/creators"
-                    className="group inline-flex items-center gap-2 rounded-full border border-[#E8CFF0] bg-white px-4 py-2 text-xs font-semibold text-[#59349A] shadow-sm transition-all duration-300 hover:border-[#8F51EA] hover:text-[#401047]"
+                <motion.div
+                    initial={{ opacity: 0, x: -35 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ duration: 0.6 }}
                 >
-                    <ArrowLeft
-                        size={15}
-                        className="transition-transform duration-300 group-hover:-translate-x-1"
-                    />
-                    Back to Creators
-                </Link>
+                    <Link
+                        href="/creators"
+                        className="group inline-flex items-center gap-2 rounded-full border border-[#E8CFF0] bg-white px-4 py-2 text-xs font-semibold text-[#59349A] shadow-sm transition-all duration-300 hover:border-[#8F51EA] hover:text-[#401047]"
+                    >
+                        <ArrowLeft
+                            size={15}
+                            className="transition-transform duration-300 group-hover:-translate-x-1"
+                        />
+                        Back to Creators
+                    </Link>
+                </motion.div>
 
                 {/* Creator Header */}
-                <div className="relative mt-6 overflow-hidden rounded-3xl bg-[#401047] px-6 py-7 shadow-[0_25px_60px_rgba(64,16,71,0.25)] md:px-9 md:py-8">
+                <motion.div
+                    initial={{ opacity: 0, y: 65, scale: 0.96 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    transition={{
+                        duration: 0.8,
+                        ease: "easeOut",
+                    }}
+                    className="relative mt-6 overflow-hidden rounded-3xl bg-[#401047] px-6 py-7 shadow-[0_25px_60px_rgba(64,16,71,0.25)] md:px-9 md:py-8"
+                >
 
                     {/* Pixel grid texture */}
                     <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(rgba(255,255,255,0.16)_1.2px,transparent_1.2px)] [background-size:18px_18px] opacity-50" />
 
                     {/* Glows */}
-                    <div className="pointer-events-none absolute -left-24 -top-28 h-72 w-72 rounded-full bg-[#8F51EA]/45 blur-3xl" />
-                    <div className="pointer-events-none absolute -bottom-32 -right-20 h-72 w-72 rounded-full bg-[#D9A94A]/25 blur-3xl" />
+                    <motion.div
+                        animate={{
+                            scale: [1, 1.3, 1],
+                            opacity: [0.35, 0.6, 0.35],
+                        }}
+                        transition={{ duration: 6, repeat: Infinity }}
+                        className="pointer-events-none absolute -left-24 -top-28 h-72 w-72 rounded-full bg-[#8F51EA]/45 blur-3xl"
+                    />
+
+                    <motion.div
+                        animate={{
+                            scale: [1, 1.2, 1],
+                            opacity: [0.2, 0.45, 0.2],
+                        }}
+                        transition={{ duration: 7, repeat: Infinity }}
+                        className="pointer-events-none absolute -bottom-32 -right-20 h-72 w-72 rounded-full bg-[#D9A94A]/25 blur-3xl"
+                    />
 
                     {/* Gold corner accent */}
-                    <div className="pointer-events-none absolute left-0 top-0 h-1.5 w-36 bg-gradient-to-r from-[#D9A94A] to-transparent" />
+                    <motion.div
+                        initial={{ width: 0 }}
+                        animate={{ width: 144 }}
+                        transition={{ duration: 1, delay: 0.4 }}
+                        className="pointer-events-none absolute left-0 top-0 h-1.5 bg-gradient-to-r from-[#D9A94A] to-transparent"
+                    />
 
                     <div className="relative flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
 
                         {/* Identity */}
                         <div className="flex items-center gap-4">
-                            <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-full border-2 border-[#D9A94A]/70 bg-[#E8CFF0] shadow-[0_10px_25px_rgba(0,0,0,0.3)]">
+                            <motion.div
+                                initial={{ opacity: 0, scale: 0.3, rotate: -30 }}
+                                animate={{ opacity: 1, scale: 1, rotate: 0 }}
+                                transition={{
+                                    type: "spring",
+                                    stiffness: 150,
+                                    damping: 12,
+                                    delay: 0.2,
+                                }}
+                                whileHover={{ scale: 1.12, rotate: 8 }}
+                                className="relative h-16 w-16 shrink-0 overflow-hidden rounded-full border-2 border-[#D9A94A]/70 bg-[#E8CFF0] shadow-[0_10px_25px_rgba(0,0,0,0.3)]"
+                            >
                                 {creator.image ? (
                                     <Image
                                         src={creator.image}
@@ -261,55 +457,104 @@ export default function CreatorProfilePage() {
                                         {initial}
                                     </div>
                                 )}
-                            </div>
+                            </motion.div>
 
-                            <div className="min-w-0">
-                                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#D9A94A] px-3 py-1 text-[10px] font-extrabold uppercase tracking-wider text-[#401047]">
+                            <motion.div
+                                variants={containerVariants}
+                                initial="hidden"
+                                animate="visible"
+                                className="min-w-0"
+                            >
+                                <motion.span
+                                    variants={itemVariants}
+                                    className="inline-flex items-center gap-1.5 rounded-full bg-[#D9A94A] px-3 py-1 text-[10px] font-extrabold uppercase tracking-wider text-[#401047]"
+                                >
                                     <Store size={11} />
                                     Creator
-                                </span>
+                                </motion.span>
 
-                                <h1 className="mt-2 truncate text-2xl font-extrabold tracking-tight text-white md:text-3xl">
+                                <motion.h1
+                                    variants={itemVariants}
+                                    className="mt-2 truncate text-2xl font-extrabold tracking-tight text-white md:text-3xl"
+                                >
                                     {creator.name}
-                                </h1>
+                                </motion.h1>
 
-                                <p className="mt-1 truncate text-sm text-white/60">
+                                <motion.p
+                                    variants={itemVariants}
+                                    className="mt-1 truncate text-sm text-white/60"
+                                >
                                     Digital products & creative resources
-                                </p>
-                            </div>
+                                </motion.p>
+                            </motion.div>
                         </div>
 
                         {/* Stats */}
-                        <div className="flex items-center gap-3">
-                            <div className="rounded-2xl border border-white/10 bg-white/[0.06] px-5 py-3 text-center">
-                                <p className="text-xl font-extrabold text-[#D9A94A]">
+                        <motion.div
+                            variants={containerVariants}
+                            initial="hidden"
+                            animate="visible"
+                            className="flex items-center gap-3"
+                        >
+                            <motion.div
+                                variants={itemVariants}
+                                whileHover={{ y: -7, scale: 1.06 }}
+                                className="rounded-2xl border border-white/10 bg-white/[0.06] px-5 py-3 text-center"
+                            >
+                                <motion.p
+                                    initial={{ scale: 0.5 }}
+                                    animate={{ scale: 1 }}
+                                    transition={{ delay: 0.6, type: "spring" }}
+                                    className="text-xl font-extrabold text-[#D9A94A]"
+                                >
                                     {creator.publishedProducts}
-                                </p>
+                                </motion.p>
                                 <p className="mt-0.5 text-[10px] font-semibold uppercase tracking-wider text-white/55">
                                     Products
                                 </p>
-                            </div>
+                            </motion.div>
 
-                            <div className="rounded-2xl border border-white/10 bg-white/[0.06] px-5 py-3 text-center">
-                                <p className="text-xl font-extrabold text-white">
+                            <motion.div
+                                variants={itemVariants}
+                                whileHover={{ y: -7, scale: 1.06 }}
+                                className="rounded-2xl border border-white/10 bg-white/[0.06] px-5 py-3 text-center"
+                            >
+                                <motion.p
+                                    initial={{ scale: 0.5 }}
+                                    animate={{ scale: 1 }}
+                                    transition={{ delay: 0.75, type: "spring" }}
+                                    className="text-xl font-extrabold text-white"
+                                >
                                     {categoryCount}
-                                </p>
+                                </motion.p>
                                 <p className="mt-0.5 text-[10px] font-semibold uppercase tracking-wider text-white/55">
                                     {categoryCount === 1
                                         ? "Category"
                                         : "Categories"}
                                 </p>
-                            </div>
-                        </div>
+                            </motion.div>
+                        </motion.div>
                     </div>
-                </div>
+                </motion.div>
 
                 {/* Products */}
-                <div className="mt-12 flex flex-wrap items-end justify-between gap-4">
+                <motion.div
+                    initial={{ opacity: 0, y: 45 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true, amount: 0.3 }}
+                    transition={{ duration: 0.7 }}
+                    className="mt-12 flex flex-wrap items-end justify-between gap-4"
+                >
                     <div>
                         <h2 className="flex items-center gap-3 text-2xl font-bold text-[#401047]">
                             Published Products
-                            <span className="h-1 w-10 rounded-full bg-[#D9A94A]" />
+                            <motion.span
+                                initial={{ width: 0 }}
+                                whileInView={{ width: 40 }}
+                                viewport={{ once: true }}
+                                transition={{ duration: 0.8, delay: 0.3 }}
+                                className="h-1 rounded-full bg-[#D9A94A]"
+                            />
                         </h2>
 
                         <p className="mt-2.5 inline-flex items-center gap-2 rounded-full border border-[#E8CFF0] bg-white px-3.5 py-1.5 text-xs font-semibold text-[#59349A] shadow-sm">
@@ -321,24 +566,38 @@ export default function CreatorProfilePage() {
                     </div>
 
                     {products.length > 0 && (
-                        <Link
-                            href="/products"
-                            className="group inline-flex items-center gap-2 rounded-full border border-[#E8CFF0] bg-white px-4 py-2.5 text-sm font-semibold text-[#59349A] shadow-sm transition-all duration-300 hover:border-[#8F51EA] hover:text-[#401047]"
-                        >
-                            Browse marketplace
-                            <ArrowRight
-                                size={15}
-                                className="transition-transform duration-300 group-hover:translate-x-1"
-                            />
-                        </Link>
+                        <motion.div whileHover={{ y: -4, scale: 1.03 }}>
+                            <Link
+                                href="/products"
+                                className="group inline-flex items-center gap-2 rounded-full border border-[#E8CFF0] bg-white px-4 py-2.5 text-sm font-semibold text-[#59349A] shadow-sm transition-all duration-300 hover:border-[#8F51EA] hover:text-[#401047]"
+                            >
+                                Browse marketplace
+                                <ArrowRight
+                                    size={15}
+                                    className="transition-transform duration-300 group-hover:translate-x-1"
+                                />
+                            </Link>
+                        </motion.div>
                     )}
-                </div>
+                </motion.div>
 
                 {products.length === 0 ? (
-                    <div className="mt-6 flex flex-col items-center rounded-2xl border border-[#E8CFF0] bg-white px-5 py-16 text-center">
-                        <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-[#E8CFF0] text-[#59349A]">
+                    <motion.div
+                        initial={{ opacity: 0, y: 45, scale: 0.95 }}
+                        animate={{ opacity: 1, y: 0, scale: 1 }}
+                        transition={{ duration: 0.7 }}
+                        className="mt-6 flex flex-col items-center rounded-2xl border border-[#E8CFF0] bg-white px-5 py-16 text-center"
+                    >
+                        <motion.div
+                            animate={{
+                                y: [0, -10, 0],
+                                rotate: [0, 8, -8, 0],
+                            }}
+                            transition={{ duration: 4, repeat: Infinity }}
+                            className="flex h-16 w-16 items-center justify-center rounded-2xl bg-[#E8CFF0] text-[#59349A]"
+                        >
                             <Package size={30} />
-                        </div>
+                        </motion.div>
 
                         <h3 className="mt-5 text-xl font-bold text-[#401047]">
                             No published products yet
@@ -349,15 +608,26 @@ export default function CreatorProfilePage() {
                             Explore the marketplace while you wait.
                         </p>
 
-                        <Link
-                            href="/products"
-                            className="mt-6 rounded-xl bg-[#401047] px-6 py-3 text-sm font-semibold text-white transition-all duration-300 hover:bg-[#59349A]"
+                        <motion.div
+                            whileHover={{ scale: 1.06, y: -3 }}
+                            whileTap={{ scale: 0.95 }}
+                            className="mt-6"
                         >
-                            Explore Products
-                        </Link>
-                    </div>
+                            <Link
+                                href="/products"
+                                className="inline-block rounded-xl bg-[#401047] px-6 py-3 text-sm font-semibold text-white transition-all duration-300 hover:bg-[#59349A]"
+                            >
+                                Explore Products
+                            </Link>
+                        </motion.div>
+                    </motion.div>
                 ) : (
-                    <div className="mt-6 grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-3">
+                    <motion.div
+                        variants={containerVariants}
+                        initial="hidden"
+                        animate="visible"
+                        className="mt-6 grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-3"
+                    >
                         {products.map((product) => {
                             const discount =
                                 product.discountPrice != null &&
@@ -371,57 +641,96 @@ export default function CreatorProfilePage() {
                                     : 0;
 
                             return (
-                                <article
+                                <motion.article
+                                    variants={cardVariants}
                                     key={product._id}
-                                    className="group relative overflow-hidden rounded-2xl border border-[#E8CFF0] bg-white shadow-sm transition-all duration-300 hover:-translate-y-2 hover:border-[#8F51EA] hover:shadow-xl"
+                                    whileHover={{
+                                        y: -13,
+                                        scale: 1.025,
+                                        transition: { duration: 0.3 },
+                                    }}
+                                    className="group relative overflow-hidden rounded-2xl border border-[#E8CFF0] bg-white shadow-sm transition-all duration-300 hover:border-[#8F51EA] hover:shadow-xl"
                                 >
                                     {/* Top accent */}
-                                    <div className="absolute left-0 top-0 z-10 h-1 w-0 bg-[#D9A94A] transition-all duration-500 group-hover:w-full" />
+                                    <motion.div
+                                        initial={{ width: 0 }}
+                                        whileHover={{ width: "100%" }}
+                                        transition={{ duration: 0.5 }}
+                                        className="absolute left-0 top-0 z-10 h-1 bg-[#D9A94A]"
+                                    />
 
                                     {/* Product Image */}
                                     <div className="relative aspect-[4/3] overflow-hidden bg-[#FDF5F3]">
                                         {product.thumbnail ? (
-                                            <Image
-                                                src={product.thumbnail}
-                                                alt={product.name}
-                                                fill
-                                                unoptimized
-                                                sizes="(max-width: 640px) 100vw, (max-width: 1280px) 50vw, 33vw"
-                                                className="object-cover transition-transform duration-500 group-hover:scale-105"
-                                            />
+                                            <motion.div
+                                                className="absolute inset-0"
+                                                whileHover={{ scale: 1.12 }}
+                                                transition={{ duration: 0.6 }}
+                                            >
+                                                <Image
+                                                    src={product.thumbnail}
+                                                    alt={product.name}
+                                                    fill
+                                                    unoptimized
+                                                    sizes="(max-width: 640px) 100vw, (max-width: 1280px) 50vw, 33vw"
+                                                    className="object-cover"
+                                                />
+                                            </motion.div>
                                         ) : (
                                             <div className="flex h-full items-center justify-center">
-                                                <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-[#E8CFF0]">
+                                                <motion.div
+                                                    whileHover={{
+                                                        rotate: 12,
+                                                        scale: 1.15,
+                                                    }}
+                                                    className="flex h-16 w-16 items-center justify-center rounded-2xl bg-[#E8CFF0]"
+                                                >
                                                     <Package
                                                         size={30}
                                                         className="text-[#59349A]"
                                                     />
-                                                </div>
+                                                </motion.div>
                                             </div>
                                         )}
 
                                         {/* Hover overlay */}
-                                        <div className="absolute inset-0 bg-gradient-to-t from-[#401047]/60 via-[#401047]/10 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
+                                        <motion.div
+                                            initial={{ opacity: 0 }}
+                                            whileHover={{ opacity: 1 }}
+                                            className="absolute inset-0 bg-gradient-to-t from-[#401047]/60 via-[#401047]/10 to-transparent"
+                                        />
 
                                         <span className="absolute left-3 top-3 rounded-full border border-[#E8CFF0] bg-white/95 px-3 py-1.5 text-xs font-semibold text-[#59349A] shadow-sm backdrop-blur-sm">
                                             {product.category}
                                         </span>
 
                                         {discount > 0 && (
-                                            <span className="absolute right-3 top-3 rounded-full bg-[#D9A94A] px-3 py-1.5 text-xs font-extrabold text-[#401047] shadow-sm">
+                                            <motion.span
+                                                initial={{ opacity: 0, scale: 0.5, x: 20 }}
+                                                animate={{ opacity: 1, scale: 1, x: 0 }}
+                                                transition={{ delay: 0.3 }}
+                                                className="absolute right-3 top-3 rounded-full bg-[#D9A94A] px-3 py-1.5 text-xs font-extrabold text-[#401047] shadow-sm"
+                                            >
                                                 {discount}% OFF
-                                            </span>
+                                            </motion.span>
                                         )}
 
-                                        <div className="absolute bottom-4 right-4 flex h-11 w-11 translate-y-3 items-center justify-center rounded-full bg-white text-[#401047] opacity-0 shadow-lg transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100">
+                                        <motion.div
+                                            initial={{ opacity: 0, y: 15 }}
+                                            whileHover={{ opacity: 1, y: 0 }}
+                                            className="absolute bottom-4 right-4 flex h-11 w-11 items-center justify-center rounded-full bg-white text-[#401047] shadow-lg"
+                                        >
                                             <ArrowRight size={20} />
-                                        </div>
+                                        </motion.div>
                                     </div>
 
                                     {/* Product Information */}
                                     <div className="p-5">
                                         <div className="flex items-center">
-                                            <span className="flex items-center gap-1.5 rounded-full bg-[#FDF5F3] px-3 py-1.5 text-xs font-bold text-[#401047]">
+                                            <motion.span
+                                                whileHover={{ scale: 1.1, rotate: -3 }}
+                                                className="flex items-center gap-1.5 rounded-full bg-[#FDF5F3] px-3 py-1.5 text-xs font-bold text-[#401047]"
+                                            >
                                                 <Star
                                                     size={13}
                                                     className="fill-[#D9A94A] text-[#D9A94A]"
@@ -429,7 +738,7 @@ export default function CreatorProfilePage() {
                                                 {product.averageRating?.toFixed(
                                                     1
                                                 ) ?? "New"}
-                                            </span>
+                                            </motion.span>
                                         </div>
 
                                         <h3 className="mt-3 line-clamp-1 text-lg font-bold text-[#401047] transition-colors group-hover:text-[#8F51EA]">
@@ -461,18 +770,23 @@ export default function CreatorProfilePage() {
                                                 )}
                                             </div>
 
-                                            <Link
-                                                href={`/products/${product._id}`}
-                                                className="rounded-lg bg-[#401047] px-4 py-2.5 text-sm font-semibold text-white transition-colors duration-300 hover:bg-[#59349A]"
+                                            <motion.div
+                                                whileHover={{ scale: 1.06, y: -3 }}
+                                                whileTap={{ scale: 0.95 }}
                                             >
-                                                View Details
-                                            </Link>
+                                                <Link
+                                                    href={`/products/${product._id}`}
+                                                    className="block rounded-lg bg-[#401047] px-4 py-2.5 text-sm font-semibold text-white transition-colors duration-300 hover:bg-[#59349A]"
+                                                >
+                                                    View Details
+                                                </Link>
+                                            </motion.div>
                                         </div>
                                     </div>
-                                </article>
+                                </motion.article>
                             );
                         })}
-                    </div>
+                    </motion.div>
                 )}
             </section>
         </main>

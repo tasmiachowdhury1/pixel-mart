@@ -1,6 +1,8 @@
+
 "use client";
 
 import { useEffect, useState } from "react";
+import { motion } from "framer-motion";
 import { Star, MessageSquare, UserRound } from "lucide-react";
 
 interface Review {
@@ -21,6 +23,25 @@ interface ReviewsApiResponse {
 interface ProductReviewsProps {
     productId: string;
 }
+
+const sectionVariants = {
+    hidden: { opacity: 0, y: 70 },
+    visible: {
+        opacity: 1,
+        y: 0,
+        transition: { duration: 0.8, ease: "easeOut" as const },
+    },
+};
+
+const reviewVariants = {
+    hidden: { opacity: 0, x: -60, y: 30 },
+    visible: {
+        opacity: 1,
+        x: 0,
+        y: 0,
+        transition: { duration: 0.7, ease: "easeOut" as const },
+    },
+};
 
 export default function ProductReviews({
     productId,
@@ -77,10 +98,28 @@ export default function ProductReviews({
     }, [productId]);
 
     return (
-        <section className="mt-12 rounded-2xl border border-[#E8DDF0] bg-white p-6 sm:p-8">
-            <div className="mb-7">
+        <motion.section
+            variants={sectionVariants}
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true, amount: 0.1 }}
+            className="mt-12 rounded-2xl border border-[#E8DDF0] bg-white p-6 sm:p-8"
+        >
+            <motion.div
+                initial={{ opacity: 0, y: 35 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.7, delay: 0.2 }}
+                className="mb-7"
+            >
                 <div className="mb-2 flex items-center gap-2 text-[#59349A]">
-                    <MessageSquare size={20} />
+                    <motion.div
+                        animate={{ rotate: [0, -12, 12, 0] }}
+                        transition={{ duration: 3, repeat: Infinity }}
+                    >
+                        <MessageSquare size={20} />
+                    </motion.div>
+
                     <span className="text-sm font-semibold">
                         Customer Feedback
                     </span>
@@ -93,18 +132,31 @@ export default function ProductReviews({
                 <p className="mt-2 text-sm text-[#62566F]">
                     See what customers think about this product.
                 </p>
-            </div>
+            </motion.div>
 
             {loading ? (
-                <p className="py-8 text-center text-[#62566F]">
+                <motion.p
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    className="py-8 text-center text-[#62566F]"
+                >
                     Loading reviews...
-                </p>
+                </motion.p>
             ) : error ? (
-                <p className="py-8 text-center text-red-500">
+                <motion.p
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    className="py-8 text-center text-red-500"
+                >
                     {error}
-                </p>
+                </motion.p>
             ) : reviews.length === 0 ? (
-                <div className="rounded-xl bg-[#FDF5F3] px-5 py-10 text-center">
+                <motion.div
+                    initial={{ opacity: 0, scale: 0.9 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    transition={{ duration: 0.6 }}
+                    className="rounded-xl bg-[#FDF5F3] px-5 py-10 text-center"
+                >
                     <MessageSquare
                         size={32}
                         className="mx-auto mb-3 text-[#8F51EA]"
@@ -117,25 +169,52 @@ export default function ProductReviews({
                     <p className="mt-2 text-sm text-[#62566F]">
                         There are no customer reviews for this product yet.
                     </p>
-                </div>
+                </motion.div>
             ) : (
-                <div className="space-y-5">
+                <motion.div
+                    variants={{
+                        hidden: {},
+                        visible: {
+                            transition: {
+                                staggerChildren: 0.2,
+                                delayChildren: 0.15,
+                            },
+                        },
+                    }}
+                    initial="hidden"
+                    animate="visible"
+                    className="space-y-5"
+                >
                     {reviews.map((review) => (
-                        <article
+                        <motion.article
                             key={review._id}
+                            variants={reviewVariants}
+                            whileHover={{
+                                x: 6,
+                                transition: { duration: 0.25 },
+                            }}
                             className="border-b border-[#E8DDF0] pb-5 last:border-b-0 last:pb-0"
                         >
                             <div className="flex items-start gap-4">
                                 {review.reviewerImage ? (
-                                    <img
+                                    <motion.img
                                         src={review.reviewerImage}
                                         alt={review.reviewerName || "Reviewer"}
+                                        initial={{ opacity: 0, scale: 0.5 }}
+                                        animate={{ opacity: 1, scale: 1 }}
+                                        transition={{ duration: 0.5 }}
+                                        whileHover={{ scale: 1.12 }}
                                         className="h-12 w-12 shrink-0 rounded-full object-cover"
                                     />
                                 ) : (
-                                    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#F1E8F7] text-[#59349A]">
+                                    <motion.div
+                                        initial={{ opacity: 0, scale: 0.5 }}
+                                        animate={{ opacity: 1, scale: 1 }}
+                                        transition={{ duration: 0.5 }}
+                                        className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#F1E8F7] text-[#59349A]"
+                                    >
                                         <UserRound size={22} />
-                                    </div>
+                                    </motion.div>
                                 )}
 
                                 <div className="min-w-0 flex-1">
@@ -155,15 +234,24 @@ export default function ProductReviews({
 
                                     <div className="mt-2 flex items-center gap-1">
                                         {[1, 2, 3, 4, 5].map((star) => (
-                                            <Star
+                                            <motion.div
                                                 key={star}
-                                                size={15}
-                                                className={
-                                                    star <= review.rating
-                                                        ? "fill-[#F5B544] text-[#F5B544]"
-                                                        : "text-[#D9D2DF]"
-                                                }
-                                            />
+                                                initial={{ opacity: 0, scale: 0, rotate: -90 }}
+                                                animate={{ opacity: 1, scale: 1, rotate: 0 }}
+                                                transition={{
+                                                    duration: 0.35,
+                                                    delay: star * 0.08,
+                                                }}
+                                            >
+                                                <Star
+                                                    size={15}
+                                                    className={
+                                                        star <= review.rating
+                                                            ? "fill-[#F5B544] text-[#F5B544]"
+                                                            : "text-[#D9D2DF]"
+                                                    }
+                                                />
+                                            </motion.div>
                                         ))}
 
                                         <span className="ml-1 text-xs text-[#62566F]">
@@ -176,10 +264,10 @@ export default function ProductReviews({
                                     </p>
                                 </div>
                             </div>
-                        </article>
+                        </motion.article>
                     ))}
-                </div>
+                </motion.div>
             )}
-        </section>
+        </motion.section>
     );
 }

@@ -2,6 +2,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { motion, AnimatePresence } from "framer-motion";
 import { useParams } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
@@ -43,6 +44,49 @@ interface ProductApiResponse {
     message?: string;
 }
 
+// Strong entrance animations
+const fadeUp = {
+    hidden: { opacity: 0, y: 100, scale: 0.85 },
+    visible: {
+        opacity: 1,
+        y: 0,
+        scale: 1,
+        transition: { duration: 1, ease: "easeOut" as const },
+    },
+};
+
+const slideLeft = {
+    hidden: { opacity: 0, x: -200, scale: 0.75, rotate: -4 },
+    visible: {
+        opacity: 1,
+        x: 0,
+        scale: 1,
+        rotate: 0,
+        transition: { duration: 1.2, ease: "easeOut" as const },
+    },
+};
+
+const slideRight = {
+    hidden: { opacity: 0, x: 200, scale: 0.75 },
+    visible: {
+        opacity: 1,
+        x: 0,
+        scale: 1,
+        transition: { duration: 1.2, ease: "easeOut" as const },
+    },
+};
+
+const cardVariants = {
+    hidden: { opacity: 0, y: 100, scale: 0.7, rotate: -3 },
+    visible: {
+        opacity: 1,
+        y: 0,
+        scale: 1,
+        rotate: 0,
+        transition: { duration: 0.9, ease: "easeOut" as const },
+    },
+};
+
 export default function ProductDetailsPage() {
     const params = useParams<{ id: string }>();
 
@@ -52,13 +96,16 @@ export default function ProductDetailsPage() {
     const [error, setError] = useState("");
 
     useEffect(() => {
+        const controller = new AbortController();
+
         const fetchProduct = async () => {
             try {
                 setLoading(true);
                 setError("");
 
                 const response = await fetch(
-                    `${process.env.NEXT_PUBLIC_API_URL}/api/products/${params.id}`
+                    `${process.env.NEXT_PUBLIC_API_URL}/api/products/${params.id}`,
+                    { signal: controller.signal }
                 );
 
                 const result: ProductApiResponse = await response.json();
@@ -76,19 +123,27 @@ export default function ProductDetailsPage() {
                     ""
                 );
             } catch (err) {
+                if (err instanceof Error && err.name === "AbortError") {
+                    return;
+                }
+
                 setError(
                     err instanceof Error
                         ? err.message
                         : "Something went wrong."
                 );
             } finally {
-                setLoading(false);
+                if (!controller.signal.aborted) {
+                    setLoading(false);
+                }
             }
         };
 
         if (params.id) {
             fetchProduct();
         }
+
+        return () => controller.abort();
     }, [params.id]);
 
     if (loading) {
@@ -126,10 +181,20 @@ export default function ProductDetailsPage() {
 
     if (error || !product) {
         return (
-            <main className="flex min-h-screen flex-col items-center justify-center bg-[#FDF5F3] px-6 text-center">
-                <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-[#E8CFF0] text-[#59349A]">
+            <motion.main
+                initial={{ opacity: 0, scale: 0.8, y: 60 }}
+                animate={{ opacity: 1, scale: 1, y: 0 }}
+                transition={{ duration: 0.8 }}
+                className="flex min-h-screen flex-col items-center justify-center bg-[#FDF5F3] px-6 text-center"
+            >
+                <motion.div
+                    initial={{ scale: 0, rotate: -180 }}
+                    animate={{ scale: 1, rotate: 0 }}
+                    transition={{ duration: 0.8, type: "spring" }}
+                    className="flex h-16 w-16 items-center justify-center rounded-2xl bg-[#E8CFF0] text-[#59349A]"
+                >
                     <Package size={30} />
-                </div>
+                </motion.div>
 
                 <h1 className="mt-6 text-2xl font-bold text-[#401047]">
                     Product Not Found
@@ -145,7 +210,7 @@ export default function ProductDetailsPage() {
                 >
                     Explore Products
                 </Link>
-            </main>
+            </motion.main>
         );
     }
 
@@ -179,53 +244,128 @@ export default function ProductDetailsPage() {
     return (
         <main className="relative min-h-screen overflow-hidden bg-[#FDF5F3]">
 
-            {/* Decoration */}
-            <div className="pointer-events-none absolute -left-32 top-0 h-96 w-96 rounded-full bg-[#E8CFF0]/50 blur-3xl" />
-            <div className="pointer-events-none absolute -right-32 top-48 h-96 w-96 rounded-full bg-[#D9A94A]/12 blur-3xl" />
+            {/* Animated Background Decorations */}
+            <motion.div
+                animate={{
+                    scale: [1, 1.5, 1],
+                    x: [0, 50, 0],
+                    y: [0, 30, 0],
+                }}
+                transition={{
+                    duration: 9,
+                    repeat: Infinity,
+                    ease: "easeInOut",
+                }}
+                className="pointer-events-none absolute -left-32 top-0 h-96 w-96 rounded-full bg-[#E8CFF0]/50 blur-3xl"
+            />
+
+            <motion.div
+                animate={{
+                    scale: [1, 1.4, 1],
+                    x: [0, -40, 0],
+                    y: [0, -35, 0],
+                }}
+                transition={{
+                    duration: 11,
+                    repeat: Infinity,
+                    ease: "easeInOut",
+                }}
+                className="pointer-events-none absolute -right-32 top-48 h-96 w-96 rounded-full bg-[#D9A94A]/12 blur-3xl"
+            />
 
             <section className="relative mx-auto max-w-7xl px-5 py-10 md:px-8 lg:py-14">
 
-                {/* Back link */}
-                <Link
-                    href="/products"
-                    className="group mb-8 inline-flex items-center gap-2 rounded-full border border-[#E8CFF0] bg-white px-4 py-2 text-xs font-semibold text-[#59349A] shadow-sm transition-all duration-300 hover:border-[#8F51EA] hover:text-[#401047]"
+                {/* Back Link */}
+                <motion.div
+                    initial={{ opacity: 0, x: -100 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ duration: 1, delay: 0.2 }}
                 >
-                    <ArrowLeft
-                        size={15}
-                        className="transition-transform duration-300 group-hover:-translate-x-1"
-                    />
-                    Back to Products
-                </Link>
+                    <Link
+                        href="/products"
+                        className="group mb-8 inline-flex items-center gap-2 rounded-full border border-[#E8CFF0] bg-white px-4 py-2 text-xs font-semibold text-[#59349A] shadow-sm transition-all duration-300 hover:border-[#8F51EA] hover:text-[#401047]"
+                    >
+                        <ArrowLeft
+                            size={15}
+                            className="transition-transform duration-300 group-hover:-translate-x-1"
+                        />
+                        Back to Products
+                    </Link>
+                </motion.div>
 
                 <div className="grid grid-cols-1 gap-10 lg:grid-cols-2 lg:gap-14">
 
                     {/* Product Images */}
-                    <div>
-                        <div className="group relative aspect-[4/3] overflow-hidden rounded-2xl border border-[#E8CFF0] bg-white shadow-sm">
-                            {selectedImage ? (
-                                <Image
-                                    src={selectedImage}
-                                    alt={product.name}
-                                    fill
-                                    priority
-                                    unoptimized
-                                    className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
-                                />
-                            ) : (
-                                <div className="flex h-full items-center justify-center">
-                                    <div className="flex h-20 w-20 items-center justify-center rounded-2xl bg-[#E8CFF0]">
-                                        <Package
-                                            size={34}
-                                            className="text-[#59349A]"
+                    <motion.div
+                        variants={slideLeft}
+                        initial="hidden"
+                        animate="visible"
+                    >
+                        <motion.div
+                            initial={{ scale: 0.8, rotate: -3 }}
+                            animate={{ scale: 1, rotate: 0 }}
+                            transition={{
+                                duration: 1.2,
+                                delay: 0.3,
+                                ease: "easeOut",
+                            }}
+                            whileHover={{ y: -12, scale: 1.025 }}
+                            className="group relative aspect-[4/3] overflow-hidden rounded-2xl border border-[#E8CFF0] bg-white shadow-sm"
+                        >
+                            <AnimatePresence mode="wait">
+                                {selectedImage ? (
+                                    <motion.div
+                                        key={selectedImage}
+                                        initial={{ opacity: 0, scale: 1.25 }}
+                                        animate={{ opacity: 1, scale: 1 }}
+                                        exit={{ opacity: 0, scale: 0.85 }}
+                                        transition={{ duration: 0.55 }}
+                                        className="absolute inset-0"
+                                    >
+                                        <Image
+                                            src={selectedImage}
+                                            alt={product.name}
+                                            fill
+                                            priority
+                                            unoptimized
+                                            className="object-cover transition-transform duration-700 group-hover:scale-110"
                                         />
+                                    </motion.div>
+                                ) : (
+                                    <div className="flex h-full items-center justify-center">
+                                        <div className="flex h-20 w-20 items-center justify-center rounded-2xl bg-[#E8CFF0]">
+                                            <Package
+                                                size={34}
+                                                className="text-[#59349A]"
+                                            />
+                                        </div>
                                     </div>
-                                </div>
-                            )}
+                                )}
+                            </AnimatePresence>
 
                             {hasDiscount && (
-                                <span className="absolute left-4 top-4 rounded-full bg-[#D9A94A] px-4 py-2 text-sm font-extrabold text-[#401047] shadow-md">
+                                <motion.span
+                                    initial={{
+                                        opacity: 0,
+                                        scale: 0,
+                                        rotate: -30,
+                                        x: -50,
+                                    }}
+                                    animate={{
+                                        opacity: 1,
+                                        scale: 1,
+                                        rotate: 0,
+                                        x: 0,
+                                    }}
+                                    transition={{
+                                        delay: 1,
+                                        duration: 0.8,
+                                        type: "spring",
+                                    }}
+                                    className="absolute left-4 top-4 rounded-full bg-[#D9A94A] px-4 py-2 text-sm font-extrabold text-[#401047] shadow-md"
+                                >
                                     {discountPercentage}% OFF
-                                </span>
+                                </motion.span>
                             )}
 
                             {images.length > 1 && (
@@ -233,19 +373,54 @@ export default function ProductDetailsPage() {
                                     {selectedImageIndex + 1} / {images.length}
                                 </span>
                             )}
-                        </div>
+                        </motion.div>
 
+                        {/* Image Thumbnails */}
                         {images.length > 1 && (
-                            <div className="mt-4 grid grid-cols-4 gap-3 sm:grid-cols-5">
+                            <motion.div
+                                initial="hidden"
+                                animate="visible"
+                                variants={{
+                                    hidden: {},
+                                    visible: {
+                                        transition: {
+                                            staggerChildren: 0.2,
+                                            delayChildren: 0.8,
+                                        },
+                                    },
+                                }}
+                                className="mt-4 grid grid-cols-4 gap-3 sm:grid-cols-5"
+                            >
                                 {images.map((image, index) => (
-                                    <button
+                                    <motion.button
                                         key={`${image}-${index}`}
+                                        variants={{
+                                            hidden: {
+                                                opacity: 0,
+                                                y: 80,
+                                                scale: 0.5,
+                                                rotate: -10,
+                                            },
+                                            visible: {
+                                                opacity: 1,
+                                                y: 0,
+                                                scale: 1,
+                                                rotate: 0,
+                                            },
+                                        }}
+                                        transition={{ duration: 0.7 }}
+                                        whileHover={{
+                                            y: -10,
+                                            scale: 1.12,
+                                            rotate: 2,
+                                        }}
+                                        whileTap={{ scale: 0.9 }}
                                         type="button"
                                         onClick={() => setSelectedImage(image)}
                                         aria-label={`View image ${index + 1}`}
                                         className={`relative aspect-square overflow-hidden rounded-xl border-2 bg-white transition-all duration-300 ${selectedImage === image
-                                            ? "border-[#8F51EA] shadow-md"
-                                            : "border-[#E8CFF0] opacity-70 hover:-translate-y-0.5 hover:opacity-100"
+                                                ? "border-[#8F51EA] shadow-md"
+                                                : "border-[#E8CFF0] opacity-70 hover:opacity-100"
                                             }`}
                                     >
                                         <Image
@@ -255,15 +430,30 @@ export default function ProductDetailsPage() {
                                             unoptimized
                                             className="object-cover"
                                         />
-                                    </button>
+                                    </motion.button>
                                 ))}
-                            </div>
+                            </motion.div>
                         )}
-                    </div>
+                    </motion.div>
 
                     {/* Product Information */}
-                    <div>
-                        <div className="flex flex-wrap items-center gap-2.5">
+                    <motion.div
+                        initial="hidden"
+                        animate="visible"
+                        variants={{
+                            hidden: {},
+                            visible: {
+                                transition: {
+                                    staggerChildren: 0.2,
+                                    delayChildren: 0.3,
+                                },
+                            },
+                        }}
+                    >
+                        <motion.div
+                            variants={slideRight}
+                            className="flex flex-wrap items-center gap-2.5"
+                        >
                             <span className="inline-flex items-center gap-2 rounded-full border border-[#E8CFF0] bg-white px-4 py-2 text-sm font-semibold text-[#59349A] shadow-sm">
                                 <Package size={14} className="text-[#BE3984]" />
                                 {product.category}
@@ -273,19 +463,31 @@ export default function ProductDetailsPage() {
                                 <Download size={13} />
                                 Digital Download
                             </span>
-                        </div>
+                        </motion.div>
 
-                        <h1 className="mt-5 text-3xl font-extrabold leading-tight tracking-tight text-[#401047] md:text-4xl">
+                        <motion.h1
+                            variants={slideRight}
+                            className="mt-5 text-3xl font-extrabold leading-tight tracking-tight text-[#401047] md:text-4xl"
+                        >
                             {product.name}
-                        </h1>
+                        </motion.h1>
 
-                        <p className="mt-4 text-base leading-7 text-[#77718B]">
+                        <motion.p
+                            variants={fadeUp}
+                            className="mt-4 text-base leading-7 text-[#77718B]"
+                        >
                             {product.shortDescription}
-                        </p>
+                        </motion.p>
 
                         {/* Rating */}
-                        <div className="mt-5 flex flex-wrap items-center gap-3">
-                            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#E8CFF0] bg-white px-3.5 py-1.5 text-sm font-bold text-[#401047] shadow-sm">
+                        <motion.div
+                            variants={fadeUp}
+                            className="mt-5 flex flex-wrap items-center gap-3"
+                        >
+                            <motion.span
+                                whileHover={{ scale: 1.12, y: -4 }}
+                                className="inline-flex items-center gap-1.5 rounded-full border border-[#E8CFF0] bg-white px-3.5 py-1.5 text-sm font-bold text-[#401047] shadow-sm"
+                            >
                                 <Star
                                     size={15}
                                     className="fill-[#D9A94A] text-[#D9A94A]"
@@ -294,15 +496,22 @@ export default function ProductDetailsPage() {
                                 <span className="text-xs font-medium text-[#77718B]">
                                     ({product.totalReviews || 0} reviews)
                                 </span>
-                            </span>
+                            </motion.span>
 
-                            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#E8CFF0] bg-white px-3.5 py-1.5 text-sm font-medium text-[#77718B] shadow-sm">
+                            <motion.span
+                                whileHover={{ scale: 1.12, y: -4 }}
+                                className="inline-flex items-center gap-1.5 rounded-full border border-[#E8CFF0] bg-white px-3.5 py-1.5 text-sm font-medium text-[#77718B] shadow-sm"
+                            >
                                 {product.totalSales || 0} sales
-                            </span>
-                        </div>
+                            </motion.span>
+                        </motion.div>
 
                         {/* Price */}
-                        <div className="mt-7 overflow-hidden rounded-2xl border border-[#E8CFF0] bg-white shadow-sm">
+                        <motion.div
+                            variants={cardVariants}
+                            whileHover={{ y: -10, scale: 1.025 }}
+                            className="mt-7 overflow-hidden rounded-2xl border border-[#E8CFF0] bg-white shadow-sm"
+                        >
                             <div className="p-6">
                                 <div className="flex items-center justify-between gap-3">
                                     <p className="text-xs font-semibold uppercase tracking-wider text-[#A18BA5]">
@@ -317,9 +526,18 @@ export default function ProductDetailsPage() {
                                 </div>
 
                                 <div className="mt-2 flex flex-wrap items-baseline gap-3">
-                                    <span className="text-4xl font-extrabold text-[#401047]">
+                                    <motion.span
+                                        initial={{ opacity: 0, scale: 0.5 }}
+                                        animate={{ opacity: 1, scale: 1 }}
+                                        transition={{
+                                            duration: 0.8,
+                                            delay: 1.1,
+                                            type: "spring",
+                                        }}
+                                        className="text-4xl font-extrabold text-[#401047]"
+                                    >
                                         ${displayPrice.toFixed(2)}
-                                    </span>
+                                    </motion.span>
 
                                     {hasDiscount && (
                                         <span className="text-lg text-[#A18BA5] line-through">
@@ -361,11 +579,32 @@ export default function ProductDetailsPage() {
                                     connected.
                                 </p>
                             </div>
-                        </div>
+                        </motion.div>
 
-                        {/* Product Information */}
-                        <div className="mt-6 grid grid-cols-2 gap-4">
-                            <div className="flex items-center gap-3 rounded-2xl border border-[#E8CFF0] bg-white p-4 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-[#8F51EA]">
+                        {/* Product Information Cards */}
+                        <motion.div
+                            initial="hidden"
+                            animate="visible"
+                            variants={{
+                                hidden: {},
+                                visible: {
+                                    transition: {
+                                        staggerChildren: 0.25,
+                                        delayChildren: 0.8,
+                                    },
+                                },
+                            }}
+                            className="mt-6 grid grid-cols-2 gap-4"
+                        >
+                            <motion.div
+                                variants={cardVariants}
+                                whileHover={{
+                                    y: -12,
+                                    scale: 1.07,
+                                    rotate: -2,
+                                }}
+                                className="flex items-center gap-3 rounded-2xl border border-[#E8CFF0] bg-white p-4 shadow-sm transition-all duration-300 hover:border-[#8F51EA]"
+                            >
                                 <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#E8CFF0] text-[#59349A]">
                                     <Download size={20} />
                                 </div>
@@ -378,9 +617,17 @@ export default function ProductDetailsPage() {
                                         {product.fileType}
                                     </p>
                                 </div>
-                            </div>
+                            </motion.div>
 
-                            <div className="flex items-center gap-3 rounded-2xl border border-[#E8CFF0] bg-white p-4 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-[#8F51EA]">
+                            <motion.div
+                                variants={cardVariants}
+                                whileHover={{
+                                    y: -12,
+                                    scale: 1.07,
+                                    rotate: 2,
+                                }}
+                                className="flex items-center gap-3 rounded-2xl border border-[#E8CFF0] bg-white p-4 shadow-sm transition-all duration-300 hover:border-[#8F51EA]"
+                            >
                                 <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#E8CFF0] text-[#59349A]">
                                     <Package size={20} />
                                 </div>
@@ -393,18 +640,28 @@ export default function ProductDetailsPage() {
                                         {product.fileSize}
                                     </p>
                                 </div>
-                            </div>
-                        </div>
+                            </motion.div>
+                        </motion.div>
 
                         {/* Creator Information */}
-                        <div className="mt-6 rounded-2xl border border-[#E8CFF0] bg-white p-5 shadow-sm">
+                        <motion.div
+                            variants={cardVariants}
+                            whileHover={{ y: -10, scale: 1.025 }}
+                            className="mt-6 rounded-2xl border border-[#E8CFF0] bg-white p-5 shadow-sm"
+                        >
                             <p className="mb-4 text-xs font-semibold uppercase tracking-wider text-[#A18BA5]">
                                 Created By
                             </p>
 
                             <div className="flex items-center gap-4">
                                 {product.sellerImage ? (
-                                    <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-full border-4 border-[#E8CFF0]">
+                                    <motion.div
+                                        whileHover={{
+                                            scale: 1.2,
+                                            rotate: 10,
+                                        }}
+                                        className="relative h-14 w-14 shrink-0 overflow-hidden rounded-full border-4 border-[#E8CFF0]"
+                                    >
                                         <Image
                                             src={product.sellerImage}
                                             alt={product.sellerName || "Creator"}
@@ -412,7 +669,7 @@ export default function ProductDetailsPage() {
                                             unoptimized
                                             className="object-cover"
                                         />
-                                    </div>
+                                    </motion.div>
                                 ) : (
                                     <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full border-4 border-[#E8CFF0] bg-[#FDF5F3] text-lg font-bold text-[#59349A]">
                                         {(product.sellerName || "C")
@@ -443,34 +700,91 @@ export default function ProductDetailsPage() {
                                     </Link>
                                 )}
                             </div>
-                        </div>
-                    </div>
+                        </motion.div>
+                    </motion.div>
                 </div>
 
                 {/* Description */}
-                <section className="relative mt-14 overflow-hidden rounded-2xl border border-[#E8CFF0] bg-white p-6 shadow-sm md:p-9">
-                    <div className="pointer-events-none absolute -right-16 -top-16 h-44 w-44 rounded-full bg-[#E8CFF0]/50 blur-2xl" />
+                <motion.section
+                    variants={fadeUp}
+                    initial="hidden"
+                    whileInView="visible"
+                    viewport={{ once: true, amount: 0.15 }}
+                    transition={{ duration: 1 }}
+                    whileHover={{ y: -7 }}
+                    className="relative mt-14 overflow-hidden rounded-2xl border border-[#E8CFF0] bg-white p-6 shadow-sm md:p-9"
+                >
+                    <motion.div
+                        animate={{
+                            scale: [1, 1.5, 1],
+                            rotate: [0, 90, 0],
+                        }}
+                        transition={{
+                            duration: 8,
+                            repeat: Infinity,
+                            ease: "easeInOut",
+                        }}
+                        className="pointer-events-none absolute -right-16 -top-16 h-44 w-44 rounded-full bg-[#E8CFF0]/50 blur-2xl"
+                    />
 
                     <div className="relative">
                         <h2 className="flex items-center gap-3 text-2xl font-bold text-[#401047]">
                             About This Product
-                            <span className="h-1 w-10 rounded-full bg-[#D9A94A]" />
+                            <motion.span
+                                animate={{ width: [40, 75, 40] }}
+                                transition={{
+                                    duration: 3,
+                                    repeat: Infinity,
+                                }}
+                                className="h-1 rounded-full bg-[#D9A94A]"
+                            />
                         </h2>
 
                         <p className="mt-5 whitespace-pre-line text-base leading-8 text-[#77718B]">
                             {product.description || product.shortDescription}
                         </p>
                     </div>
-                </section>
+                </motion.section>
 
                 {/* Product Reviews */}
                 <ProductReviews productId={product._id} />
 
                 {/* Explore More */}
-                <div className="mt-12 flex flex-col items-center gap-4 rounded-2xl border border-[#E8DDF0] bg-white p-8 text-center shadow-sm">
-                    <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#E8CFF0] text-[#59349A]">
+                <motion.div
+                    initial={{
+                        opacity: 0,
+                        y: 120,
+                        scale: 0.8,
+                        rotate: -2,
+                    }}
+                    whileInView={{
+                        opacity: 1,
+                        y: 0,
+                        scale: 1,
+                        rotate: 0,
+                    }}
+                    viewport={{ once: true, amount: 0.15 }}
+                    transition={{
+                        duration: 1,
+                        ease: "easeOut",
+                    }}
+                    whileHover={{ y: -10, scale: 1.02 }}
+                    className="mt-12 flex flex-col items-center gap-4 rounded-2xl border border-[#E8DDF0] bg-white p-8 text-center shadow-sm"
+                >
+                    <motion.div
+                        animate={{
+                            y: [0, -12, 0],
+                            rotate: [0, 10, -10, 0],
+                        }}
+                        transition={{
+                            duration: 3,
+                            repeat: Infinity,
+                            ease: "easeInOut",
+                        }}
+                        className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#E8CFF0] text-[#59349A]"
+                    >
                         <Package size={24} />
-                    </div>
+                    </motion.div>
 
                     <h3 className="text-lg font-bold text-[#401047]">
                         Discover more digital products
@@ -491,7 +805,7 @@ export default function ProductDetailsPage() {
                             className="transition-transform duration-300 group-hover:translate-x-1"
                         />
                     </Link>
-                </div>
+                </motion.div>
             </section>
         </main>
     );

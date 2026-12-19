@@ -181,7 +181,12 @@ export default function Categories() {
                                 }}
                             >
                                 <Link
-                                    href={`/products?category=${encodeURIComponent(category.name)}`}
+                                    href={{
+                                        pathname: "/products",
+                                        query: {
+                                            category: category.name,
+                                        },
+                                    }}
                                     className="group relative flex min-h-[230px] flex-col overflow-hidden rounded-2xl border border-[#E8CFF0] bg-white p-7 shadow-[0_5px_25px_rgba(64,16,71,0.04)] transition-all duration-300 hover:border-[#8F51EA]/50 hover:shadow-[0_15px_35px_rgba(64,16,71,0.12)]"
                                 >
                                     {/* Decorative corner */}
