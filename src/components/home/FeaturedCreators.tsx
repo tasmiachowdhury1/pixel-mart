@@ -4,6 +4,7 @@
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { motion } from "framer-motion";
 import { ArrowRight, Users, Package, Sparkles } from "lucide-react";
 
 interface Creator {
@@ -53,27 +54,64 @@ export default function FeaturedCreators() {
         <section className="relative overflow-hidden bg-[#FDF5F3] px-5 py-20 sm:px-8 lg:px-16">
 
             {/* Decoration: floating sparkles */}
-            <Sparkles
-                size={30}
+            <motion.div
+                animate={{ y: [0, -12, 0], rotate: [0, 12, 0] }}
+                transition={{
+                    duration: 4,
+                    repeat: Infinity,
+                    ease: "easeInOut",
+                }}
                 className="pointer-events-none absolute left-5 top-24 text-[#D9A94A]/60"
-            />
-            <Sparkles
-                size={18}
+            >
+                <Sparkles size={30} />
+            </motion.div>
+
+            <motion.div
+                animate={{ y: [0, 10, 0], rotate: [0, -15, 0] }}
+                transition={{
+                    duration: 5,
+                    repeat: Infinity,
+                    ease: "easeInOut",
+                }}
                 className="pointer-events-none absolute right-8 top-36 text-[#8F51EA]/40"
-            />
-            <Sparkles
-                size={38}
+            >
+                <Sparkles size={18} />
+            </motion.div>
+
+            <motion.div
+                animate={{ y: [0, -10, 0], rotate: [0, 15, 0] }}
+                transition={{
+                    duration: 6,
+                    repeat: Infinity,
+                    ease: "easeInOut",
+                }}
                 className="pointer-events-none absolute bottom-24 left-12 text-[#BE3984]/25"
-            />
-            <Sparkles
-                size={22}
+            >
+                <Sparkles size={38} />
+            </motion.div>
+
+            <motion.div
+                animate={{ y: [0, 12, 0], rotate: [0, -12, 0] }}
+                transition={{
+                    duration: 4.5,
+                    repeat: Infinity,
+                    ease: "easeInOut",
+                }}
                 className="pointer-events-none absolute bottom-20 right-16 text-[#D9A94A]/50"
-            />
+            >
+                <Sparkles size={22} />
+            </motion.div>
 
             <div className="relative mx-auto max-w-7xl">
 
                 {/* Section Heading */}
-                <div className="mb-12">
+                <motion.div
+                    initial={{ opacity: 0, y: 30 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true, amount: 0.3 }}
+                    transition={{ duration: 0.7, ease: "easeOut" }}
+                    className="mb-12"
+                >
                     <div className="mx-auto max-w-2xl text-center">
                         <span className="mb-4 inline-flex items-center gap-2 rounded-full border border-[#E8CFF0] bg-white px-4 py-2 text-sm font-semibold text-[#59349A]">
                             <Sparkles size={14} />
@@ -100,17 +138,25 @@ export default function FeaturedCreators() {
                             className="inline-flex items-center gap-2 text-sm font-bold text-[#59349A] transition-colors hover:text-[#BE3984]"
                         >
                             Explore Creators
-                            <ArrowRight size={18} />
+                            <motion.span
+                                whileHover={{ x: 5 }}
+                                transition={{ duration: 0.2 }}
+                            >
+                                <ArrowRight size={18} />
+                            </motion.span>
                         </Link>
                     </div>
-                </div>
+                </motion.div>
 
                 {/* Loading */}
                 {loading && (
                     <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
                         {[1, 2, 3, 4].map((item) => (
-                            <div
+                            <motion.div
                                 key={item}
+                                initial={{ opacity: 0, y: 20 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                transition={{ delay: item * 0.1 }}
                                 className="h-64 animate-pulse rounded-2xl bg-[#E8CFF0]"
                             />
                         ))}
@@ -119,14 +165,22 @@ export default function FeaturedCreators() {
 
                 {/* Error */}
                 {!loading && error && (
-                    <p className="rounded-xl bg-[#E8CFF0] p-6 text-center text-[#59349A]">
+                    <motion.p
+                        initial={{ opacity: 0, y: 15 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        className="rounded-xl bg-[#E8CFF0] p-6 text-center text-[#59349A]"
+                    >
                         {error}
-                    </p>
+                    </motion.p>
                 )}
 
                 {/* Empty State */}
                 {!loading && !error && creators.length === 0 && (
-                    <div className="rounded-2xl border border-[#E8CFF0] bg-white p-12 text-center">
+                    <motion.div
+                        initial={{ opacity: 0, y: 20 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        className="rounded-2xl border border-[#E8CFF0] bg-white p-12 text-center"
+                    >
                         <Users
                             size={40}
                             className="mx-auto mb-4 text-[#8F51EA]"
@@ -137,19 +191,54 @@ export default function FeaturedCreators() {
                         <p className="mt-2 text-sm text-[#77718B]">
                             Our creative community is growing. Check back soon!
                         </p>
-                    </div>
+                    </motion.div>
                 )}
 
                 {/* Creator Cards */}
                 {!loading && !error && creators.length > 0 && (
-                    <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+                    <motion.div
+                        initial="hidden"
+                        whileInView="visible"
+                        viewport={{ once: true, amount: 0.15 }}
+                        variants={{
+                            hidden: {},
+                            visible: {
+                                transition: {
+                                    staggerChildren: 0.15,
+                                },
+                            },
+                        }}
+                        className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4"
+                    >
                         {creators.map((creator) => (
-                            <div
+                            <motion.div
                                 key={creator.sellerId}
-                                className="group rounded-2xl border border-[#E8CFF0] bg-white p-7 text-center transition-all duration-300 hover:-translate-y-2 hover:border-[#8F51EA] hover:shadow-xl"
+                                variants={{
+                                    hidden: {
+                                        opacity: 0,
+                                        y: 35,
+                                    },
+                                    visible: {
+                                        opacity: 1,
+                                        y: 0,
+                                        transition: {
+                                            duration: 0.6,
+                                            ease: "easeOut",
+                                        },
+                                    },
+                                }}
+                                whileHover={{
+                                    y: -8,
+                                    transition: { duration: 0.25 },
+                                }}
+                                className="group rounded-2xl border border-[#E8CFF0] bg-white p-7 text-center transition-all duration-300 hover:border-[#8F51EA] hover:shadow-xl"
                             >
                                 {/* Creator Image */}
-                                <div className="relative mx-auto mb-5 h-24 w-24 overflow-hidden rounded-full border-4 border-[#E8CFF0] transition-transform duration-300 group-hover:scale-110">
+                                <motion.div
+                                    whileHover={{ scale: 1.1 }}
+                                    transition={{ duration: 0.3 }}
+                                    className="relative mx-auto mb-5 h-24 w-24 overflow-hidden rounded-full border-4 border-[#E8CFF0] transition-transform duration-300"
+                                >
                                     {creator.image ? (
                                         <Image
                                             src={creator.image}
@@ -163,7 +252,7 @@ export default function FeaturedCreators() {
                                             {creator.name?.charAt(0) || "C"}
                                         </div>
                                     )}
-                                </div>
+                                </motion.div>
 
                                 {/* Creator Name */}
                                 <h3 className="text-lg font-bold text-[#401047]">
@@ -191,11 +280,16 @@ export default function FeaturedCreators() {
                                     className="mt-5 inline-flex items-center gap-2 text-sm font-bold text-[#BE3984] transition-all hover:gap-3"
                                 >
                                     View Profile
-                                    <ArrowRight size={16} />
+                                    <motion.span
+                                        whileHover={{ x: 5 }}
+                                        transition={{ duration: 0.2 }}
+                                    >
+                                        <ArrowRight size={16} />
+                                    </motion.span>
                                 </Link>
-                            </div>
+                            </motion.div>
                         ))}
-                    </div>
+                    </motion.div>
                 )}
             </div>
         </section>

@@ -245,7 +245,7 @@ export default function ExploreCreatorsPage() {
                                 </h3>
 
                                 <p className="relative mt-1.5 text-xs font-semibold uppercase tracking-wider text-[#8F51EA]">
-                                    PixelMart Creator
+                                    Digital Creator
                                 </p>
 
                                 <div className="relative mt-4 inline-flex items-center gap-2 rounded-full border border-[#E8CFF0] bg-[#FDF5F3] px-4 py-2 text-sm font-medium text-[#59349A]">

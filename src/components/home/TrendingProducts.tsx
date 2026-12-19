@@ -3,6 +3,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { motion } from "framer-motion";
 import { ArrowRight, Flame, Star, TrendingUp } from "lucide-react";
 
 interface Product {
@@ -52,14 +53,46 @@ export default function TrendingProducts() {
         <section className="relative overflow-hidden bg-[#FDF5F3] px-5 py-20 sm:px-8 lg:px-16">
 
             {/* Decoration: concentric rings */}
-            <div className="pointer-events-none absolute -left-28 -top-24 h-72 w-72 rounded-full border-2 border-[#D9A94A]/40" />
-            <div className="pointer-events-none absolute -left-12 -top-8 h-44 w-44 rounded-full border border-[#8F51EA]/25" />
-            <div className="pointer-events-none absolute -left-40 top-32 h-32 w-32 rounded-full border border-[#E8CFF0]" />
+            <motion.div
+                animate={{ rotate: 360 }}
+                transition={{
+                    duration: 40,
+                    repeat: Infinity,
+                    ease: "linear",
+                }}
+                className="pointer-events-none absolute -left-28 -top-24 h-72 w-72 rounded-full border-2 border-[#D9A94A]/40"
+            />
+
+            <motion.div
+                animate={{ rotate: -360 }}
+                transition={{
+                    duration: 35,
+                    repeat: Infinity,
+                    ease: "linear",
+                }}
+                className="pointer-events-none absolute -left-12 -top-8 h-44 w-44 rounded-full border border-[#8F51EA]/25"
+            />
+
+            <motion.div
+                animate={{ scale: [1, 1.08, 1] }}
+                transition={{
+                    duration: 5,
+                    repeat: Infinity,
+                    ease: "easeInOut",
+                }}
+                className="pointer-events-none absolute -left-40 top-32 h-32 w-32 rounded-full border border-[#E8CFF0]"
+            />
 
             <div className="relative mx-auto max-w-7xl">
 
                 {/* Heading */}
-                <div className="mb-12">
+                <motion.div
+                    initial={{ opacity: 0, y: 30 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true, amount: 0.3 }}
+                    transition={{ duration: 0.7, ease: "easeOut" }}
+                    className="mb-12"
+                >
                     <div className="mx-auto max-w-2xl text-center">
                         <span className="mb-4 inline-flex items-center gap-2 rounded-full border border-[#E8CFF0] bg-white px-4 py-2 text-sm font-semibold text-[#59349A]">
                             <Flame size={17} />
@@ -88,45 +121,85 @@ export default function TrendingProducts() {
                             />
                         </Link>
                     </div>
-                </div>
+                </motion.div>
 
                 {/* Loading */}
                 {loading && (
                     <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
                         {Array.from({ length: 4 }).map((_, index) => (
-                            <div
+                            <motion.div
                                 key={index}
+                                initial={{ opacity: 0, y: 20 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                transition={{ delay: index * 0.1 }}
                                 className="animate-pulse overflow-hidden rounded-2xl"
                             >
                                 <div className="h-52 rounded-2xl bg-purple-100" />
                                 <div className="mt-4 h-5 w-3/4 rounded bg-purple-100" />
                                 <div className="mt-3 h-4 w-1/2 rounded bg-purple-100" />
-                            </div>
+                            </motion.div>
                         ))}
                     </div>
                 )}
 
                 {/* Error */}
                 {!loading && error && (
-                    <p className="rounded-xl bg-[#FDF5F3] p-8 text-center text-[#77718B]">
+                    <motion.p
+                        initial={{ opacity: 0, y: 15 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        className="rounded-xl bg-[#FDF5F3] p-8 text-center text-[#77718B]"
+                    >
                         {error}
-                    </p>
+                    </motion.p>
                 )}
 
                 {/* Products */}
                 {!loading && !error && products.length > 0 && (
-                    <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+                    <motion.div
+                        initial="hidden"
+                        whileInView="visible"
+                        viewport={{ once: true, amount: 0.15 }}
+                        variants={{
+                            hidden: {},
+                            visible: {
+                                transition: {
+                                    staggerChildren: 0.15,
+                                },
+                            },
+                        }}
+                        className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4"
+                    >
                         {products.map((product, index) => (
-                            <article
+                            <motion.article
                                 key={product._id}
-                                className="group overflow-hidden rounded-2xl border border-purple-100 bg-white transition duration-300 hover:-translate-y-2 hover:shadow-xl"
+                                variants={{
+                                    hidden: {
+                                        opacity: 0,
+                                        y: 35,
+                                    },
+                                    visible: {
+                                        opacity: 1,
+                                        y: 0,
+                                        transition: {
+                                            duration: 0.6,
+                                            ease: "easeOut",
+                                        },
+                                    },
+                                }}
+                                whileHover={{
+                                    y: -8,
+                                    transition: { duration: 0.25 },
+                                }}
+                                className="group overflow-hidden rounded-2xl border border-purple-100 bg-white transition duration-300 hover:shadow-xl"
                             >
                                 {/* Image */}
                                 <div className="relative h-52 overflow-hidden bg-[#FDF5F3]">
-                                    <img
+                                    <motion.img
                                         src={product.thumbnail}
                                         alt={product.name}
-                                        className="h-full w-full object-cover transition duration-500 group-hover:scale-110"
+                                        className="h-full w-full object-cover"
+                                        whileHover={{ scale: 1.1 }}
+                                        transition={{ duration: 0.5 }}
                                     />
 
                                     <span className="absolute left-3 top-3 flex items-center gap-1 rounded-full bg-[#401047] px-3 py-1.5 text-xs font-semibold text-white">
@@ -150,10 +223,13 @@ export default function TrendingProducts() {
                                     </p>
 
                                     <div className="mb-4 flex items-center justify-between">
-                                        <span className="flex items-center gap-1 text-sm font-semibold text-[#D9A94A]">
+                                        <motion.span
+                                            whileHover={{ scale: 1.1 }}
+                                            className="flex items-center gap-1 text-sm font-semibold text-[#D9A94A]"
+                                        >
                                             <Star size={15} fill="currentColor" />
                                             {Number(product.averageRating || 0).toFixed(1)}
-                                        </span>
+                                        </motion.span>
 
                                         <span className="text-xs font-medium text-[#77718B]">
                                             {product.totalSales} sales
@@ -186,14 +262,18 @@ export default function TrendingProducts() {
                                         </Link>
                                     </div>
                                 </div>
-                            </article>
+                            </motion.article>
                         ))}
-                    </div>
+                    </motion.div>
                 )}
 
                 {/* Empty State */}
                 {!loading && !error && products.length === 0 && (
-                    <div className="rounded-2xl bg-[#FDF5F3] px-6 py-12 text-center">
+                    <motion.div
+                        initial={{ opacity: 0, y: 20 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        className="rounded-2xl bg-[#FDF5F3] px-6 py-12 text-center"
+                    >
                         <Flame className="mx-auto mb-3 text-[#BE3984]" size={32} />
                         <h3 className="text-xl font-bold text-[#401047]">
                             No Trending Products Yet
@@ -201,7 +281,7 @@ export default function TrendingProducts() {
                         <p className="mt-2 text-sm text-[#77718B]">
                             Popular products will appear here.
                         </p>
-                    </div>
+                    </motion.div>
                 )}
             </div>
         </section>

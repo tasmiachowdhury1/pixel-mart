@@ -72,7 +72,7 @@ export default function CreatorProfilePage() {
                 if (!found) {
                     throw new Error(
                         creatorsResult.message ||
-                            "This creator could not be found."
+                        "This creator could not be found."
                     );
                 }
 
@@ -101,10 +101,10 @@ export default function CreatorProfilePage() {
                             byId.length > 0
                                 ? byId
                                 : all.filter(
-                                      (product) =>
-                                          !!product.sellerName &&
-                                          product.sellerName === found.name
-                                  )
+                                    (product) =>
+                                        !!product.sellerName &&
+                                        product.sellerName === found.name
+                                )
                         );
                     }
                 } catch (productsError) {
@@ -266,7 +266,7 @@ export default function CreatorProfilePage() {
                             <div className="min-w-0">
                                 <span className="inline-flex items-center gap-1.5 rounded-full bg-[#D9A94A] px-3 py-1 text-[10px] font-extrabold uppercase tracking-wider text-[#401047]">
                                     <Store size={11} />
-                                    PixelMart Creator
+                                    Creator
                                 </span>
 
                                 <h1 className="mt-2 truncate text-2xl font-extrabold tracking-tight text-white md:text-3xl">
@@ -361,13 +361,13 @@ export default function CreatorProfilePage() {
                         {products.map((product) => {
                             const discount =
                                 product.discountPrice != null &&
-                                product.discountPrice < product.price
+                                    product.discountPrice < product.price
                                     ? Math.round(
-                                          (1 -
-                                              product.discountPrice /
-                                                  product.price) *
-                                              100
-                                      )
+                                        (1 -
+                                            product.discountPrice /
+                                            product.price) *
+                                        100
+                                    )
                                     : 0;
 
                             return (
