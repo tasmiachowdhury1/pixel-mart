@@ -11,12 +11,21 @@ import {
     Star,
     Plus,
     ArrowUpRight,
-    Loader2,
     RefreshCw,
     TrendingUp,
     CircleDollarSign,
     Eye,
+    Sparkles,
 } from "lucide-react";
+import {
+    DashboardShell,
+    DashboardHeader,
+    RoleBadge,
+    StatCard,
+    SectionCard,
+    StatsSkeleton,
+    ErrorBanner,
+} from "@/components/dashboard";
 
 interface SellerOverview {
     totalProducts: number;
@@ -83,6 +92,63 @@ const statCards = [
     },
 ];
 
+const quickActions = [
+    {
+        href: "/dashboard/seller/products",
+        title: "My Products",
+        description: "View, edit, and manage your digital products.",
+        label: "Manage Products",
+        icon: Package,
+        bg: "bg-[#59349A]/10",
+        fg: "text-[#59349A]",
+    },
+    {
+        href: "/dashboard/seller/products/add",
+        title: "Add New Product",
+        description: "Upload a new digital product to your store.",
+        label: "Create Product",
+        icon: Plus,
+        bg: "bg-[#27866A]/10",
+        fg: "text-[#27866A]",
+    },
+    {
+        href: "/dashboard/seller/orders",
+        title: "My Sales",
+        description: "Keep track of your customer orders and sales.",
+        label: "View Orders",
+        icon: ShoppingBag,
+        bg: "bg-[#287A9E]/10",
+        fg: "text-[#287A9E]",
+    },
+    {
+        href: "/dashboard/seller/earnings",
+        title: "Earnings",
+        description: "Monitor your income and platform commission.",
+        label: "View Earnings",
+        icon: CircleDollarSign,
+        bg: "bg-[#8155B5]/10",
+        fg: "text-[#8155B5]",
+    },
+    {
+        href: "/dashboard/seller/reviews",
+        title: "Customer Reviews",
+        description: "See what customers think about your products.",
+        label: "View Reviews",
+        icon: Star,
+        bg: "bg-[#D9A94A]/15",
+        fg: "text-[#B88632]",
+    },
+    {
+        href: "/dashboard/seller/profile",
+        title: "Store Profile",
+        description: "Manage your public seller profile.",
+        label: "View Profile",
+        icon: Eye,
+        bg: "bg-[#BE3984]/10",
+        fg: "text-[#BE3984]",
+    },
+];
+
 export default function SellerDashboard() {
     const [overview, setOverview] = useState<SellerOverview>(initialOverview);
     const [loading, setLoading] = useState(true);
@@ -131,29 +197,25 @@ export default function SellerDashboard() {
     }, []);
 
     return (
-        <div className="min-h-screen bg-[#FDF5F3] px-4 py-8 md:px-8">
-            <div className="mx-auto max-w-7xl space-y-8">
-
-                {/* Header */}
-                <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-center">
-                    <div>
-                        <p className="mb-2 text-sm font-semibold uppercase tracking-[0.2em] text-[#59349A]">
-                            Seller Workspace
-                        </p>
-
-                        <h1 className="text-3xl font-bold text-[#401047] md:text-4xl">
-                            Seller Dashboard
-                        </h1>
-
-                        <p className="mt-2 text-sm text-[#77718B]">
-                            Manage your digital products and track your store's performance.
-                        </p>
-                    </div>
-
+        <DashboardShell>
+            <DashboardHeader
+                eyebrow="Seller Workspace"
+                title="Seller Dashboard"
+                description="Manage your digital products and track your store's performance."
+                icon={Store}
+                badge={
+                    <RoleBadge
+                        label="Seller Account"
+                        sublabel="Verified seller"
+                        icon={Store}
+                    />
+                }
+                actions={
                     <button
+                        type="button"
                         onClick={fetchOverview}
                         disabled={loading}
-                        className="inline-flex items-center justify-center gap-2 self-start rounded-xl border border-[#E8CFF0] bg-white px-5 py-3 text-sm font-semibold text-[#59349A] transition hover:bg-[#F5F0FA] disabled:opacity-50"
+                        className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#E8CFF0] bg-white px-5 py-3 text-sm font-semibold text-[#59349A] transition hover:border-[#8F51EA] disabled:opacity-50"
                     >
                         <RefreshCw
                             size={17}
@@ -161,293 +223,155 @@ export default function SellerDashboard() {
                         />
                         Refresh
                     </button>
+                }
+            />
+
+            {/* Welcome Card */}
+            <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                className="relative isolate overflow-hidden rounded-3xl bg-gradient-to-r from-[#401047] via-[#4C1A63] to-[#59349A] p-7 text-white shadow-[0_25px_60px_-35px_rgba(64,16,71,0.7)] md:p-9"
+            >
+                <div className="pointer-events-none absolute -right-12 -top-20 h-64 w-64 rounded-full bg-[#59349A]/60 blur-[65px]" />
+
+                <span
+                    className="pointer-events-none absolute -left-2.5 -top-2.5 z-10 h-6 w-6 border-l-2 border-t-2 border-[#D9A94A]"
+                    aria-hidden="true"
+                />
+                <span
+                    className="pointer-events-none absolute -bottom-2.5 -right-2.5 z-10 h-6 w-6 border-b-2 border-r-2 border-[#D9A94A]"
+                    aria-hidden="true"
+                />
+
+                <div className="relative z-10 flex flex-col justify-between gap-6 md:flex-row md:items-center">
+                    <div>
+                        <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-xs font-semibold">
+                            <Store size={14} />
+                            Seller Workspace
+                        </div>
+
+                        <h2 className="text-2xl font-bold md:text-3xl">
+                            Welcome to Your Store!
+                        </h2>
+
+                        <p className="mt-3 max-w-xl text-sm leading-7 text-white/70">
+                            Your creative business starts here. Manage your products,
+                            monitor sales, and grow your digital marketplace presence.
+                        </p>
+                    </div>
+
+                    <Link
+                        href="/dashboard/seller/products"
+                        className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-bold text-[#401047] transition hover:bg-[#F5F0FA]"
+                    >
+                        Manage Products
+                        <ArrowUpRight size={18} />
+                    </Link>
+                </div>
+            </motion.div>
+
+            {/* Error */}
+            {error && <ErrorBanner message={error} onRetry={fetchOverview} />}
+
+            {/* Statistics */}
+            <section aria-label="Store statistics">
+                <div className="mb-4 flex items-center gap-2">
+                    <span className="h-1.5 w-1.5 rounded-full bg-[#D9A94A]" />
+                    <h2 className="text-sm font-bold uppercase tracking-[0.18em] text-[#59349A]">
+                        Store Overview
+                    </h2>
                 </div>
 
-                {/* Welcome Card */}
-                <motion.div
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    className="relative overflow-hidden rounded-2xl bg-[#401047] p-7 text-white md:p-9"
-                >
-                    <div className="pointer-events-none absolute -right-12 -top-20 h-64 w-64 rounded-full bg-[#59349A]/60 blur-[65px]" />
+                <p className="mb-4 text-sm text-[#77718B]">
+                    Your store&apos;s performance at a glance.
+                </p>
 
-                    <div className="relative z-10 flex flex-col justify-between gap-6 md:flex-row md:items-center">
-                        <div>
-                            <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-xs font-semibold">
-                                <Store size={14} />
-                                Seller Workspace
-                            </div>
+                {loading ? (
+                    <StatsSkeleton count={6} />
+                ) : (
+                    <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                        {statCards.map((stat, index) => {
+                            const value = overview[
+                                stat.key as keyof SellerOverview
+                            ];
 
-                            <h2 className="text-2xl font-bold md:text-3xl">
-                                Welcome to Your Store!
-                            </h2>
-
-                            <p className="mt-3 max-w-xl text-sm leading-7 text-white/70">
-                                Your creative business starts here. Manage your products,
-                                monitor sales, and grow your digital marketplace presence.
-                            </p>
-                        </div>
-
-                        <Link
-                            href="/dashboard/seller/products"
-                            className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-bold text-[#401047] transition hover:bg-[#F5F0FA]"
-                        >
-                            Manage Products
-                            <ArrowUpRight size={18} />
-                        </Link>
-                    </div>
-                </motion.div>
-
-                {/* Error */}
-                {error && (
-                    <div className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-600">
-                        {error}
+                            return (
+                                <StatCard
+                                    key={stat.key}
+                                    title={stat.title}
+                                    value={
+                                        stat.currency
+                                            ? `$${Number(value).toFixed(2)}`
+                                            : stat.rating
+                                                ? Number(value).toFixed(1)
+                                                : Number(value)
+                                    }
+                                    icon={stat.icon}
+                                    color={stat.color}
+                                    description={stat.description}
+                                    index={index}
+                                    footer={
+                                        stat.rating ? (
+                                            <span className="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-[#B88632]">
+                                                <Star
+                                                    size={13}
+                                                    className="fill-[#D9A94A] text-[#D9A94A]"
+                                                />
+                                                Out of 5.0
+                                            </span>
+                                        ) : undefined
+                                    }
+                                />
+                            );
+                        })}
                     </div>
                 )}
+            </section>
 
-                {/* Statistics */}
-                <section>
-                    <div className="mb-5">
-                        <h2 className="text-xl font-bold text-[#401047]">
-                            Store Overview
-                        </h2>
-                        <p className="mt-1 text-sm text-[#77718B]">
-                            Your store's performance at a glance.
-                        </p>
-                    </div>
+            {/* Quick Actions */}
+            <SectionCard
+                title="Quick Actions"
+                description="Everything you need to manage your store."
+                icon={Sparkles}
+                iconClassName="bg-[#FBEBD9] text-[#C58A32]"
+                delay={0.15}
+            >
+                <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                    {quickActions.map((action) => {
+                        const Icon = action.icon;
 
-                    {loading ? (
-                        <div className="flex min-h-[250px] items-center justify-center">
-                            <Loader2
-                                size={36}
-                                className="animate-spin text-[#59349A]"
-                            />
-                        </div>
-                    ) : (
-                        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-                            {statCards.map((stat, index) => {
-                                const Icon = stat.icon;
-                                const value = overview[
-                                    stat.key as keyof SellerOverview
-                                ];
+                        return (
+                            <Link
+                                key={action.href}
+                                href={action.href}
+                                className="group rounded-2xl border border-[#E8CFF0] bg-white p-6 transition hover:-translate-y-1 hover:border-[#59349A] hover:shadow-md"
+                            >
+                                <div
+                                    className={`flex h-12 w-12 items-center justify-center rounded-xl ${action.bg} ${action.fg}`}
+                                >
+                                    <Icon size={23} />
+                                </div>
 
-                                return (
-                                    <motion.div
-                                        key={stat.key}
-                                        initial={{ opacity: 0, y: 20 }}
-                                        animate={{ opacity: 1, y: 0 }}
-                                        transition={{ delay: index * 0.08 }}
-                                        className="rounded-2xl border border-[#E8CFF0] bg-white p-6 shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-lg"
-                                    >
-                                        <div className="flex items-center justify-between">
-                                            <div
-                                                className="flex h-12 w-12 items-center justify-center rounded-xl"
-                                                style={{
-                                                    backgroundColor: `${stat.color}15`,
-                                                    color: stat.color,
-                                                }}
-                                            >
-                                                <Icon size={23} />
-                                            </div>
+                                <h3 className="mt-5 font-bold text-[#401047]">
+                                    {action.title}
+                                </h3>
 
-                                            <ArrowUpRight
-                                                size={19}
-                                                className="text-[#B8AFC3]"
-                                            />
-                                        </div>
+                                <p className="mt-2 text-sm leading-6 text-[#77718B]">
+                                    {action.description}
+                                </p>
 
-                                        <p className="mt-5 text-sm font-medium text-[#77718B]">
-                                            {stat.title}
-                                        </p>
-
-                                        <h3 className="mt-1 text-3xl font-bold text-[#401047]">
-                                            {stat.currency
-                                                ? `$${Number(value).toFixed(2)}`
-                                                : stat.rating
-                                                    ? Number(value).toFixed(1)
-                                                    : Number(value).toLocaleString()}
-                                            {stat.rating && (
-                                                <Star
-                                                    size={17}
-                                                    className="ml-1 inline-block fill-[#D9A94A] text-[#D9A94A]"
-                                                />
-                                            )}
-                                        </h3>
-
-                                        <p className="mt-2 text-xs text-[#9990A3]">
-                                            {stat.description}
-                                        </p>
-                                    </motion.div>
-                                );
-                            })}
-                        </div>
-                    )}
-                </section>
-
-                {/* Quick Actions */}
-                <section>
-                    <div className="mb-5">
-                        <h2 className="text-xl font-bold text-[#401047]">
-                            Quick Actions
-                        </h2>
-                        <p className="mt-1 text-sm text-[#77718B]">
-                            Everything you need to manage your store.
-                        </p>
-                    </div>
-
-                    <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-                        <Link
-                            href="/dashboard/seller/products"
-                            className="group rounded-2xl border border-[#E8CFF0] bg-white p-6 transition hover:-translate-y-1 hover:border-[#59349A] hover:shadow-md"
-                        >
-                            <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#59349A]/10 text-[#59349A]">
-                                <Package size={23} />
-                            </div>
-
-                            <h3 className="mt-5 font-bold text-[#401047]">
-                                My Products
-                            </h3>
-
-                            <p className="mt-2 text-sm leading-6 text-[#77718B]">
-                                View, edit, and manage your digital products.
-                            </p>
-
-                            <span className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-[#59349A]">
-                                Manage Products
-                                <ArrowUpRight
-                                    size={17}
-                                    className="transition group-hover:translate-x-1"
-                                />
-                            </span>
-                        </Link>
-
-                        <Link
-                            href="/dashboard/seller/products/add"
-                            className="group rounded-2xl border border-[#E8CFF0] bg-white p-6 transition hover:-translate-y-1 hover:border-[#59349A] hover:shadow-md"
-                        >
-                            <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#27866A]/10 text-[#27866A]">
-                                <Plus size={23} />
-                            </div>
-
-                            <h3 className="mt-5 font-bold text-[#401047]">
-                                Add New Product
-                            </h3>
-
-                            <p className="mt-2 text-sm leading-6 text-[#77718B]">
-                                Upload a new digital product to your store.
-                            </p>
-
-                            <span className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-[#59349A]">
-                                Create Product
-                                <ArrowUpRight
-                                    size={17}
-                                    className="transition group-hover:translate-x-1"
-                                />
-                            </span>
-                        </Link>
-
-                        <Link
-                            href="/dashboard/seller/orders"
-                            className="group rounded-2xl border border-[#E8CFF0] bg-white p-6 transition hover:-translate-y-1 hover:border-[#59349A] hover:shadow-md"
-                        >
-                            <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#287A9E]/10 text-[#287A9E]">
-                                <ShoppingBag size={23} />
-                            </div>
-
-                            <h3 className="mt-5 font-bold text-[#401047]">
-                                My Sales
-                            </h3>
-
-                            <p className="mt-2 text-sm leading-6 text-[#77718B]">
-                                Keep track of your customer orders and sales.
-                            </p>
-
-                            <span className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-[#59349A]">
-                                View Orders
-                                <ArrowUpRight
-                                    size={17}
-                                    className="transition group-hover:translate-x-1"
-                                />
-                            </span>
-                        </Link>
-
-                        <Link
-                            href="/dashboard/seller/earnings"
-                            className="group rounded-2xl border border-[#E8CFF0] bg-white p-6 transition hover:-translate-y-1 hover:border-[#59349A] hover:shadow-md"
-                        >
-                            <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#8155B5]/10 text-[#8155B5]">
-                                <CircleDollarSign size={23} />
-                            </div>
-
-                            <h3 className="mt-5 font-bold text-[#401047]">
-                                Earnings
-                            </h3>
-
-                            <p className="mt-2 text-sm leading-6 text-[#77718B]">
-                                Monitor your income and platform commission.
-                            </p>
-
-                            <span className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-[#59349A]">
-                                View Earnings
-                                <ArrowUpRight
-                                    size={17}
-                                    className="transition group-hover:translate-x-1"
-                                />
-                            </span>
-                        </Link>
-
-                        <Link
-                            href="/dashboard/seller/reviews"
-                            className="group rounded-2xl border border-[#E8CFF0] bg-white p-6 transition hover:-translate-y-1 hover:border-[#59349A] hover:shadow-md"
-                        >
-                            <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#D9A94A]/15 text-[#B88632]">
-                                <Star size={23} />
-                            </div>
-
-                            <h3 className="mt-5 font-bold text-[#401047]">
-                                Customer Reviews
-                            </h3>
-
-                            <p className="mt-2 text-sm leading-6 text-[#77718B]">
-                                See what customers think about your products.
-                            </p>
-
-                            <span className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-[#59349A]">
-                                View Reviews
-                                <ArrowUpRight
-                                    size={17}
-                                    className="transition group-hover:translate-x-1"
-                                />
-                            </span>
-                        </Link>
-
-                        <Link
-                            href="/dashboard/seller/profile"
-                            className="group rounded-2xl border border-[#E8CFF0] bg-white p-6 transition hover:-translate-y-1 hover:border-[#59349A] hover:shadow-md"
-                        >
-                            <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#BE3984]/10 text-[#BE3984]">
-                                <Eye size={23} />
-                            </div>
-
-                            <h3 className="mt-5 font-bold text-[#401047]">
-                                Store Profile
-                            </h3>
-
-                            <p className="mt-2 text-sm leading-6 text-[#77718B]">
-                                Manage your public seller profile.
-                            </p>
-
-                            <span className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-[#59349A]">
-                                View Profile
-                                <ArrowUpRight
-                                    size={17}
-                                    className="transition group-hover:translate-x-1"
-                                />
-                            </span>
-                        </Link>
-                    </div>
-                </section>
-            </div>
-        </div>
+                                <span className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-[#59349A]">
+                                    {action.label}
+                                    <ArrowUpRight
+                                        size={17}
+                                        className="transition group-hover:translate-x-1"
+                                    />
+                                </span>
+                            </Link>
+                        );
+                    })}
+                </div>
+            </SectionCard>
+        </DashboardShell>
     );
 }

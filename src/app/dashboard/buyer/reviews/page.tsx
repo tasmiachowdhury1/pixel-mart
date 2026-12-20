@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
@@ -6,7 +5,6 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import {
-    ArrowLeft,
     Star,
     MessageSquare,
     Pencil,
@@ -19,6 +17,13 @@ import {
 } from "lucide-react";
 import { authClient } from "@/lib/auth-client";
 import toast from "react-hot-toast";
+import {
+    DashboardShell,
+    DashboardHeader,
+    StatCard,
+    LoadingBlock,
+    EmptyState,
+} from "@/components/dashboard";
 
 interface Review {
     _id: string;
@@ -254,265 +259,229 @@ export default function BuyerReviewsPage() {
 
     if (isPending || loading) {
         return (
-            <main className="flex min-h-screen items-center justify-center bg-[#FDF5F3]">
-                <Loader2
-                    size={42}
-                    className="animate-spin text-[#59349A]"
-                />
-            </main>
+            <DashboardShell maxWidth="max-w-6xl">
+                <LoadingBlock label="Loading your reviews..." />
+            </DashboardShell>
         );
     }
 
     if (!session?.user) return null;
 
     return (
-        <main className="min-h-screen bg-[#FDF5F3] px-5 py-10 sm:px-8 lg:px-16">
-            <div className="mx-auto max-w-6xl">
+        <DashboardShell maxWidth="max-w-6xl">
+            {/* Header */}
+            <DashboardHeader
+                eyebrow="Buyer Dashboard"
+                icon={MessageSquare}
+                title="My Reviews"
+                description="Manage the reviews you've written."
+                backHref="/dashboard/buyer"
+                backLabel="Back to Dashboard"
+            />
 
-                {/* Header */}
-                <motion.div
-                    initial={{ opacity: 0, y: 25 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    className="mb-9"
-                >
-                    <Link
-                        href="/dashboard/buyer"
-                        className="mb-6 inline-flex items-center gap-2 text-sm font-semibold text-[#59349A] transition hover:text-[#401047]"
-                    >
-                        <ArrowLeft size={17} />
-                        Back to Dashboard
-                    </Link>
+            {/* Review count */}
+            <section
+                aria-label="Review summary"
+                className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4"
+            >
+                <StatCard
+                    title="Total reviews"
+                    value={reviews.length}
+                    icon={Star}
+                    color="#B88632"
+                    index={0}
+                />
+            </section>
 
-                    <div className="flex items-center gap-3">
-                        <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#E8CFF0] text-[#59349A]">
-                            <MessageSquare size={23} />
-                        </div>
-
-                        <div>
-                            <h1 className="text-3xl font-extrabold text-[#401047] sm:text-4xl">
-                                My Reviews
-                            </h1>
-
-                            <p className="mt-1 text-sm text-[#77718B]">
-                                Manage the reviews you've written.
-                            </p>
-                        </div>
-                    </div>
-                </motion.div>
-
-                {/* Review count */}
-                <div className="mb-7 rounded-2xl border border-[#E8CFF0] bg-white p-5">
-                    <p className="text-sm text-[#77718B]">
-                        Total reviews
-                    </p>
-
-                    <h2 className="mt-1 text-3xl font-extrabold text-[#401047]">
-                        {reviews.length}
-                    </h2>
-                </div>
-
-                {/* Reviews */}
-                {reviews.length === 0 ? (
-                    <motion.div
-                        initial={{ opacity: 0, y: 20 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        className="rounded-3xl border border-[#E8CFF0] bg-white px-6 py-16 text-center"
-                    >
-                        <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-[#F3EAFB] text-[#59349A]">
-                            <Star size={30} />
-                        </div>
-
-                        <h2 className="mt-5 text-xl font-bold text-[#401047]">
-                            No Reviews Yet
-                        </h2>
-
-                        <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-[#77718B]">
-                            After purchasing a product, you can share your
-                            experience by writing a review.
-                        </p>
-
+            {/* Reviews */}
+            {reviews.length === 0 ? (
+                <EmptyState
+                    icon={Star}
+                    title="No Reviews Yet"
+                    description="After purchasing a product, you can share your experience by writing a review."
+                    action={
                         <Link
                             href="/dashboard/buyer/purchases"
-                            className="mt-6 inline-flex items-center gap-2 rounded-xl bg-[#401047] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#59349A]"
+                            className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#401047] px-5 py-3 font-semibold text-white shadow transition hover:bg-[#59349A]"
                         >
                             <ShoppingBag size={17} />
                             View Purchases
                         </Link>
-                    </motion.div>
-                ) : (
-                    <div className="space-y-5">
-                        {reviews.map((review, index) => (
-                            <motion.article
-                                key={review._id}
-                                initial={{ opacity: 0, y: 25 }}
-                                animate={{ opacity: 1, y: 0 }}
-                                transition={{ delay: index * 0.08 }}
-                                className="rounded-2xl border border-[#E8CFF0] bg-white p-6 shadow-sm"
-                            >
-                                {/* Product and date */}
-                                <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
-                                    <div>
-                                        <div className="flex items-center gap-2 text-xs font-semibold text-[#59349A]">
-                                            <Package size={15} />
-                                            Reviewed Product
-                                        </div>
-
-                                        <h2 className="mt-2 text-lg font-bold text-[#401047]">
-                                            {review.productName ||
-                                                "Digital Product"}
-                                        </h2>
+                    }
+                />
+            ) : (
+                <div className="space-y-5">
+                    {reviews.map((review, index) => (
+                        <motion.article
+                            key={review._id}
+                            initial={{ opacity: 0, y: 25 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ delay: index * 0.08 }}
+                            className="rounded-3xl border border-[#E8CFF0] bg-white p-6 shadow-sm"
+                        >
+                            {/* Product and date */}
+                            <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+                                <div>
+                                    <div className="flex items-center gap-2 text-xs font-semibold text-[#59349A]">
+                                        <Package size={15} />
+                                        Reviewed Product
                                     </div>
 
-                                    <p className="text-xs text-[#A69AAF]">
-                                        {new Date(
-                                            review.createdAt
-                                        ).toLocaleDateString("en-US", {
-                                            year: "numeric",
-                                            month: "long",
-                                            day: "numeric",
-                                        })}
+                                    <h2 className="mt-2 text-lg font-bold text-[#401047]">
+                                        {review.productName ||
+                                            "Digital Product"}
+                                    </h2>
+                                </div>
+
+                                <p className="text-xs text-[#A69AAF]">
+                                    {new Date(
+                                        review.createdAt
+                                    ).toLocaleDateString("en-US", {
+                                        year: "numeric",
+                                        month: "long",
+                                        day: "numeric",
+                                    })}
+                                </p>
+                            </div>
+
+                            {/* Rating */}
+                            <div className="mt-4 flex items-center gap-1">
+                                {[1, 2, 3, 4, 5].map((star) => (
+                                    <Star
+                                        key={star}
+                                        size={19}
+                                        className={
+                                            star <= review.rating
+                                                ? "fill-[#D9A94A] text-[#D9A94A]"
+                                                : "text-[#E8CFF0]"
+                                        }
+                                    />
+                                ))}
+
+                                <span className="ml-2 text-xs font-bold text-[#77718B]">
+                                    {review.rating}/5
+                                </span>
+                            </div>
+
+                            {/* Edit form */}
+                            {editingId === review._id ? (
+                                <div className="mt-5 rounded-xl bg-[#FDF5F3] p-5">
+                                    <p className="mb-3 text-sm font-bold text-[#401047]">
+                                        Update Your Rating
                                     </p>
-                                </div>
 
-                                {/* Rating */}
-                                <div className="mt-4 flex items-center gap-1">
-                                    {[1, 2, 3, 4, 5].map((star) => (
-                                        <Star
-                                            key={star}
-                                            size={19}
-                                            className={
-                                                star <= review.rating
-                                                    ? "fill-[#D9A94A] text-[#D9A94A]"
-                                                    : "text-[#E8CFF0]"
-                                            }
-                                        />
-                                    ))}
-
-                                    <span className="ml-2 text-xs font-bold text-[#77718B]">
-                                        {review.rating}/5
-                                    </span>
-                                </div>
-
-                                {/* Edit form */}
-                                {editingId === review._id ? (
-                                    <div className="mt-5 rounded-xl bg-[#FDF5F3] p-5">
-                                        <p className="mb-3 text-sm font-bold text-[#401047]">
-                                            Update Your Rating
-                                        </p>
-
-                                        <div className="mb-5 flex gap-2">
-                                            {[1, 2, 3, 4, 5].map((star) => (
-                                                <button
-                                                    key={star}
-                                                    type="button"
-                                                    onClick={() =>
-                                                        setEditRating(star)
+                                    <div className="mb-5 flex gap-2">
+                                        {[1, 2, 3, 4, 5].map((star) => (
+                                            <button
+                                                key={star}
+                                                type="button"
+                                                onClick={() =>
+                                                    setEditRating(star)
+                                                }
+                                                className="transition hover:scale-110"
+                                            >
+                                                <Star
+                                                    size={25}
+                                                    className={
+                                                        star <= editRating
+                                                            ? "fill-[#D9A94A] text-[#D9A94A]"
+                                                            : "text-[#C9BBD0]"
                                                     }
-                                                    className="transition hover:scale-110"
-                                                >
-                                                    <Star
-                                                        size={25}
-                                                        className={
-                                                            star <= editRating
-                                                                ? "fill-[#D9A94A] text-[#D9A94A]"
-                                                                : "text-[#C9BBD0]"
-                                                        }
-                                                    />
-                                                </button>
-                                            ))}
-                                        </div>
-
-                                        <textarea
-                                            value={editComment}
-                                            onChange={(event) =>
-                                                setEditComment(event.target.value)
-                                            }
-                                            maxLength={1000}
-                                            rows={4}
-                                            placeholder="Write your review..."
-                                            className="w-full resize-none rounded-xl border border-[#E8CFF0] bg-white p-4 text-sm text-[#401047] outline-none focus:border-[#8F51EA]"
-                                        />
-
-                                        <p className="mt-2 text-right text-xs text-[#A69AAF]">
-                                            {editComment.length}/1000
-                                        </p>
-
-                                        <div className="mt-4 flex flex-wrap gap-3">
-                                            <button
-                                                type="button"
-                                                onClick={() =>
-                                                    handleUpdate(review._id)
-                                                }
-                                                disabled={saving}
-                                                className="inline-flex items-center gap-2 rounded-xl bg-[#401047] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#59349A] disabled:opacity-60"
-                                            >
-                                                {saving ? (
-                                                    <Loader2
-                                                        size={16}
-                                                        className="animate-spin"
-                                                    />
-                                                ) : (
-                                                    <Save size={16} />
-                                                )}
-                                                Save Changes
+                                                />
                                             </button>
-
-                                            <button
-                                                type="button"
-                                                onClick={() =>
-                                                    setEditingId(null)
-                                                }
-                                                disabled={saving}
-                                                className="inline-flex items-center gap-2 rounded-xl border border-[#E8CFF0] bg-white px-5 py-2.5 text-sm font-semibold text-[#59349A]"
-                                            >
-                                                <X size={16} />
-                                                Cancel
-                                            </button>
-                                        </div>
+                                        ))}
                                     </div>
-                                ) : (
-                                    <p className="mt-4 whitespace-pre-wrap text-sm leading-7 text-[#62566F]">
-                                        {review.comment}
-                                    </p>
-                                )}
 
-                                {/* Actions */}
-                                {editingId !== review._id && (
-                                    <div className="mt-5 flex flex-wrap gap-3 border-t border-[#F0E7F2] pt-5">
+                                    <textarea
+                                        value={editComment}
+                                        onChange={(event) =>
+                                            setEditComment(event.target.value)
+                                        }
+                                        maxLength={1000}
+                                        rows={4}
+                                        placeholder="Write your review..."
+                                        className="w-full resize-none rounded-xl border border-[#E8CFF0] bg-white px-4 py-3 text-sm text-[#401047] outline-none transition placeholder:text-[#C4B3C8] focus:border-[#8F51EA] focus:ring-2 focus:ring-[#8F51EA]/30"
+                                    />
+
+                                    <p className="mt-2 text-right text-xs text-[#A69AAF]">
+                                        {editComment.length}/1000
+                                    </p>
+
+                                    <div className="mt-4 flex flex-wrap gap-3">
                                         <button
                                             type="button"
-                                            onClick={() => handleEdit(review)}
-                                            className="inline-flex items-center gap-2 rounded-xl border border-[#E8CFF0] px-4 py-2.5 text-xs font-bold text-[#59349A] transition hover:bg-[#F3EAFB]"
+                                            onClick={() =>
+                                                handleUpdate(review._id)
+                                            }
+                                            disabled={saving}
+                                            className="inline-flex items-center gap-2 rounded-xl bg-[#401047] px-5 py-3 text-sm font-semibold text-white shadow transition hover:bg-[#59349A] disabled:opacity-60"
                                         >
-                                            <Pencil size={15} />
-                                            Edit Review
+                                            {saving ? (
+                                                <Loader2
+                                                    size={16}
+                                                    className="animate-spin"
+                                                />
+                                            ) : (
+                                                <Save size={16} />
+                                            )}
+                                            Save Changes
                                         </button>
 
                                         <button
                                             type="button"
                                             onClick={() =>
-                                                handleDelete(review._id)
+                                                setEditingId(null)
                                             }
-                                            disabled={deletingId === review._id}
-                                            className="inline-flex items-center gap-2 rounded-xl border border-red-200 px-4 py-2.5 text-xs font-bold text-red-600 transition hover:bg-red-50 disabled:opacity-60"
+                                            disabled={saving}
+                                            className="inline-flex items-center gap-2 rounded-xl border border-[#E8CFF0] bg-white px-5 py-3 text-sm font-semibold text-[#59349A] transition hover:border-[#8F51EA] disabled:opacity-60"
                                         >
-                                            {deletingId === review._id ? (
-                                                <Loader2
-                                                    size={15}
-                                                    className="animate-spin"
-                                                />
-                                            ) : (
-                                                <Trash2 size={15} />
-                                            )}
-                                            Delete Review
+                                            <X size={16} />
+                                            Cancel
                                         </button>
                                     </div>
-                                )}
-                            </motion.article>
-                        ))}
-                    </div>
-                )}
-            </div>
-        </main>
+                                </div>
+                            ) : (
+                                <p className="mt-4 whitespace-pre-wrap text-sm leading-7 text-[#77718B]">
+                                    {review.comment}
+                                </p>
+                            )}
+
+                            {/* Actions */}
+                            {editingId !== review._id && (
+                                <div className="mt-5 flex flex-wrap gap-3 border-t border-[#F0E7F2] pt-5">
+                                    <button
+                                        type="button"
+                                        onClick={() => handleEdit(review)}
+                                        className="inline-flex items-center gap-2 rounded-xl border border-[#E8CFF0] bg-white px-4 py-2.5 text-xs font-bold text-[#59349A] transition hover:border-[#8F51EA]"
+                                    >
+                                        <Pencil size={15} />
+                                        Edit Review
+                                    </button>
+
+                                    <button
+                                        type="button"
+                                        onClick={() =>
+                                            handleDelete(review._id)
+                                        }
+                                        disabled={deletingId === review._id}
+                                        className="inline-flex items-center gap-2 rounded-xl border border-red-200 bg-white px-4 py-2.5 text-xs font-bold text-red-600 transition hover:bg-red-50 disabled:opacity-60"
+                                    >
+                                        {deletingId === review._id ? (
+                                            <Loader2
+                                                size={15}
+                                                className="animate-spin"
+                                            />
+                                        ) : (
+                                            <Trash2 size={15} />
+                                        )}
+                                        Delete Review
+                                    </button>
+                                </div>
+                            )}
+                        </motion.article>
+                    ))}
+                </div>
+            )}
+        </DashboardShell>
     );
 }

@@ -12,11 +12,22 @@ import {
     Trash2,
     Loader2,
     RefreshCw,
-    ChevronLeft,
-    ChevronRight,
+    FileText,
+    Layers,
     Image as ImageIcon,
+    X,
+    AlertTriangle,
 } from "lucide-react";
 import toast from "react-hot-toast";
+import {
+    DashboardShell,
+    DashboardHeader,
+    StatCard,
+    SectionCard,
+    LoadingBlock,
+    EmptyState,
+    Pagination as PaginationBar,
+} from "@/components/dashboard";
 
 interface SellerProduct {
     _id: string;
@@ -50,6 +61,9 @@ export default function SellerProductsPage() {
         pageSize: 10,
     });
 
+    const [selectedProduct, setSelectedProduct] = useState<SellerProduct | null>(null);
+    const [deleting, setDeleting] = useState(false);
+
     const fetchProducts = useCallback(async () => {
         try {
             setLoading(true);
@@ -78,9 +92,7 @@ export default function SellerProductsPage() {
             const result = await response.json();
 
             if (!response.ok || !result.success) {
-                throw new Error(
-                    result.message || "Failed to fetch products."
-                );
+                throw new Error(result.message || "Failed to fetch products.");
             }
 
             setProducts(result.data || []);
@@ -89,9 +101,7 @@ export default function SellerProductsPage() {
         } catch (error) {
             console.error("Fetch seller products error:", error);
             toast.error(
-                error instanceof Error
-                    ? error.message
-                    : "Something went wrong."
+                error instanceof Error ? error.message : "Something went wrong."
             );
         } finally {
             setLoading(false);
@@ -102,167 +112,190 @@ export default function SellerProductsPage() {
         fetchProducts();
     }, [fetchProducts]);
 
+    const handleDeleteProduct = async () => {
+        if (!selectedProduct || deleting) return;
+
+        try {
+            setDeleting(true);
+
+            const response = await fetch(
+                `${API_URL}/api/sellers/my-products/${selectedProduct._id}`,
+                {
+                    method: "DELETE",
+                    credentials: "include",
+                }
+            );
+
+            const result = await response.json();
+
+            if (!response.ok || !result.success) {
+                throw new Error(result.message || "Failed to delete product.");
+            }
+
+            toast.success("Product deleted successfully!");
+            setSelectedProduct(null);
+
+            // If this was the last item on the current page, go back one page.
+            if (products.length === 1 && page > 1) {
+                setPage((current) => current - 1);
+            } else {
+                await fetchProducts();
+            }
+
+        } catch (error) {
+            console.error("Delete product error:", error);
+            toast.error(
+                error instanceof Error ? error.message : "Failed to delete product."
+            );
+        } finally {
+            setDeleting(false);
+        }
+    };
+
     const getStatusStyle = (productStatus: string) => {
         switch (productStatus) {
             case "approved":
-                return "bg-green-100 text-green-700";
-
+                return "bg-green-100 text-green-700 ring-green-200";
             case "pending":
-                return "bg-amber-100 text-amber-700";
-
+                return "bg-amber-100 text-amber-700 ring-amber-200";
             case "rejected":
-                return "bg-red-100 text-red-700";
-
+                return "bg-red-100 text-red-700 ring-red-200";
             default:
-                return "bg-gray-100 text-gray-700";
+                return "bg-gray-100 text-gray-700 ring-gray-200";
         }
     };
 
     return (
-        <div className="min-h-screen bg-[#FDF5F3] p-4 sm:p-6 lg:p-8">
-            <div className="mx-auto max-w-7xl">
-
-                {/* Header */}
-                <div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-                    <div>
+        <>
+            <DashboardShell wide>
+                <DashboardHeader
+                    eyebrow="Products"
+                    title="My Products"
+                    description="Manage and monitor all your digital products."
+                    icon={Package}
+                    backHref="/dashboard/seller"
+                    backLabel="Back to Dashboard"
+                    actions={
                         <Link
-                            href="/dashboard/seller"
-                            className="mb-3 inline-flex items-center gap-2 text-sm font-medium text-[#77718B] transition hover:text-[#59349A]"
+                            href="/dashboard/seller/products/add"
+                            className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#401047] px-5 py-3 text-sm font-semibold text-white shadow transition hover:bg-[#59349A]"
                         >
-                            <ChevronLeft size={16} />
-                            Back to Dashboard
+                            <Plus size={18} />
+                            Add New Product
                         </Link>
-
-                        <h1 className="text-2xl font-bold text-[#401047] sm:text-3xl">
-                            My Products
-                        </h1>
-
-                        <p className="mt-2 text-sm text-[#77718B]">
-                            Manage and monitor all your digital products.
-                        </p>
-                    </div>
-
-                    <Link
-                        href="/dashboard/seller/products/add"
-                        className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#59349A] px-5 py-3 text-sm font-semibold text-white shadow-md transition hover:bg-[#48277F]"
-                    >
-                        <Plus size={18} />
-                        Add New Product
-                    </Link>
-                </div>
+                    }
+                />
 
                 {/* Statistics */}
-                <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
-                    <div className="rounded-2xl border border-[#E8CFF0] bg-white p-5">
-                        <p className="text-sm text-[#77718B]">
-                            Total Products
-                        </p>
-                        <p className="mt-2 text-2xl font-bold text-[#401047]">
-                            {pagination.totalProducts}
-                        </p>
-                    </div>
-
-                    <div className="rounded-2xl border border-[#E8CFF0] bg-white p-5">
-                        <p className="text-sm text-[#77718B]">
-                            Current Page
-                        </p>
-                        <p className="mt-2 text-2xl font-bold text-[#401047]">
-                            {pagination.currentPage}
-                        </p>
-                    </div>
-
-                    <div className="rounded-2xl border border-[#E8CFF0] bg-white p-5">
-                        <p className="text-sm text-[#77718B]">
-                            Total Pages
-                        </p>
-                        <p className="mt-2 text-2xl font-bold text-[#401047]">
-                            {pagination.totalPages}
-                        </p>
-                    </div>
+                <div className="grid gap-5 sm:grid-cols-3">
+                    <StatCard
+                        title="Total Products"
+                        value={pagination.totalProducts}
+                        icon={Package}
+                        color="#59349A"
+                        index={0}
+                    />
+                    <StatCard
+                        title="Current Page"
+                        value={pagination.currentPage}
+                        icon={FileText}
+                        color="#287A9E"
+                        index={1}
+                    />
+                    <StatCard
+                        title="Total Pages"
+                        value={pagination.totalPages}
+                        icon={Layers}
+                        color="#8155B5"
+                        index={2}
+                    />
                 </div>
 
                 {/* Search and Filter */}
-                <div className="mb-6 flex flex-col gap-3 rounded-2xl border border-[#E8CFF0] bg-white p-4 sm:flex-row">
-                    <div className="relative flex-1">
-                        <Search
-                            size={19}
-                            className="absolute left-4 top-1/2 -translate-y-1/2 text-[#77718B]"
-                        />
+                <SectionCard
+                    title="Search & Filter"
+                    description="Narrow down your product list by keyword or status."
+                    icon={Search}
+                    delay={0.1}
+                    action={
+                        <button
+                            type="button"
+                            onClick={fetchProducts}
+                            disabled={loading}
+                            className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#E8CFF0] bg-white px-4 py-2.5 text-sm font-semibold text-[#59349A] transition hover:border-[#8F51EA] disabled:opacity-50"
+                        >
+                            <RefreshCw
+                                size={17}
+                                className={loading ? "animate-spin" : ""}
+                            />
+                            Refresh
+                        </button>
+                    }
+                >
+                    <div className="flex flex-col gap-3 sm:flex-row">
+                        <div className="relative flex-1">
+                            <Search
+                                size={19}
+                                className="absolute left-4 top-1/2 -translate-y-1/2 text-[#77718B]"
+                            />
 
-                        <input
-                            type="text"
-                            value={search}
-                            onChange={(event) => {
-                                setSearch(event.target.value);
-                                setPage(1);
-                            }}
-                            placeholder="Search your products..."
-                            className="w-full rounded-xl border border-[#E8CFF0] bg-[#FDF5F3] py-3 pl-11 pr-4 text-sm text-[#401047] outline-none transition placeholder:text-[#A49BAD] focus:border-[#8F51EA] focus:ring-2 focus:ring-[#8F51EA]/15"
-                        />
-                    </div>
-
-                    <select
-                        value={status}
-                        onChange={(event) => {
-                            setStatus(event.target.value);
-                            setPage(1);
-                        }}
-                        className="rounded-xl border border-[#E8CFF0] bg-[#FDF5F3] px-4 py-3 text-sm text-[#401047] outline-none focus:border-[#8F51EA]"
-                    >
-                        <option value="all">All Statuses</option>
-                        <option value="approved">Approved</option>
-                        <option value="pending">Pending</option>
-                        <option value="rejected">Rejected</option>
-                    </select>
-
-                    <button
-                        onClick={fetchProducts}
-                        disabled={loading}
-                        className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#E8CFF0] px-4 py-3 text-sm font-semibold text-[#59349A] transition hover:bg-[#FDF5F3] disabled:opacity-50"
-                    >
-                        <RefreshCw
-                            size={17}
-                            className={loading ? "animate-spin" : ""}
-                        />
-                        Refresh
-                    </button>
-                </div>
-
-                {/* Products */}
-                <div className="overflow-hidden rounded-2xl border border-[#E8CFF0] bg-white shadow-sm">
-                    {loading ? (
-                        <div className="flex min-h-72 items-center justify-center">
-                            <Loader2
-                                size={32}
-                                className="animate-spin text-[#59349A]"
+                            <input
+                                type="text"
+                                value={search}
+                                onChange={(event) => {
+                                    setSearch(event.target.value);
+                                    setPage(1);
+                                }}
+                                placeholder="Search your products..."
+                                className="w-full rounded-xl border border-[#E8CFF0] bg-white py-3 pl-11 pr-4 text-sm text-[#401047] outline-none transition placeholder:text-[#C4B3C8] focus:border-[#8F51EA] focus:ring-2 focus:ring-[#8F51EA]/30"
                             />
                         </div>
+
+                        <select
+                            value={status}
+                            onChange={(event) => {
+                                setStatus(event.target.value);
+                                setPage(1);
+                            }}
+                            className="rounded-xl border border-[#E8CFF0] bg-white px-4 py-3 text-sm text-[#401047] outline-none placeholder:text-[#C4B3C8] focus:border-[#8F51EA] focus:ring-2 focus:ring-[#8F51EA]/30"
+                        >
+                            <option value="all">All Statuses</option>
+                            <option value="approved">Approved</option>
+                            <option value="pending">Pending</option>
+                            <option value="rejected">Rejected</option>
+                        </select>
+                    </div>
+                </SectionCard>
+
+                {/* Products */}
+                <SectionCard
+                    title="All Products"
+                    icon={Package}
+                    delay={0.16}
+                >
+                    {loading ? (
+                        <LoadingBlock label="Loading your products..." />
                     ) : products.length === 0 ? (
-                        <div className="flex min-h-72 flex-col items-center justify-center px-5 text-center">
-                            <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-[#FDF5F3] text-[#59349A]">
-                                <Package size={30} />
-                            </div>
-
-                            <h3 className="text-lg font-bold text-[#401047]">
-                                No Products Found
-                            </h3>
-
-                            <p className="mt-2 max-w-sm text-sm text-[#77718B]">
-                                {search || status !== "all"
+                        <EmptyState
+                            icon={Package}
+                            title="No Products Found"
+                            description={
+                                search || status !== "all"
                                     ? "Try changing your search or status filter."
-                                    : "You haven't added any products yet. Start by adding your first digital product."}
-                            </p>
-
-                            {!search && status === "all" && (
-                                <Link
-                                    href="/dashboard/seller/products/add"
-                                    className="mt-5 inline-flex items-center gap-2 rounded-xl bg-[#59349A] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#48277F]"
-                                >
-                                    <Plus size={17} />
-                                    Add Your First Product
-                                </Link>
-                            )}
-                        </div>
+                                    : "You haven't added any products yet. Start by adding your first digital product."
+                            }
+                            action={
+                                !search && status === "all" ? (
+                                    <Link
+                                        href="/dashboard/seller/products/add"
+                                        className="inline-flex items-center gap-2 rounded-xl bg-[#401047] px-5 py-3 text-sm font-semibold text-white shadow transition hover:bg-[#59349A]"
+                                    >
+                                        <Plus size={17} />
+                                        Add Your First Product
+                                    </Link>
+                                ) : undefined
+                            }
+                        />
                     ) : (
                         <>
                             {/* Desktop Table */}
@@ -317,7 +350,7 @@ export default function SellerProductsPage() {
                                                 </td>
 
                                                 <td className="px-6 py-4">
-                                                    <span className={`rounded-full px-3 py-1.5 text-xs font-semibold capitalize ${getStatusStyle(product.status)}`}>
+                                                    <span className={`rounded-full px-3 py-1 text-xs font-semibold capitalize ring-1 ring-inset ${getStatusStyle(product.status)}`}>
                                                         {product.status}
                                                     </span>
                                                 </td>
@@ -331,7 +364,7 @@ export default function SellerProductsPage() {
                                                         <Link
                                                             href={`/products/${product._id}`}
                                                             title="View product"
-                                                            className="rounded-lg p-2 text-[#59349A] transition hover:bg-[#F1EAF8]"
+                                                            className="rounded-lg p-2 text-[#59349A] transition hover:bg-[#F3EAFB]"
                                                         >
                                                             <Eye size={17} />
                                                         </Link>
@@ -339,16 +372,16 @@ export default function SellerProductsPage() {
                                                         <Link
                                                             href={`/dashboard/seller/products/edit/${product._id}`}
                                                             title="Edit product"
-                                                            className="rounded-lg p-2 text-[#59349A] transition hover:bg-[#F1EAF8]"
+                                                            className="rounded-lg p-2 text-[#59349A] transition hover:bg-[#F3EAFB]"
                                                         >
                                                             <Edit size={17} />
                                                         </Link>
 
                                                         <button
                                                             type="button"
-                                                            disabled
-                                                            title="Delete functionality will be added next"
-                                                            className="cursor-not-allowed rounded-lg p-2 text-red-400 opacity-50"
+                                                            onClick={() => setSelectedProduct(product)}
+                                                            title="Delete product"
+                                                            className="rounded-lg p-2 text-red-500 transition hover:bg-red-50"
                                                         >
                                                             <Trash2 size={17} />
                                                         </button>
@@ -363,10 +396,7 @@ export default function SellerProductsPage() {
                             {/* Mobile Cards */}
                             <div className="divide-y divide-[#F0E7F2] md:hidden">
                                 {products.map((product) => (
-                                    <div
-                                        key={product._id}
-                                        className="p-4"
-                                    >
+                                    <div key={product._id} className="p-4">
                                         <div className="flex gap-3">
                                             {product.thumbnail ? (
                                                 <img
@@ -396,30 +426,30 @@ export default function SellerProductsPage() {
                                         </div>
 
                                         <div className="mt-4 flex items-center justify-between">
-                                            <span className={`rounded-full px-3 py-1.5 text-xs font-semibold capitalize ${getStatusStyle(product.status)}`}>
+                                            <span className={`rounded-full px-3 py-1 text-xs font-semibold capitalize ring-1 ring-inset ${getStatusStyle(product.status)}`}>
                                                 {product.status}
                                             </span>
 
                                             <div className="flex items-center gap-2">
                                                 <Link
                                                     href={`/products/${product._id}`}
-                                                    className="rounded-lg p-2 text-[#59349A] hover:bg-[#F1EAF8]"
+                                                    className="rounded-lg p-2 text-[#59349A] hover:bg-[#F3EAFB]"
                                                 >
                                                     <Eye size={17} />
                                                 </Link>
 
                                                 <Link
                                                     href={`/dashboard/seller/products/edit/${product._id}`}
-                                                    className="rounded-lg p-2 text-[#59349A] hover:bg-[#F1EAF8]"
+                                                    className="rounded-lg p-2 text-[#59349A] hover:bg-[#F3EAFB]"
                                                 >
                                                     <Edit size={17} />
                                                 </Link>
 
                                                 <button
                                                     type="button"
-                                                    disabled
-                                                    className="cursor-not-allowed rounded-lg p-2 text-red-400 opacity-50"
-                                                    title="Delete functionality will be added next"
+                                                    onClick={() => setSelectedProduct(product)}
+                                                    title="Delete product"
+                                                    className="rounded-lg p-2 text-red-500 transition hover:bg-red-50"
                                                 >
                                                     <Trash2 size={17} />
                                                 </button>
@@ -430,44 +460,87 @@ export default function SellerProductsPage() {
                             </div>
                         </>
                     )}
-                </div>
+                </SectionCard>
 
                 {/* Pagination */}
                 {!loading && pagination.totalPages > 1 && (
-                    <div className="mt-6 flex flex-col items-center justify-between gap-4 sm:flex-row">
-                        <p className="text-sm text-[#77718B]">
-                            Showing page{" "}
-                            <span className="font-semibold text-[#401047]">
-                                {pagination.currentPage}
-                            </span>{" "}
-                            of{" "}
-                            <span className="font-semibold text-[#401047]">
-                                {pagination.totalPages}
-                            </span>
-                        </p>
+                    <PaginationBar
+                        page={pagination.currentPage}
+                        totalPages={pagination.totalPages}
+                        onPageChange={(nextPage) => setPage(nextPage)}
+                        className="rounded-2xl border border-[#E8CFF0] bg-white p-4"
+                    />
+                )}
+            </DashboardShell>
 
-                        <div className="flex items-center gap-2">
-                            <button
-                                onClick={() => setPage((current) => current - 1)}
-                                disabled={page <= 1}
-                                className="flex items-center gap-2 rounded-xl border border-[#E8CFF0] bg-white px-4 py-2.5 text-sm font-semibold text-[#59349A] transition hover:bg-[#F1EAF8] disabled:cursor-not-allowed disabled:opacity-40"
-                            >
-                                <ChevronLeft size={17} />
-                                Previous
-                            </button>
+            {/* Delete Confirmation Modal */}
+            {selectedProduct && (
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm">
+                    <motion.div
+                        initial={{ opacity: 0, scale: 0.95, y: 10 }}
+                        animate={{ opacity: 1, scale: 1, y: 0 }}
+                        className="w-full max-w-md rounded-3xl border border-[#E8CFF0] bg-white p-6 shadow-2xl"
+                    >
+                        <div className="mb-5 flex items-start justify-between">
+                            <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-red-50 text-red-500">
+                                <AlertTriangle size={24} />
+                            </div>
 
                             <button
-                                onClick={() => setPage((current) => current + 1)}
-                                disabled={page >= pagination.totalPages}
-                                className="flex items-center gap-2 rounded-xl border border-[#E8CFF0] bg-white px-4 py-2.5 text-sm font-semibold text-[#59349A] transition hover:bg-[#F1EAF8] disabled:cursor-not-allowed disabled:opacity-40"
+                                type="button"
+                                onClick={() => setSelectedProduct(null)}
+                                disabled={deleting}
+                                className="rounded-lg p-2 text-[#77718B] transition hover:bg-[#FDF5F3] disabled:opacity-50"
+                                aria-label="Close modal"
                             >
-                                Next
-                                <ChevronRight size={17} />
+                                <X size={20} />
                             </button>
                         </div>
-                    </div>
-                )}
-            </div>
-        </div>
+
+                        <h2 className="text-xl font-bold text-[#401047]">
+                            Delete Product?
+                        </h2>
+
+                        <p className="mt-2 text-sm leading-6 text-[#77718B]">
+                            Are you sure you want to delete{" "}
+                            <span className="font-semibold text-[#401047]">
+                                {selectedProduct.name}
+                            </span>
+                            ? This action cannot be undone.
+                        </p>
+
+                        <div className="mt-7 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+                            <button
+                                type="button"
+                                onClick={() => setSelectedProduct(null)}
+                                disabled={deleting}
+                                className="rounded-xl border border-[#E8CFF0] bg-white px-5 py-3 text-sm font-semibold text-[#59349A] transition hover:border-[#8F51EA] disabled:opacity-50"
+                            >
+                                Cancel
+                            </button>
+
+                            <button
+                                type="button"
+                                onClick={handleDeleteProduct}
+                                disabled={deleting}
+                                className="inline-flex items-center justify-center gap-2 rounded-xl bg-red-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-60"
+                            >
+                                {deleting ? (
+                                    <>
+                                        <Loader2 size={17} className="animate-spin" />
+                                        Deleting...
+                                    </>
+                                ) : (
+                                    <>
+                                        <Trash2 size={17} />
+                                        Delete Product
+                                    </>
+                                )}
+                            </button>
+                        </div>
+                    </motion.div>
+                </div>
+            )}
+        </>
     );
 }

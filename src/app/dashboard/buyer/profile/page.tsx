@@ -4,58 +4,117 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import {
-    ArrowLeft,
     UserRound,
     Mail,
-    ImagePlus,
+    Image as ImageIcon,
     Save,
-    Camera,
+    Loader2,
+    RefreshCw,
     ShieldCheck,
-    Sparkles,
+    CheckCircle2,
+    Camera,
 } from "lucide-react";
 import toast from "react-hot-toast";
 import { authClient } from "@/lib/auth-client";
+import {
+    DashboardShell,
+    DashboardHeader,
+    LoadingBlock,
+    EmptyState,
+} from "@/components/dashboard";
 
-const BuyerProfilePage = () => {
+interface BuyerProfile {
+    name: string;
+    email: string;
+    image: string;
+    role: string;
+}
+
+const emptyProfile: BuyerProfile = {
+    name: "",
+    email: "",
+    image: "",
+    role: "buyer",
+};
+
+export default function BuyerProfilePage() {
     const { data: session, isPending } = authClient.useSession();
 
-    const [name, setName] = useState("");
-    const [email, setEmail] = useState("");
-    const [image, setImage] = useState("");
+    const [profile, setProfile] = useState<BuyerProfile>(emptyProfile);
     const [saving, setSaving] = useState(false);
 
     useEffect(() => {
         if (session?.user) {
-            setName(session.user.name || "");
-            setEmail(session.user.email || "");
-            setImage(session.user.image || "");
+            setProfile({
+                name: session.user.name || "",
+                email: session.user.email || "",
+                image: session.user.image || "",
+                role: "buyer",
+            });
         }
     }, [session]);
 
-    const handleUpdateProfile = async (
-        e: React.FormEvent<HTMLFormElement>
+    const handleChange = (
+        field: keyof BuyerProfile,
+        value: string
     ) => {
-        e.preventDefault();
+        setProfile((previous) => ({
+            ...previous,
+            [field]: value,
+        }));
+    };
 
-        if (!name.trim()) {
-            toast.error("Please enter your name.");
+    const handleReset = () => {
+        if (!session?.user) return;
+
+        setProfile({
+            name: session.user.name || "",
+            email: session.user.email || "",
+            image: session.user.image || "",
+            role: "buyer",
+        });
+    };
+
+    const handleSave = async (
+        event: React.FormEvent<HTMLFormElement>
+    ) => {
+        event.preventDefault();
+
+        if (
+            profile.name.trim().length < 2 ||
+            profile.name.trim().length > 60
+        ) {
+            toast.error("Name must be between 2 and 60 characters.");
             return;
+        }
+
+        if (profile.image.trim()) {
+            try {
+                const imageUrl = new URL(profile.image.trim());
+
+                if (!["http:", "https:"].includes(imageUrl.protocol)) {
+                    throw new Error("Invalid URL");
+                }
+            } catch {
+                toast.error("Please provide a valid profile image URL.");
+                return;
+            }
         }
 
         try {
             setSaving(true);
 
             const { error } = await authClient.updateUser({
-                name: name.trim(),
-                image: image.trim() || null,
+                name: profile.name.trim(),
+                image: profile.image.trim() || null,
             });
 
             if (error) {
-                toast.error(error.message || "Profile update failed.");
+                toast.error(error.message || "Failed to update profile.");
                 return;
             }
 
-            toast.success("Profile updated successfully!");
+            toast.success("Buyer profile updated successfully!");
         } catch {
             toast.error("Something went wrong. Please try again.");
         } finally {
@@ -63,289 +122,294 @@ const BuyerProfilePage = () => {
         }
     };
 
+    const inputClass =
+        "w-full rounded-xl border border-[#E8CFF0] bg-white px-4 py-3 text-sm text-[#401047] outline-none transition placeholder:text-[#C4B3C8] focus:border-[#8F51EA] focus:ring-2 focus:ring-[#8F51EA]/30";
+
     if (isPending) {
         return (
-            <main className="flex min-h-screen items-center justify-center bg-[#FDF5F3]">
-                <div className="h-12 w-12 animate-spin rounded-full border-4 border-[#E8CFF0] border-t-[#59349A]" />
-            </main>
+            <DashboardShell maxWidth="max-w-5xl">
+                <LoadingBlock label="Loading your profile..." />
+            </DashboardShell>
         );
     }
 
     if (!session?.user) {
         return (
-            <main className="flex min-h-screen flex-col items-center justify-center bg-[#FDF5F3] px-5 text-center">
-                <UserRound size={48} className="mb-4 text-[#59349A]" />
-                <h1 className="text-2xl font-bold text-[#401047]">
-                    Login Required
-                </h1>
-                <p className="mt-2 text-[#77718B]">
-                    Please log in to access your profile.
-                </p>
-                <Link
-                    href="/login"
-                    className="mt-6 rounded-xl bg-[#401047] px-7 py-3 font-semibold text-white hover:bg-[#59349A]"
-                >
-                    Go to Login
-                </Link>
-            </main>
+            <DashboardShell maxWidth="max-w-5xl">
+                <EmptyState
+                    icon={UserRound}
+                    title="Login Required"
+                    description="Please log in to access your profile."
+                    action={
+                        <Link
+                            href="/login"
+                            className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#401047] px-5 py-3 font-semibold text-white shadow transition hover:bg-[#59349A]"
+                        >
+                            Go to Login
+                        </Link>
+                    }
+                />
+            </DashboardShell>
         );
     }
 
     return (
-        <main className="min-h-screen bg-[#FDF5F3] px-5 py-12 sm:px-8 lg:px-16">
-            <div className="mx-auto max-w-5xl">
+        <DashboardShell maxWidth="max-w-5xl">
+            {/* Header */}
+            <DashboardHeader
+                eyebrow="Account Settings"
+                icon={UserRound}
+                title="Buyer Profile"
+                description="Manage your personal information and account details."
+                backHref="/dashboard/buyer"
+                backLabel="Back to Dashboard"
+            />
 
-                {/* Back Navigation */}
-                <motion.div
-                    initial={{ opacity: 0, x: -20 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ duration: 0.5 }}
-                >
-                    <Link
-                        href="/dashboard/buyer"
-                        className="mb-8 inline-flex items-center gap-2 text-sm font-semibold text-[#59349A] transition hover:gap-3"
+            <form onSubmit={handleSave}>
+                <div className="grid gap-7 lg:grid-cols-[300px_1fr]">
+
+                    {/* Profile Sidebar */}
+                    <motion.div
+                        initial={{ opacity: 0, y: 15 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        className="h-fit rounded-3xl border border-[#E8CFF0] bg-white p-6 shadow-sm"
                     >
-                        <ArrowLeft size={18} />
-                        Back to Dashboard
-                    </Link>
-                </motion.div>
-
-                {/* Heading */}
-                <motion.div
-                    initial={{ opacity: 0, y: 25 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.6 }}
-                    className="mb-9"
-                >
-                    <div className="mb-3 flex items-center gap-2 text-sm font-semibold text-[#59349A]">
-                        <UserRound size={18} />
-                        Account Settings
-                    </div>
-
-                    <h1 className="text-3xl font-extrabold text-[#401047] sm:text-4xl">
-                        My Profile
-                    </h1>
-
-                    <p className="mt-3 text-[#77718B]">
-                        Manage your personal information and account details.
-                    </p>
-                </motion.div>
-
-                {/* Profile Card */}
-                <motion.section
-                    initial={{ opacity: 0, y: 35 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.7 }}
-                    className="overflow-hidden rounded-3xl border border-[#E8CFF0] bg-white shadow-sm"
-                >
-                    {/* Profile Banner */}
-                    <div className="relative overflow-hidden bg-gradient-to-r from-[#401047] to-[#59349A] px-7 py-9 sm:px-10">
-                        <div className="absolute -right-10 -top-20 h-56 w-56 rounded-full border border-white/10" />
-                        <div className="absolute -bottom-28 right-32 h-56 w-56 rounded-full border border-white/10" />
-
-                        <div className="relative flex items-center gap-5">
-                            <div className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-2xl border-2 border-white/30 bg-white/15 text-white">
-                                {image ? (
+                        <div className="text-center">
+                            <div className="relative mx-auto h-28 w-28">
+                                {profile.image ? (
                                     <img
-                                        src={image}
-                                        alt={name || "Profile"}
-                                        className="h-full w-full object-cover"
-                                    />
-                                ) : (
-                                    <UserRound size={38} />
-                                )}
-                            </div>
-
-                            <div className="text-white">
-                                <p className="mb-1 flex items-center gap-2 text-sm text-white/70">
-                                    <Sparkles size={15} className="text-[#D9A94A]" />
-                                    Your PixelMart Profile
-                                </p>
-
-                                <h2 className="text-2xl font-bold">
-                                    {name || "Your Name"}
-                                </h2>
-
-                                <p className="mt-1 text-sm text-white/70">
-                                    {email}
-                                </p>
-                            </div>
-                        </div>
-                    </div>
-
-                    {/* Profile Form */}
-                    <div className="p-7 sm:p-10">
-                        <div className="mb-7">
-                            <h3 className="text-xl font-bold text-[#401047]">
-                                Personal Information
-                            </h3>
-                            <p className="mt-2 text-sm text-[#77718B]">
-                                Update the information associated with your account.
-                            </p>
-                        </div>
-
-                        <form
-                            onSubmit={handleUpdateProfile}
-                            className="space-y-6"
-                        >
-                            {/* Name */}
-                            <div>
-                                <label className="mb-2 block text-sm font-semibold text-[#401047]">
-                                    Full Name
-                                </label>
-
-                                <div className="flex items-center gap-3 rounded-xl border border-[#E8CFF0] bg-[#FFFCFB] px-4 transition focus-within:border-[#8F51EA] focus-within:ring-2 focus-within:ring-[#8F51EA]/10">
-                                    <UserRound
-                                        size={19}
-                                        className="text-[#59349A]"
-                                    />
-
-                                    <input
-                                        type="text"
-                                        value={name}
-                                        onChange={(e) =>
-                                            setName(e.target.value)
-                                        }
-                                        required
-                                        className="w-full bg-transparent py-3.5 text-sm text-[#401047] outline-none"
-                                        placeholder="Your full name"
-                                    />
-                                </div>
-                            </div>
-
-                            {/* Email */}
-                            <div>
-                                <label className="mb-2 block text-sm font-semibold text-[#401047]">
-                                    Email Address
-                                </label>
-
-                                <div className="flex items-center gap-3 rounded-xl border border-[#E8CFF0] bg-[#F8F5F8] px-4 py-3.5">
-                                    <Mail
-                                        size={19}
-                                        className="text-[#59349A]"
-                                    />
-
-                                    <input
-                                        type="email"
-                                        value={email}
-                                        disabled
-                                        className="w-full bg-transparent text-sm text-[#77718B] outline-none"
-                                    />
-
-                                    <ShieldCheck
-                                        size={18}
-                                        className="shrink-0 text-[#59349A]"
-                                    />
-                                </div>
-
-                                <p className="mt-2 text-xs text-[#A69AAF]">
-                                    Your registered email address cannot be changed here.
-                                </p>
-                            </div>
-
-                            {/* Profile Image URL */}
-                            <div>
-                                <label className="mb-2 block text-sm font-semibold text-[#401047]">
-                                    Profile Photo URL
-                                </label>
-
-                                <div className="flex items-center gap-3 rounded-xl border border-[#E8CFF0] bg-[#FFFCFB] px-4 transition focus-within:border-[#8F51EA] focus-within:ring-2 focus-within:ring-[#8F51EA]/10">
-                                    <ImagePlus
-                                        size={19}
-                                        className="text-[#59349A]"
-                                    />
-
-                                    <input
-                                        type="url"
-                                        value={image}
-                                        onChange={(e) =>
-                                            setImage(e.target.value)
-                                        }
-                                        className="w-full bg-transparent py-3.5 text-sm text-[#401047] outline-none"
-                                        placeholder="https://example.com/photo.jpg"
-                                    />
-                                </div>
-
-                                <p className="mt-2 text-xs text-[#A69AAF]">
-                                    Paste an image URL to update your profile photo.
-                                </p>
-                            </div>
-
-                            {/* Image Preview */}
-                            {image.trim() && (
-                                <div className="rounded-2xl border border-[#E8CFF0] bg-[#FDF5F3] p-5">
-                                    <p className="mb-3 text-sm font-semibold text-[#401047]">
-                                        Profile Photo Preview
-                                    </p>
-
-                                    <img
-                                        src={image}
-                                        alt="Profile preview"
-                                        className="h-24 w-24 rounded-2xl border-2 border-white object-cover shadow-md"
-                                        onError={(e) => {
-                                            e.currentTarget.style.display = "none";
+                                        src={profile.image}
+                                        alt={profile.name || "Buyer"}
+                                        className="h-28 w-28 rounded-full border-4 border-[#F3ECFA] object-cover"
+                                        onError={(event) => {
+                                            event.currentTarget.style.display =
+                                                "none";
                                         }}
                                     />
+                                ) : (
+                                    <div className="flex h-28 w-28 items-center justify-center rounded-full bg-[#F3ECFA] text-[#59349A]">
+                                        <UserRound size={42} />
+                                    </div>
+                                )}
+
+                                <div className="absolute bottom-0 right-0 flex h-9 w-9 items-center justify-center rounded-full border-4 border-white bg-[#59349A] text-white">
+                                    <Camera size={15} />
                                 </div>
-                            )}
-
-                            {/* Save Button */}
-                            <div className="flex flex-col gap-3 border-t border-[#E8CFF0] pt-6 sm:flex-row">
-                                <button
-                                    type="submit"
-                                    disabled={saving}
-                                    className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#401047] px-7 py-3.5 font-semibold text-white shadow-md transition hover:-translate-y-0.5 hover:bg-[#59349A] disabled:cursor-not-allowed disabled:opacity-60"
-                                >
-                                    {saving ? (
-                                        <>
-                                            <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white" />
-                                            Saving Changes...
-                                        </>
-                                    ) : (
-                                        <>
-                                            <Save size={18} />
-                                            Save Changes
-                                        </>
-                                    )}
-                                </button>
-
-                                <Link
-                                    href="/dashboard/buyer"
-                                    className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#E8CFF0] px-7 py-3.5 font-semibold text-[#59349A] transition hover:bg-[#F3EAFB]"
-                                >
-                                    Cancel
-                                </Link>
                             </div>
-                        </form>
-                    </div>
-                </motion.section>
 
-                {/* Account Information */}
-                <motion.div
-                    initial={{ opacity: 0, y: 20 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true }}
-                    className="mt-7 flex items-start gap-3 rounded-2xl border border-[#E8CFF0] bg-white p-5"
-                >
-                    <ShieldCheck
-                        size={22}
-                        className="mt-0.5 shrink-0 text-[#59349A]"
-                    />
+                            <h2 className="mt-4 text-xl font-bold text-[#401047]">
+                                {profile.name || "Buyer Name"}
+                            </h2>
 
-                    <div>
-                        <h3 className="font-bold text-[#401047]">
-                            Your account is protected
-                        </h3>
+                            <p className="mt-1 break-all text-sm text-[#77718B]">
+                                {profile.email}
+                            </p>
 
-                        <p className="mt-1 text-sm leading-6 text-[#77718B]">
-                            Your profile information is managed through
-                            PixelMart's secure authentication system.
-                        </p>
-                    </div>
-                </motion.div>
-            </div>
-        </main>
+                            <div className="mt-4 inline-flex items-center gap-2 rounded-full bg-[#EDF7F0] px-3 py-1.5 text-xs font-bold text-[#39875A]">
+                                <CheckCircle2 size={14} />
+                                Registered Buyer Account
+                            </div>
+                        </div>
+
+                        <div className="mt-7 border-t border-[#F0EAF3] pt-5">
+                            <div className="flex items-center gap-3">
+                                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#F3ECFA] text-[#59349A]">
+                                    <ShieldCheck size={20} />
+                                </div>
+
+                                <div>
+                                    <p className="text-sm font-bold text-[#401047]">
+                                        Account Role
+                                    </p>
+                                    <p className="text-xs capitalize text-[#77718B]">
+                                        Buyer
+                                    </p>
+                                </div>
+                            </div>
+
+                            <div className="mt-4 flex items-center gap-3">
+                                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#F3ECFA] text-[#59349A]">
+                                    <UserRound size={20} />
+                                </div>
+
+                                <div>
+                                    <p className="text-sm font-bold text-[#401047]">
+                                        Account Status
+                                    </p>
+                                    <p className="text-xs text-[#77718B]">
+                                        Active Account
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </motion.div>
+
+                    {/* Main Form */}
+                    <motion.div
+                        initial={{ opacity: 0, y: 15 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ delay: 0.08 }}
+                        className="rounded-3xl border border-[#E8CFF0] bg-white p-6 shadow-sm sm:p-7"
+                    >
+                        <div className="mb-8">
+                            <div className="mb-6">
+                                <h2 className="text-xl font-bold text-[#401047]">
+                                    Personal Information
+                                </h2>
+                                <p className="mt-1 text-sm text-[#77718B]">
+                                    Update the information associated with your account.
+                                </p>
+                            </div>
+
+                            <div className="space-y-5">
+
+                                {/* Full Name */}
+                                <div>
+                                    <label className="mb-2 block text-sm font-semibold text-[#401047]">
+                                        Full Name
+                                    </label>
+
+                                    <div className="relative">
+                                        <UserRound
+                                            size={17}
+                                            className="absolute left-4 top-1/2 -translate-y-1/2 text-[#9A8FA5]"
+                                        />
+
+                                        <input
+                                            type="text"
+                                            value={profile.name}
+                                            onChange={(event) =>
+                                                handleChange(
+                                                    "name",
+                                                    event.target.value
+                                                )
+                                            }
+                                            maxLength={60}
+                                            placeholder="Enter your full name"
+                                            className={`${inputClass} pl-11`}
+                                            required
+                                        />
+                                    </div>
+                                </div>
+
+                                {/* Email */}
+                                <div>
+                                    <label className="mb-2 block text-sm font-semibold text-[#401047]">
+                                        Email Address
+                                    </label>
+
+                                    <div className="relative">
+                                        <Mail
+                                            size={17}
+                                            className="absolute left-4 top-1/2 -translate-y-1/2 text-[#9A8FA5]"
+                                        />
+
+                                        <input
+                                            type="email"
+                                            value={profile.email}
+                                            readOnly
+                                            className={`${inputClass} cursor-not-allowed pl-11`}
+                                        />
+
+                                        <ShieldCheck
+                                            size={17}
+                                            className="absolute right-4 top-1/2 -translate-y-1/2 text-[#59349A]"
+                                        />
+                                    </div>
+
+                                    <p className="mt-2 text-xs text-[#9990A3]">
+                                        Your registered email address cannot be changed here.
+                                    </p>
+                                </div>
+
+                                {/* Profile Image */}
+                                <div>
+                                    <label className="mb-2 block text-sm font-semibold text-[#401047]">
+                                        Profile Image URL
+                                    </label>
+
+                                    <div className="relative">
+                                        <ImageIcon
+                                            size={17}
+                                            className="absolute left-4 top-1/2 -translate-y-1/2 text-[#9A8FA5]"
+                                        />
+
+                                        <input
+                                            type="url"
+                                            value={profile.image}
+                                            onChange={(event) =>
+                                                handleChange(
+                                                    "image",
+                                                    event.target.value
+                                                )
+                                            }
+                                            placeholder="https://example.com/profile.jpg"
+                                            className={`${inputClass} pl-11`}
+                                        />
+                                    </div>
+
+                                    <p className="mt-2 text-xs text-[#9990A3]">
+                                        Paste a public image URL to update your profile photo.
+                                    </p>
+                                </div>
+
+                                {/* Image Preview */}
+                                {profile.image.trim() && (
+                                    <div className="rounded-2xl border border-[#E8CFF0] bg-[#FDF5F3] p-5">
+                                        <p className="mb-3 text-sm font-semibold text-[#401047]">
+                                            Profile Photo Preview
+                                        </p>
+
+                                        <img
+                                            src={profile.image}
+                                            alt="Profile preview"
+                                            className="h-24 w-24 rounded-2xl border-2 border-white object-cover shadow-md"
+                                            onError={(event) => {
+                                                event.currentTarget.style.display =
+                                                    "none";
+                                            }}
+                                        />
+                                    </div>
+                                )}
+                            </div>
+                        </div>
+
+                        {/* Save Buttons */}
+                        <div className="mt-8 flex flex-col-reverse gap-3 border-t border-[#F0EAF3] pt-6 sm:flex-row sm:justify-end">
+                            <button
+                                type="button"
+                                onClick={handleReset}
+                                disabled={saving}
+                                className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#E8CFF0] bg-white px-5 py-3 text-sm font-semibold text-[#59349A] transition hover:border-[#8F51EA] disabled:opacity-60"
+                            >
+                                <RefreshCw size={16} />
+                                Reset Changes
+                            </button>
+
+                            <button
+                                type="submit"
+                                disabled={saving}
+                                className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#401047] px-5 py-3 text-sm font-semibold text-white shadow transition hover:bg-[#59349A] disabled:cursor-not-allowed disabled:opacity-60"
+                            >
+                                {saving ? (
+                                    <>
+                                        <Loader2
+                                            size={17}
+                                            className="animate-spin"
+                                        />
+                                        Saving...
+                                    </>
+                                ) : (
+                                    <>
+                                        <Save size={17} />
+                                        Save Changes
+                                    </>
+                                )}
+                            </button>
+                        </div>
+                    </motion.div>
+                </div>
+            </form>
+        </DashboardShell>
     );
-};
-
-export default BuyerProfilePage;
+}
