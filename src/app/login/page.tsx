@@ -19,7 +19,7 @@ import {
     Layers3,
     CircleDot,
     WandSparkles,
-    MoveUpRight,
+    UserRound,
 } from "lucide-react";
 import { authClient } from "@/lib/auth-client";
 
@@ -73,6 +73,7 @@ const LoginPage = () => {
     const [showPassword, setShowPassword] = useState(false);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState("");
+    const [loginMode, setLoginMode] = useState<"user" | "admin">("user");
 
     const handleLogin = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
@@ -89,12 +90,50 @@ const LoginPage = () => {
 
             if (loginError) {
                 setError(
-                    loginError.message || "Invalid email or password. Please try again."
+                    loginError.message ||
+                    "Invalid email or password. Please try again."
                 );
                 return;
             }
 
-            router.push("/");
+            // Get the authenticated user's actual database role.
+            const { data: sessionData, error: sessionError } =
+                await authClient.getSession();
+
+            if (sessionError || !sessionData?.user) {
+                await authClient.signOut();
+                setError("Unable to verify your account. Please try again.");
+                return;
+            }
+
+            const role = sessionData.user.role;
+
+            // Admin Login is only available to users whose actual role is admin.
+            if (loginMode === "admin" && role !== "admin") {
+                await authClient.signOut();
+                setError(
+                    "Access denied. This account does not have administrator permissions."
+                );
+                return;
+            }
+
+            // Redirect according to the verified account role.
+            if (role === "admin") {
+                router.push("/dashboard/admin");
+            } else if (role === "seller") {
+                router.push("/dashboard/seller");
+            } else if (role === "buyer") {
+                const callbackURL = new URLSearchParams(
+                    window.location.search
+                ).get("callbackURL");
+
+                router.push(callbackURL || "/dashboard/buyer");
+            } else {
+                await authClient.signOut();
+                setError("Your account role could not be verified.");
+                return;
+            }
+
             router.refresh();
         } catch {
             setError("Something went wrong. Please try again.");
@@ -368,20 +407,59 @@ const LoginPage = () => {
                             initial={{ opacity: 0, y: 25 }}
                             animate={{ opacity: 1, y: 0 }}
                             transition={{ delay: 0.3, duration: 0.6 }}
-                            className="mb-9 text-center"
+                            className="mb-7 text-center"
                         >
                             <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-2xl bg-[#F3EAFB] text-[#59349A] shadow-sm">
-                                <LockKeyhole size={29} />
+                                {loginMode === "admin" ? (
+                                    <ShieldCheck size={29} />
+                                ) : (
+                                    <LockKeyhole size={29} />
+                                )}
                             </div>
 
                             <h2 className="text-3xl font-extrabold text-[#401047]">
-                                Welcome Back
+                                {loginMode === "admin" ? "Admin Login" : "Welcome Back"}
                             </h2>
 
                             <p className="mt-3 text-sm text-[#77718B]">
-                                Sign in to continue your PixelMart journey.
+                                {loginMode === "admin"
+                                    ? "Sign in with your administrator account."
+                                    : "Sign in to continue your PixelMart journey."}
                             </p>
                         </motion.div>
+
+                        {/* Login Mode Selector */}
+                        <div className="mb-7 grid grid-cols-2 rounded-xl border border-[#E8CFF0] bg-[#FDF5F3] p-1.5">
+                            <button
+                                type="button"
+                                onClick={() => {
+                                    setLoginMode("user");
+                                    setError("");
+                                }}
+                                className={`flex items-center justify-center gap-2 rounded-lg px-3 py-3 text-sm font-semibold transition-all duration-300 ${loginMode === "user"
+                                    ? "bg-white text-[#59349A] shadow-sm"
+                                    : "text-[#77718B] hover:text-[#401047]"
+                                    }`}
+                            >
+                                <UserRound size={17} />
+                                User Login
+                            </button>
+
+                            <button
+                                type="button"
+                                onClick={() => {
+                                    setLoginMode("admin");
+                                    setError("");
+                                }}
+                                className={`flex items-center justify-center gap-2 rounded-lg px-3 py-3 text-sm font-semibold transition-all duration-300 ${loginMode === "admin"
+                                    ? "bg-white text-[#59349A] shadow-sm"
+                                    : "text-[#77718B] hover:text-[#401047]"
+                                    }`}
+                            >
+                                <ShieldCheck size={17} />
+                                Admin Login
+                            </button>
+                        </div>
 
                         {/* Login Form */}
                         <motion.form
@@ -493,7 +571,7 @@ const LoginPage = () => {
                                     </>
                                 ) : (
                                     <>
-                                        Sign In
+                                        {loginMode === "admin" ? "Sign In as Admin" : "Sign In"}
                                         <motion.span
                                             animate={{ x: [0, 5, 0] }}
                                             transition={{
@@ -510,23 +588,27 @@ const LoginPage = () => {
                         </motion.form>
 
                         {/* Register Link */}
-                        <motion.div
-                            initial={{ opacity: 0, y: 15 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            transition={{ delay: 0.9, duration: 0.6 }}
-                            className="mt-8 border-t border-[#E8CFF0] pt-6 text-center text-sm text-[#77718B]"
-                        >
-                            Don't have an account?{" "}
-                            <Link
-                                href="/register"
-                                className="font-bold text-[#59349A] underline-offset-4 transition hover:text-[#BE3984] hover:underline"
+                        {loginMode === "user" && (
+                            <motion.div
+                                initial={{ opacity: 0, y: 15 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                transition={{ delay: 0.9, duration: 0.6 }}
+                                className="mt-8 border-t border-[#E8CFF0] pt-6 text-center text-sm text-[#77718B]"
                             >
-                                Create Account
-                            </Link>
-                        </motion.div>
+                                Don't have an account?{" "}
+                                <Link
+                                    href="/register"
+                                    className="font-bold text-[#59349A] underline-offset-4 transition hover:text-[#BE3984] hover:underline"
+                                >
+                                    Create Account
+                                </Link>
+                            </motion.div>
+                        )}
 
                         <p className="mt-5 text-center text-xs text-[#A69AAF]">
-                            Secure access to your PixelMart account.
+                            {loginMode === "admin"
+                                ? "Restricted access for authorized administrators."
+                                : "Secure access to your PixelMart account."}
                         </p>
                     </motion.div>
                 </div>

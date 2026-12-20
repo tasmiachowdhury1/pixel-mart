@@ -276,7 +276,7 @@ const ProductsPage = () => {
                         transition={{ duration: 0.8, type: "spring" }}
                         className="inline-flex items-center gap-2 rounded-full border border-[#E8CFF0] bg-white px-4 py-2 text-xs font-semibold tracking-wide text-[#59349A] shadow-sm"
                     >
-                        <Package size={14} className="text-[#BE3984]" />
+                        <Package size={14} className="text-[#D9A94A]" />
                         PIXELMART MARKETPLACE
                     </motion.span>
 
@@ -387,8 +387,8 @@ const ProductsPage = () => {
                                     onClick={() => setSelectedCategory(category)}
                                     aria-pressed={selectedCategory === category}
                                     className={`rounded-full border px-4 py-2 text-xs font-semibold transition-all duration-300 ${selectedCategory === category
-                                            ? "border-[#401047] bg-[#401047] text-white shadow-md"
-                                            : "border-[#E8CFF0] bg-white text-[#59349A] hover:border-[#8F51EA] hover:shadow-sm"
+                                        ? "border-[#401047] bg-[#401047] text-white shadow-md"
+                                        : "border-[#E8CFF0] bg-white text-[#59349A] hover:border-[#8F51EA] hover:shadow-sm"
                                         }`}
                                 >
                                     {category}
@@ -528,15 +528,15 @@ const ProductsPage = () => {
                                                 }
                                                 aria-pressed={isActive}
                                                 className={`flex w-full items-center justify-between gap-2 rounded-xl px-3 py-2.5 text-sm transition-all duration-300 ${isActive
-                                                        ? "bg-[#401047] font-semibold text-white shadow-md"
-                                                        : "font-medium text-[#62566F] hover:bg-[#FDF5F3] hover:text-[#401047]"
+                                                    ? "bg-[#401047] font-semibold text-white shadow-md"
+                                                    : "font-medium text-[#62566F] hover:bg-[#FDF5F3] hover:text-[#401047]"
                                                     }`}
                                             >
                                                 <span className="flex min-w-0 items-center gap-2.5">
                                                     <span
                                                         className={`h-1.5 w-1.5 shrink-0 rounded-full ${isActive
-                                                                ? "bg-[#D9A94A]"
-                                                                : "bg-[#E8CFF0]"
+                                                            ? "bg-[#D9A94A]"
+                                                            : "bg-[#E8CFF0]"
                                                             }`}
                                                     />
                                                     <span className="truncate">
@@ -546,8 +546,8 @@ const ProductsPage = () => {
 
                                                 <span
                                                     className={`text-xs ${isActive
-                                                            ? "text-white/70"
-                                                            : "text-[#A18BA5]"
+                                                        ? "text-white/70"
+                                                        : "text-[#A18BA5]"
                                                         }`}
                                                 >
                                                     {count}

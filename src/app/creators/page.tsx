@@ -225,7 +225,7 @@ export default function ExploreCreatorsPage() {
                                 repeat: Infinity,
                             }}
                         >
-                            <Users size={16} className="text-[#BE3984]" />
+                            <Users size={16} className="text-[#D9A94A]" />
                         </motion.span>
                         Our Creative Community
                     </motion.span>
@@ -244,7 +244,7 @@ export default function ExploreCreatorsPage() {
                                 repeat: Infinity,
                                 ease: "linear",
                             }}
-                            className="bg-gradient-to-r from-[#D9A94A] via-[#BE3984] to-[#D9A94A] bg-[length:200%_auto] bg-clip-text text-transparent"
+                            className="text-[#D9A94A]"
                         >
                             Creators
                         </motion.span>
