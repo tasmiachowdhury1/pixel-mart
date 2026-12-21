@@ -280,9 +280,13 @@ const BuyerDashboard = () => {
                         className="group flex items-center justify-between rounded-2xl border border-[#E8CFF0] bg-white p-6 transition-all duration-300 hover:-translate-y-1 hover:border-[#8F51EA] hover:shadow-lg"
                     >
                         <div className="flex items-center gap-4">
-                            <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#F3EAFB] text-[#59349A]">
+                            <motion.div
+                                whileHover={{ rotate: 10, scale: 1.12 }}
+                                transition={{ duration: 0.3 }}
+                                className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#F3EAFB] text-[#59349A] transition-colors duration-300 group-hover:bg-[#59349A] group-hover:text-white"
+                            >
                                 <ShoppingBag size={26} />
-                            </div>
+                            </motion.div>
 
                             <div>
                                 <h3 className="font-bold text-[#401047]">
@@ -295,10 +299,13 @@ const BuyerDashboard = () => {
                             </div>
                         </div>
 
-                        <ArrowRight
-                            size={21}
-                            className="text-[#59349A] transition-transform group-hover:translate-x-2"
-                        />
+                        <motion.span
+                            whileHover={{ x: 6 }}
+                            transition={{ duration: 0.25 }}
+                            className="flex text-[#59349A]"
+                        >
+                            <ArrowRight size={21} />
+                        </motion.span>
                     </Link>
 
                     <Link
@@ -306,9 +313,13 @@ const BuyerDashboard = () => {
                         className="group flex items-center justify-between rounded-2xl border border-[#E8CFF0] bg-white p-6 transition-all duration-300 hover:-translate-y-1 hover:border-[#8F51EA] hover:shadow-lg"
                     >
                         <div className="flex items-center gap-4">
-                            <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#FDF5F3] text-[#59349A]">
+                            <motion.div
+                                whileHover={{ rotate: -10, scale: 1.12 }}
+                                transition={{ duration: 0.3 }}
+                                className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#FDF5F3] text-[#59349A] transition-colors duration-300 group-hover:bg-[#59349A] group-hover:text-white"
+                            >
                                 <Package size={26} />
-                            </div>
+                            </motion.div>
 
                             <div>
                                 <h3 className="font-bold text-[#401047]">
@@ -321,10 +332,13 @@ const BuyerDashboard = () => {
                             </div>
                         </div>
 
-                        <ArrowRight
-                            size={21}
-                            className="text-[#59349A] transition-transform group-hover:translate-x-2"
-                        />
+                        <motion.span
+                            whileHover={{ x: 6 }}
+                            transition={{ duration: 0.25 }}
+                            className="flex text-[#59349A]"
+                        >
+                            <ArrowRight size={21} />
+                        </motion.span>
                     </Link>
 
                     {/* My Reviews */}
@@ -333,9 +347,13 @@ const BuyerDashboard = () => {
                         className="group flex items-center justify-between rounded-2xl border border-[#E8CFF0] bg-white p-6 transition-all duration-300 hover:-translate-y-1 hover:border-[#8F51EA] hover:shadow-lg"
                     >
                         <div className="flex items-center gap-4">
-                            <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#F3EAFB] text-[#59349A]">
+                            <motion.div
+                                whileHover={{ rotate: 12, scale: 1.12 }}
+                                transition={{ duration: 0.3 }}
+                                className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#F3EAFB] text-[#59349A] transition-colors duration-300 group-hover:bg-[#59349A] group-hover:text-white"
+                            >
                                 <Star size={26} />
-                            </div>
+                            </motion.div>
 
                             <div>
                                 <h3 className="font-bold text-[#401047]">
@@ -348,10 +366,13 @@ const BuyerDashboard = () => {
                             </div>
                         </div>
 
-                        <ArrowRight
-                            size={21}
-                            className="text-[#59349A] transition-transform group-hover:translate-x-2"
-                        />
+                        <motion.span
+                            whileHover={{ x: 6 }}
+                            transition={{ duration: 0.25 }}
+                            className="flex text-[#59349A]"
+                        >
+                            <ArrowRight size={21} />
+                        </motion.span>
                     </Link>
                 </div>
             </SectionCard>
@@ -366,7 +387,20 @@ const BuyerDashboard = () => {
                 <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
                     <div>
                         <div className="mb-2 flex items-center gap-2 text-sm font-semibold text-[#59349A]">
-                            <Sparkles size={17} />
+                            <motion.span
+                                animate={{
+                                    rotate: [0, 20, -20, 0],
+                                    scale: [1, 1.15, 1],
+                                }}
+                                transition={{
+                                    duration: 3,
+                                    repeat: Infinity,
+                                    ease: "easeInOut",
+                                }}
+                                className="flex"
+                            >
+                                <Sparkles size={17} />
+                            </motion.span>
                             Your Creative Journey
                         </div>
 

@@ -476,12 +476,32 @@ export default function ProductDetailsPage() {
                             className="flex flex-wrap items-center gap-2.5"
                         >
                             <span className="inline-flex items-center gap-2 rounded-full border border-[#E8CFF0] bg-white px-4 py-2 text-sm font-semibold text-[#59349A] shadow-sm">
-                                <Package size={14} className="text-[#BE3984]" />
+                                <motion.span
+                                    animate={{ rotate: [0, -12, 12, 0] }}
+                                    transition={{
+                                        duration: 3,
+                                        repeat: Infinity,
+                                        ease: "easeInOut",
+                                    }}
+                                    className="flex"
+                                >
+                                    <Package size={14} className="text-[#BE3984]" />
+                                </motion.span>
                                 {product.category}
                             </span>
 
                             <span className="inline-flex items-center gap-1.5 rounded-full bg-[#401047] px-4 py-2 text-xs font-semibold text-white">
-                                <Download size={13} />
+                                <motion.span
+                                    animate={{ y: [0, -3, 0] }}
+                                    transition={{
+                                        duration: 2.2,
+                                        repeat: Infinity,
+                                        ease: "easeInOut",
+                                    }}
+                                    className="flex"
+                                >
+                                    <Download size={13} />
+                                </motion.span>
                                 Digital Download
                             </span>
                         </motion.div>
@@ -568,35 +588,92 @@ export default function ProductDetailsPage() {
                                 </div>
 
                                 <ul className="mt-4 space-y-2.5 text-sm text-[#77718B]">
-                                    <li className="flex items-center gap-2.5">
-                                        <Download
-                                            size={15}
-                                            className="text-[#8F51EA]"
-                                        />
+                                    <motion.li
+                                        initial={{ opacity: 0, x: -12 }}
+                                        whileInView={{ opacity: 1, x: 0 }}
+                                        viewport={{ once: true }}
+                                        transition={{ duration: 0.5 }}
+                                        whileHover={{ x: 5 }}
+                                        className="flex items-center gap-2.5"
+                                    >
+                                        <motion.span
+                                            animate={{
+                                                y: [0, -2, 0],
+                                            }}
+                                            transition={{
+                                                duration: 2.4,
+                                                repeat: Infinity,
+                                                ease: "easeInOut",
+                                            }}
+                                            className="flex"
+                                        >
+                                            <Download
+                                                size={15}
+                                                className="text-[#8F51EA]"
+                                            />
+                                        </motion.span>
                                         Instant access after purchase
-                                    </li>
+                                    </motion.li>
 
-                                    <li className="flex items-center gap-2.5">
-                                        <ShieldCheck
-                                            size={15}
-                                            className="text-[#8F51EA]"
-                                        />
+                                    <motion.li
+                                        initial={{ opacity: 0, x: -12 }}
+                                        whileInView={{ opacity: 1, x: 0 }}
+                                        viewport={{ once: true }}
+                                        transition={{
+                                            duration: 0.5,
+                                            delay: 0.12,
+                                        }}
+                                        whileHover={{ x: 5 }}
+                                        className="flex items-center gap-2.5"
+                                    >
+                                        <motion.span
+                                            animate={{
+                                                rotate: [0, -10, 10, 0],
+                                            }}
+                                            transition={{
+                                                duration: 3.2,
+                                                repeat: Infinity,
+                                                ease: "easeInOut",
+                                            }}
+                                            className="flex"
+                                        >
+                                            <ShieldCheck
+                                                size={15}
+                                                className="text-[#8F51EA]"
+                                            />
+                                        </motion.span>
                                         Secure &amp; protected checkout
-                                    </li>
+                                    </motion.li>
                                 </ul>
 
                                 {/* Buy Now */}
-                                <button
+                                <motion.button
                                     type="button"
                                     onClick={handleBuyNow}
                                     disabled={isPending}
-                                    className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl bg-[#401047] px-6 py-4 text-sm font-semibold text-white transition-all duration-300 hover:-translate-y-1 hover:bg-[#59349A] disabled:cursor-wait disabled:opacity-60"
+                                    whileHover={isPending ? {} : { y: -5 }}
+                                    whileTap={{ scale: 0.97 }}
+                                    className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl bg-[#401047] px-6 py-4 text-sm font-semibold text-white transition-all duration-300 hover:bg-[#59349A] disabled:cursor-wait disabled:opacity-60"
                                 >
-                                    <ShoppingCart size={19} />
+                                    <motion.span
+                                        animate={
+                                            isPending
+                                                ? {}
+                                                : { x: [0, 3, 0] }
+                                        }
+                                        transition={{
+                                            duration: 1.8,
+                                            repeat: Infinity,
+                                            ease: "easeInOut",
+                                        }}
+                                        className="flex"
+                                    >
+                                        <ShoppingCart size={19} />
+                                    </motion.span>
                                     {isPending
                                         ? "Checking Account..."
                                         : "Buy Now"}
-                                </button>
+                                </motion.button>
 
                                 <p className="mt-3 text-center text-xs text-[#A18BA5]">
                                     {session?.user
@@ -630,9 +707,13 @@ export default function ProductDetailsPage() {
                                 }}
                                 className="flex items-center gap-3 rounded-2xl border border-[#E8CFF0] bg-white p-4 shadow-sm transition-all duration-300 hover:border-[#8F51EA]"
                             >
-                                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#E8CFF0] text-[#59349A]">
+                                <motion.div
+                                    whileHover={{ rotate: 10, scale: 1.12 }}
+                                    transition={{ duration: 0.3 }}
+                                    className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#E8CFF0] text-[#59349A] transition-colors duration-300 hover:bg-[#401047] hover:text-white"
+                                >
                                     <Download size={20} />
-                                </div>
+                                </motion.div>
 
                                 <div className="min-w-0">
                                     <p className="text-xs text-[#A18BA5]">
@@ -653,9 +734,13 @@ export default function ProductDetailsPage() {
                                 }}
                                 className="flex items-center gap-3 rounded-2xl border border-[#E8CFF0] bg-white p-4 shadow-sm transition-all duration-300 hover:border-[#8F51EA]"
                             >
-                                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#E8CFF0] text-[#59349A]">
+                                <motion.div
+                                    whileHover={{ rotate: -10, scale: 1.12 }}
+                                    transition={{ duration: 0.3 }}
+                                    className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#E8CFF0] text-[#59349A] transition-colors duration-300 hover:bg-[#401047] hover:text-white"
+                                >
                                     <Package size={20} />
-                                </div>
+                                </motion.div>
 
                                 <div className="min-w-0">
                                     <p className="text-xs text-[#A18BA5]">
@@ -718,10 +803,13 @@ export default function ProductDetailsPage() {
                                         className="group/link inline-flex shrink-0 items-center gap-1.5 rounded-full border border-[#E8CFF0] px-4 py-2 text-xs font-bold text-[#59349A] transition-all duration-300 hover:border-[#8F51EA] hover:bg-[#FDF5F3]"
                                     >
                                         View Profile
-                                        <ArrowRight
-                                            size={14}
-                                            className="transition-transform duration-300 group-hover/link:translate-x-0.5"
-                                        />
+                                        <motion.span
+                                            whileHover={{ x: 6 }}
+                                            transition={{ duration: 0.25 }}
+                                            className="flex"
+                                        >
+                                            <ArrowRight size={14} />
+                                        </motion.span>
                                     </Link>
                                 )}
                             </div>

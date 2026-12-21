@@ -1,6 +1,8 @@
+
 "use client";
 
 import { useEffect, useState } from "react";
+import type { ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
@@ -40,6 +42,34 @@ interface CheckoutApiResponse {
     success: boolean;
     checkoutUrl?: string;
     message?: string;
+}
+
+// Reusable animated icon
+function AnimatedIcon({
+    children,
+    className = "",
+}: {
+    children: ReactNode;
+    className?: string;
+}) {
+    return (
+        <motion.span
+            initial={{ opacity: 0, scale: 0.5, rotate: -20 }}
+            animate={{ opacity: 1, scale: 1, rotate: 0 }}
+            whileHover={{
+                scale: 1.2,
+                rotate: 10,
+                transition: { duration: 0.2 },
+            }}
+            transition={{
+                duration: 0.5,
+                type: "spring",
+            }}
+            className={`inline-flex items-center justify-center ${className}`}
+        >
+            {children}
+        </motion.span>
+    );
 }
 
 export default function CheckoutPage() {
@@ -162,7 +192,6 @@ export default function CheckoutPage() {
 
             toast.success("Redirecting to secure Stripe Checkout...");
 
-            // Redirect buyer to Stripe
             window.location.assign(result.checkoutUrl);
         } catch (err) {
             console.error("Payment error:", err);
@@ -193,9 +222,14 @@ export default function CheckoutPage() {
     if (error || !product) {
         return (
             <main className="flex min-h-screen flex-col items-center justify-center bg-[#FDF5F3] px-5 text-center">
-                <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-[#E8CFF0] text-[#59349A]">
+                <motion.div
+                    initial={{ opacity: 0, scale: 0.5, rotate: -20 }}
+                    animate={{ opacity: 1, scale: 1, rotate: 0 }}
+                    transition={{ duration: 0.6, type: "spring" }}
+                    className="flex h-16 w-16 items-center justify-center rounded-2xl bg-[#E8CFF0] text-[#59349A]"
+                >
                     <Package size={30} />
-                </div>
+                </motion.div>
 
                 <h1 className="mt-5 text-2xl font-bold text-[#401047]">
                     Checkout Unavailable
@@ -261,10 +295,12 @@ export default function CheckoutPage() {
                     href={`/products/${product._id}`}
                     className="group inline-flex items-center gap-2 rounded-full border border-[#E8CFF0] bg-white px-4 py-2 text-xs font-semibold text-[#59349A] transition hover:border-[#8F51EA]"
                 >
-                    <ArrowLeft
-                        size={15}
-                        className="transition-transform group-hover:-translate-x-1"
-                    />
+                    <AnimatedIcon>
+                        <ArrowLeft
+                            size={15}
+                            className="transition-transform group-hover:-translate-x-1"
+                        />
+                    </AnimatedIcon>
                     Back to Product
                 </Link>
 
@@ -277,7 +313,9 @@ export default function CheckoutPage() {
                 >
                     <div className="flex items-center gap-3">
                         <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#E8CFF0] text-[#59349A]">
-                            <ShoppingBag size={23} />
+                            <AnimatedIcon>
+                                <ShoppingBag size={23} />
+                            </AnimatedIcon>
                         </div>
 
                         <div>
@@ -303,7 +341,9 @@ export default function CheckoutPage() {
                         >
                             <div className="flex items-center gap-3">
                                 <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#E8CFF0] text-[#59349A]">
-                                    <CheckCircle2 size={20} />
+                                    <AnimatedIcon>
+                                        <CheckCircle2 size={20} />
+                                    </AnimatedIcon>
                                 </div>
 
                                 <div>
@@ -343,7 +383,12 @@ export default function CheckoutPage() {
                             </div>
 
                             <p className="mt-4 flex items-center gap-2 text-xs text-[#77718B]">
-                                <ShieldCheck size={15} className="text-[#59349A]" />
+                                <AnimatedIcon>
+                                    <ShieldCheck
+                                        size={15}
+                                        className="text-[#59349A]"
+                                    />
+                                </AnimatedIcon>
                                 Your account information is protected.
                             </p>
                         </motion.section>
@@ -385,7 +430,9 @@ export default function CheckoutPage() {
 
                                     <div className="mt-4 flex flex-wrap gap-3 text-xs text-[#77718B]">
                                         <span className="flex items-center gap-1.5">
-                                            <Package size={14} />
+                                            <AnimatedIcon>
+                                                <Package size={14} />
+                                            </AnimatedIcon>
                                             {product.fileType}
                                         </span>
 
@@ -412,7 +459,9 @@ export default function CheckoutPage() {
 
                             <div className="mt-5 flex items-center gap-4 rounded-xl border border-[#8F51EA] bg-[#FDF5F3] p-4">
                                 <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#E8CFF0] text-[#59349A]">
-                                    <CreditCard size={20} />
+                                    <AnimatedIcon>
+                                        <CreditCard size={20} />
+                                    </AnimatedIcon>
                                 </div>
 
                                 <div className="flex-1">
@@ -424,10 +473,12 @@ export default function CheckoutPage() {
                                     </p>
                                 </div>
 
-                                <ShieldCheck
-                                    size={21}
-                                    className="text-[#59349A]"
-                                />
+                                <AnimatedIcon>
+                                    <ShieldCheck
+                                        size={21}
+                                        className="text-[#59349A]"
+                                    />
+                                </AnimatedIcon>
                             </div>
 
                             <p className="mt-4 text-xs leading-5 text-[#A18BA5]">
@@ -497,10 +548,12 @@ export default function CheckoutPage() {
 
                         <div className="mt-6 rounded-xl bg-[#FDF5F3] p-4">
                             <div className="flex items-start gap-3">
-                                <ShieldCheck
-                                    size={19}
-                                    className="mt-0.5 shrink-0 text-[#59349A]"
-                                />
+                                <AnimatedIcon>
+                                    <ShieldCheck
+                                        size={19}
+                                        className="mt-0.5 shrink-0 text-[#59349A]"
+                                    />
+                                </AnimatedIcon>
                                 <p className="text-xs leading-5 text-[#77718B]">
                                     Your digital product will become available
                                     in your buyer dashboard after successful
@@ -526,7 +579,9 @@ export default function CheckoutPage() {
                                 </>
                             ) : (
                                 <>
-                                    <LockKeyhole size={17} />
+                                    <AnimatedIcon>
+                                        <LockKeyhole size={17} />
+                                    </AnimatedIcon>
                                     Pay ${displayPrice.toFixed(2)} Now
                                 </>
                             )}
@@ -540,7 +595,9 @@ export default function CheckoutPage() {
                             href="/products"
                             className="mt-5 flex items-center justify-center gap-2 text-xs font-semibold text-[#59349A] transition hover:text-[#401047]"
                         >
-                            <ArrowLeft size={14} />
+                            <AnimatedIcon>
+                                <ArrowLeft size={14} />
+                            </AnimatedIcon>
                             Continue Shopping
                         </Link>
                     </motion.aside>

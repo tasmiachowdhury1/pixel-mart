@@ -341,33 +341,46 @@ export default function SellerDashboard() {
                         const Icon = action.icon;
 
                         return (
-                            <Link
+                            <motion.div
                                 key={action.href}
-                                href={action.href}
-                                className="group rounded-2xl border border-[#E8CFF0] bg-white p-6 transition hover:-translate-y-1 hover:border-[#59349A] hover:shadow-md"
+                                initial={{ opacity: 0, y: 24 }}
+                                whileInView={{ opacity: 1, y: 0 }}
+                                viewport={{ once: true }}
+                                transition={{ duration: 0.5, delay: 0.1 }}
+                                whileHover={{ y: -8 }}
                             >
-                                <div
-                                    className={`flex h-12 w-12 items-center justify-center rounded-xl ${action.bg} ${action.fg}`}
+                                <Link
+                                    href={action.href}
+                                    className="group block rounded-2xl border border-[#E8CFF0] bg-white p-6 transition hover:border-[#59349A] hover:shadow-md"
                                 >
-                                    <Icon size={23} />
-                                </div>
+                                    <motion.div
+                                        whileHover={{ rotate: 10, scale: 1.12 }}
+                                        transition={{ duration: 0.3 }}
+                                        className={`flex h-12 w-12 items-center justify-center rounded-xl ${action.bg} ${action.fg}`}
+                                    >
+                                        <Icon size={23} />
+                                    </motion.div>
 
-                                <h3 className="mt-5 font-bold text-[#401047]">
-                                    {action.title}
-                                </h3>
+                                    <h3 className="mt-5 font-bold text-[#401047]">
+                                        {action.title}
+                                    </h3>
 
-                                <p className="mt-2 text-sm leading-6 text-[#77718B]">
-                                    {action.description}
-                                </p>
+                                    <p className="mt-2 text-sm leading-6 text-[#77718B]">
+                                        {action.description}
+                                    </p>
 
-                                <span className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-[#59349A]">
-                                    {action.label}
-                                    <ArrowUpRight
-                                        size={17}
-                                        className="transition group-hover:translate-x-1"
-                                    />
-                                </span>
-                            </Link>
+                                    <span className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-[#59349A]">
+                                        {action.label}
+                                        <motion.span
+                                            whileHover={{ x: 5, y: -3 }}
+                                            transition={{ duration: 0.25 }}
+                                            className="flex"
+                                        >
+                                            <ArrowUpRight size={17} />
+                                        </motion.span>
+                                    </span>
+                                </Link>
+                            </motion.div>
                         );
                     })}
                 </div>

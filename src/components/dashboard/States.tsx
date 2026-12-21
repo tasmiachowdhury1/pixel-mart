@@ -20,10 +20,13 @@ export function BackLink({
             href={href}
             className={`group inline-flex items-center gap-2 rounded-full border border-[#E8CFF0] bg-white px-4 py-2 text-sm font-semibold text-[#59349A] shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-[#8F51EA] hover:shadow-md ${className}`}
         >
-            <ArrowLeft
-                size={16}
-                className="transition-transform duration-300 group-hover:-translate-x-0.5"
-            />
+            <motion.span
+                whileHover={{ x: -5 }}
+                transition={{ duration: 0.25 }}
+                className="flex"
+            >
+                <ArrowLeft size={16} />
+            </motion.span>
             {label}
         </Link>
     );
@@ -138,9 +141,29 @@ export function EmptyState({
             transition={{ duration: 0.5, ease: "easeOut" }}
             className={`flex flex-col items-center justify-center rounded-3xl border-2 border-dashed border-[#E8CFF0] bg-[#FFFCFD] px-6 py-14 text-center ${className}`}
         >
-            <span className="mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-[#F3EAFB] text-[#59349A]">
-                <Icon size={30} strokeWidth={1.8} />
-            </span>
+            <motion.span
+                initial={{ opacity: 0, scale: 0.5, rotate: -20 }}
+                animate={{
+                    opacity: 1,
+                    scale: 1,
+                    rotate: 0,
+                }}
+                transition={{ duration: 0.55, ease: "easeOut" }}
+                whileHover={{ rotate: 10, scale: 1.1 }}
+                className="mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-[#F3EAFB] text-[#59349A]"
+            >
+                <motion.span
+                    animate={{ y: [0, -4, 0] }}
+                    transition={{
+                        duration: 2.6,
+                        repeat: Infinity,
+                        ease: "easeInOut",
+                    }}
+                    className="flex"
+                >
+                    <Icon size={30} strokeWidth={1.8} />
+                </motion.span>
+            </motion.span>
 
             <h3 className="text-lg font-bold text-[#401047]">{title}</h3>
 

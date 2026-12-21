@@ -10,6 +10,7 @@ import {
     faGithub,
 } from "@fortawesome/free-brands-svg-icons";
 import { ArrowUp, Download, Sparkles } from "lucide-react";
+import { motion } from "framer-motion";
 
 const marketplaceLinks = [
     { name: "Home", href: "/" },
@@ -38,18 +39,71 @@ const Footer = () => {
         <footer className="relative overflow-hidden border-t border-[#E8CFF0] bg-[#FDF5F3]">
 
             {/* Decorative glows */}
-            <div className="pointer-events-none absolute -left-28 top-10 h-72 w-72 rounded-full bg-[#E8CFF0]/60 blur-3xl" />
-            <div className="pointer-events-none absolute -right-24 bottom-0 h-72 w-72 rounded-full bg-[#D9A94A]/15 blur-3xl" />
+            <motion.div
+                animate={{ scale: [1, 1.15, 1], x: [0, 20, 0] }}
+                transition={{
+                    duration: 10,
+                    repeat: Infinity,
+                    ease: "easeInOut",
+                }}
+                className="pointer-events-none absolute -left-28 top-10 h-72 w-72 rounded-full bg-[#E8CFF0]/60 blur-3xl"
+            />
+            <motion.div
+                animate={{ scale: [1, 1.2, 1], y: [0, -18, 0] }}
+                transition={{
+                    duration: 12,
+                    repeat: Infinity,
+                    ease: "easeInOut",
+                }}
+                className="pointer-events-none absolute -right-24 bottom-0 h-72 w-72 rounded-full bg-[#D9A94A]/15 blur-3xl"
+            />
 
             {/* Pixel motif */}
-            <div className="pointer-events-none absolute right-8 top-16 hidden grid-cols-3 gap-1.5 xl:grid">
-                <span className="h-2.5 w-2.5 rounded-[3px] bg-[#E8CFF0]" />
-                <span className="h-2.5 w-2.5 rounded-[3px] bg-[#D9A94A]" />
-                <span className="h-2.5 w-2.5 rounded-[3px] bg-[#BE3984]/50" />
-                <span className="h-2.5 w-2.5 rounded-[3px] bg-[#8F51EA]/40" />
-                <span className="h-2.5 w-2.5 rounded-[3px] bg-[#E8CFF0]" />
-                <span className="h-2.5 w-2.5 rounded-[3px] bg-[#D9A94A]/50" />
-            </div>
+            <motion.div
+                initial="hidden"
+                whileInView="visible"
+                viewport={{ once: true }}
+                variants={{
+                    hidden: {},
+                    visible: {
+                        transition: { staggerChildren: 0.12 },
+                    },
+                }}
+                className="pointer-events-none absolute right-8 top-16 hidden grid-cols-3 gap-1.5 xl:grid"
+            >
+                {[
+                    "bg-[#E8CFF0]",
+                    "bg-[#D9A94A]",
+                    "bg-[#BE3984]/50",
+                    "bg-[#8F51EA]/40",
+                    "bg-[#E8CFF0]",
+                    "bg-[#D9A94A]/50",
+                ].map((color, index) => (
+                    <motion.span
+                        key={index}
+                        variants={{
+                            hidden: { opacity: 0, scale: 0.4 },
+                            visible: {
+                                opacity: 1,
+                                scale: 1,
+                                transition: { duration: 0.4 },
+                            },
+                        }}
+                        className={`h-2.5 w-2.5 rounded-[3px] ${color}`}
+                    >
+                        <motion.span
+                            className="block h-full w-full rounded-[3px]"
+                            animate={{ opacity: [1, 0.4, 1] }}
+                            transition={{
+                                duration: 3,
+                                repeat: Infinity,
+                                delay: index * 0.3,
+                                ease: "easeInOut",
+                            }}
+                        />
+                    </motion.span>
+                ))}
+            </motion.div>
 
             <div className="relative mx-auto max-w-7xl px-5 py-16 sm:px-8 lg:px-16">
 
@@ -75,19 +129,42 @@ const Footer = () => {
                             buying, and sharing amazing digital products.
                         </p>
 
-                        <div className="mt-6 inline-flex items-center gap-2 rounded-full border border-[#E8CFF0] bg-white px-4 py-2 shadow-sm">
-                            <Download size={14} className="text-[#D9A94A]" />
+                        <motion.div
+                            initial={{ opacity: 0, y: 16 }}
+                            whileInView={{ opacity: 1, y: 0 }}
+                            viewport={{ once: true }}
+                            transition={{ duration: 0.6, delay: 0.2 }}
+                            whileHover={{ y: -4 }}
+                            className="mt-6 inline-flex items-center gap-2 rounded-full border border-[#E8CFF0] bg-white px-4 py-2 shadow-sm"
+                        >
+                            <motion.span
+                                animate={{ rotate: [0, -12, 12, 0] }}
+                                transition={{
+                                    duration: 3,
+                                    repeat: Infinity,
+                                    ease: "easeInOut",
+                                }}
+                                className="flex"
+                            >
+                                <Download size={14} className="text-[#D9A94A]" />
+                            </motion.span>
                             <span className="text-xs font-semibold tracking-wide text-[#59349A]">
                                 Discover · Purchase · Download
                             </span>
-                        </div>
+                        </motion.div>
                     </div>
 
                     {/* Marketplace */}
                     <div className="lg:col-span-2">
                         <h3 className="mb-5 flex items-center gap-3 text-sm font-bold uppercase tracking-wider text-[#401047]">
                             Marketplace
-                            <span className="h-1 w-8 rounded-full bg-[#D9A94A]" />
+                            <motion.span
+    initial={{ width: 0 }}
+    whileInView={{ width: 32 }}
+    viewport={{ once: true }}
+    transition={{ duration: 0.6, delay: 0.2 }}
+    className="h-1 rounded-full bg-[#D9A94A]"
+/>
                         </h3>
 
                         <ul className="space-y-3.5">
@@ -109,7 +186,13 @@ const Footer = () => {
                     <div className="lg:col-span-2">
                         <h3 className="mb-5 flex items-center gap-3 text-sm font-bold uppercase tracking-wider text-[#401047]">
                             Get Started
-                            <span className="h-1 w-8 rounded-full bg-[#D9A94A]" />
+                            <motion.span
+    initial={{ width: 0 }}
+    whileInView={{ width: 32 }}
+    viewport={{ once: true }}
+    transition={{ duration: 0.6, delay: 0.2 }}
+    className="h-1 rounded-full bg-[#D9A94A]"
+/>
                         </h3>
 
                         <ul className="space-y-3.5">
@@ -131,7 +214,13 @@ const Footer = () => {
                     <div className="sm:col-span-2 lg:col-span-4">
                         <h3 className="mb-5 flex items-center gap-3 text-sm font-bold uppercase tracking-wider text-[#401047]">
                             Connect With Us
-                            <span className="h-1 w-8 rounded-full bg-[#D9A94A]" />
+                            <motion.span
+    initial={{ width: 0 }}
+    whileInView={{ width: 32 }}
+    viewport={{ once: true }}
+    transition={{ duration: 0.6, delay: 0.2 }}
+    className="h-1 rounded-full bg-[#D9A94A]"
+/>
                         </h3>
 
                         <p className="max-w-sm text-sm leading-7 text-[#77718B]">
@@ -139,15 +228,41 @@ const Footer = () => {
                             creative community.
                         </p>
 
-                        <div className="mt-6 flex items-center gap-3">
+                        <motion.div
+                            initial="hidden"
+                            whileInView="visible"
+                            viewport={{ once: true }}
+                            variants={{
+                                hidden: {},
+                                visible: {
+                                    transition: { staggerChildren: 0.12 },
+                                },
+                            }}
+                            className="mt-6 flex items-center gap-3"
+                        >
                             {socialLinks.map((social) => (
-                                <a
+                                <motion.a
                                     key={social.name}
                                     href={social.href}
                                     target="_blank"
                                     rel="noopener noreferrer"
                                     aria-label={social.name}
-                                    className="flex h-11 w-11 items-center justify-center rounded-full border border-[#E8CFF0] bg-white text-[#59349A] shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-[#8F51EA] hover:bg-[#8F51EA] hover:text-white"
+                                    variants={{
+                                        hidden: { opacity: 0, y: 20, scale: 0.6 },
+                                        visible: {
+                                            opacity: 1,
+                                            y: 0,
+                                            scale: 1,
+                                            transition: { duration: 0.5 },
+                                        },
+                                    }}
+                                    whileHover={{
+                                        y: -6,
+                                        scale: 1.12,
+                                        rotate: 8,
+                                    }}
+                                    whileTap={{ scale: 0.92 }}
+                                    className="flex h-11 w-11 items-center justify-center rounded-full border border-[#E8CFF0] bg-white text-[#59349A] shadow-sm transition-colors duration-300 hover:border-[#8F51EA] hover:bg-[#8F51EA] hover:text-white"
                                 >
                                     <FontAwesomeIcon
                                         icon={social.icon}
@@ -156,16 +271,36 @@ const Footer = () => {
                                             height: "19px",
                                         }}
                                     />
-                                </a>
+                                </motion.a>
                             ))}
-                        </div>
+                        </motion.div>
 
-                        <div className="mt-7 inline-flex items-center gap-2 rounded-xl bg-white px-4 py-3 shadow-sm">
-                            <Sparkles size={15} className="text-[#BE3984]" />
+                        <motion.div
+                            initial={{ opacity: 0, y: 16 }}
+                            whileInView={{ opacity: 1, y: 0 }}
+                            viewport={{ once: true }}
+                            transition={{ duration: 0.6, delay: 0.4 }}
+                            whileHover={{ y: -4, scale: 1.02 }}
+                            className="mt-7 inline-flex items-center gap-2 rounded-xl bg-white px-4 py-3 shadow-sm"
+                        >
+                            <motion.span
+                                animate={{
+                                    rotate: [0, 20, -20, 0],
+                                    scale: [1, 1.15, 1],
+                                }}
+                                transition={{
+                                    duration: 3,
+                                    repeat: Infinity,
+                                    ease: "easeInOut",
+                                }}
+                                className="flex"
+                            >
+                                <Sparkles size={15} className="text-[#BE3984]" />
+                            </motion.span>
                             <span className="text-xs font-semibold text-[#401047]">
                                 Something new drops every week
                             </span>
-                        </div>
+                        </motion.div>
                     </div>
                 </div>
 
@@ -176,23 +311,52 @@ const Footer = () => {
                         © {new Date().getFullYear()} PixelMart. All rights reserved.
                     </p>
 
-                    <p className="flex items-center gap-2 text-xs font-medium text-[#77718B]">
-                        <Sparkles size={13} className="text-[#D9A94A]" />
+                    <motion.p
+                        initial={{ opacity: 0, y: 14 }}
+                        whileInView={{ opacity: 1, y: 0 }}
+                        viewport={{ once: true }}
+                        transition={{ duration: 0.5, delay: 0.15 }}
+                        className="flex items-center gap-2 text-xs font-medium text-[#77718B]"
+                    >
+                        <motion.span
+                            animate={{ rotate: [0, 20, -20, 0] }}
+                            transition={{
+                                duration: 3.5,
+                                repeat: Infinity,
+                                ease: "easeInOut",
+                            }}
+                            className="flex"
+                        >
+                            <Sparkles size={13} className="text-[#D9A94A]" />
+                        </motion.span>
                         Made for creators, with creativity.
-                    </p>
+                    </motion.p>
 
-                    <button
+                    <motion.button
                         type="button"
                         onClick={scrollToTop}
                         aria-label="Back to top"
-                        className="group flex items-center gap-2 rounded-full border border-[#E8CFF0] bg-white px-4 py-2 text-xs font-semibold text-[#59349A] shadow-sm transition-all duration-300 hover:border-[#401047] hover:bg-[#401047] hover:text-white"
+                        initial={{ opacity: 0, y: 14 }}
+                        whileInView={{ opacity: 1, y: 0 }}
+                        viewport={{ once: true }}
+                        transition={{ duration: 0.5, delay: 0.3 }}
+                        whileHover={{ y: -4 }}
+                        whileTap={{ scale: 0.95 }}
+                        className="group flex items-center gap-2 rounded-full border border-[#E8CFF0] bg-white px-4 py-2 text-xs font-semibold text-[#59349A] shadow-sm transition-colors duration-300 hover:border-[#401047] hover:bg-[#401047] hover:text-white"
                     >
                         Back to top
-                        <ArrowUp
-                            size={15}
-                            className="transition-transform duration-300 group-hover:-translate-y-0.5"
-                        />
-                    </button>
+                        <motion.span
+                            animate={{ y: [0, -3, 0] }}
+                            transition={{
+                                duration: 2,
+                                repeat: Infinity,
+                                ease: "easeInOut",
+                            }}
+                            className="flex"
+                        >
+                            <ArrowUp size={15} />
+                        </motion.span>
+                    </motion.button>
                 </div>
             </div>
         </footer>

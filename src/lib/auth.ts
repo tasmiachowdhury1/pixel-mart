@@ -1,12 +1,17 @@
-
 import { betterAuth } from "better-auth";
 import { mongodbAdapter } from "@better-auth/mongo-adapter";
 import { MongoClient } from "mongodb";
 
 const uri = process.env.MONGODB_URI;
+const googleClientId = process.env.GOOGLE_CLIENT_ID;
+const googleClientSecret = process.env.GOOGLE_CLIENT_SECRET;
 
 if (!uri) {
     throw new Error("MONGODB_URI is missing from environment variables");
+}
+
+if (!googleClientId || !googleClientSecret) {
+    throw new Error("Google OAuth credentials are missing from environment variables");
 }
 
 const globalForMongo = globalThis as typeof globalThis & {
@@ -30,6 +35,20 @@ export const auth = betterAuth({
     emailAndPassword: {
         enabled: true,
         requireEmailVerification: false,
+    },
+
+    socialProviders: {
+        google: {
+            clientId: googleClientId,
+            clientSecret: googleClientSecret,
+        },
+    },
+
+    account: {
+        accountLinking: {
+            enabled: true,
+            trustedProviders: ["google"],
+        },
     },
 
     user: {

@@ -88,7 +88,9 @@ export default function StatCard({
             />
 
             <div className="flex items-start justify-between gap-3">
-                <div
+                <motion.div
+                    whileHover={{ rotate: 8, scale: 1.12 }}
+                    transition={{ duration: 0.3 }}
                     className="flex h-12 w-12 items-center justify-center rounded-xl ring-1 ring-inset ring-white/70"
                     style={{
                         backgroundColor: `${color}15`,
@@ -96,13 +98,19 @@ export default function StatCard({
                     }}
                 >
                     <Icon size={23} />
-                </div>
+                </motion.div>
 
-                <ArrowUpRight
-                    size={20}
-                    style={{ color: color, opacity: 0.45 }}
-                    className="transition-all duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
-                />
+                <motion.span
+                    whileHover={{ x: 4, y: -4 }}
+                    transition={{ duration: 0.25 }}
+                    className="flex"
+                >
+                    <ArrowUpRight
+                        size={20}
+                        style={{ color: color, opacity: 0.45 }}
+                        className="transition-all duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+                    />
+                </motion.span>
             </div>
 
             <p className="mt-5 text-sm font-medium text-[#77718B]">{title}</p>

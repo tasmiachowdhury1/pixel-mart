@@ -1,10 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import Link from "next/link";
 import { motion } from "framer-motion";
 import {
-    ArrowLeft,
     UserRound,
     Store,
     Mail,
@@ -17,6 +15,13 @@ import {
     Camera,
 } from "lucide-react";
 import toast from "react-hot-toast";
+import {
+    DashboardShell,
+    DashboardHeader,
+    RoleBadge,
+    LoadingBlock,
+    ErrorBanner,
+} from "@/components/dashboard";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
@@ -178,80 +183,37 @@ export default function SellerProfilePage() {
     };
 
     const inputClass =
-        "w-full rounded-xl border border-[#E8CFF0] bg-[#FFFCFF] px-4 py-3 text-sm text-[#401047] outline-none transition placeholder:text-[#AAA1B1] focus:border-[#8F51EA] focus:ring-2 focus:ring-[#8F51EA]/10";
-
-    if (loading) {
-        return (
-            <div className="flex min-h-screen items-center justify-center bg-[#FDF5F3]">
-                <div className="text-center">
-                    <Loader2
-                        size={36}
-                        className="mx-auto animate-spin text-[#59349A]"
-                    />
-                    <p className="mt-4 text-sm font-medium text-[#77718B]">
-                        Loading your seller profile...
-                    </p>
-                </div>
-            </div>
-        );
-    }
-
-    if (error) {
-        return (
-            <div className="flex min-h-screen items-center justify-center bg-[#FDF5F3] px-4">
-                <div className="w-full max-w-md rounded-3xl border border-[#E8CFF0] bg-white p-8 text-center shadow-sm">
-                    <UserRound
-                        size={36}
-                        className="mx-auto text-[#59349A]"
-                    />
-                    <h2 className="mt-4 text-xl font-bold text-[#401047]">
-                        Unable to load profile
-                    </h2>
-                    <p className="mt-2 text-sm text-[#77718B]">
-                        {error}
-                    </p>
-                    <button
-                        onClick={fetchProfile}
-                        className="mt-6 inline-flex items-center gap-2 rounded-xl bg-[#59349A] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#48277F]"
-                    >
-                        <RefreshCw size={16} />
-                        Try Again
-                    </button>
-                </div>
-            </div>
-        );
-    }
+        "w-full rounded-xl border border-[#E8CFF0] bg-white px-4 py-3 text-sm text-[#401047] outline-none transition placeholder:text-[#C4B3C8] focus:border-[#8F51EA] focus:ring-2 focus:ring-[#8F51EA]/30";
 
     return (
-        <div className="min-h-screen bg-[#FDF5F3] px-4 py-8 sm:px-6 lg:px-10">
-            <div className="mx-auto max-w-5xl">
+        <DashboardShell maxWidth="max-w-5xl">
+            <DashboardHeader
+                eyebrow="Account Settings"
+                title="Seller Profile"
+                description="Manage your personal information and store details."
+                icon={UserRound}
+                backHref="/dashboard/seller"
+                backLabel="Back to Dashboard"
+                badge={
+                    <RoleBadge
+                        label="Verified Seller Account"
+                        icon={CheckCircle2}
+                    />
+                }
+            />
 
-                {/* Header */}
-                <div className="mb-8">
-                    <Link
-                        href="/dashboard/seller"
-                        className="mb-5 inline-flex items-center gap-2 text-sm font-semibold text-[#77718B] transition hover:text-[#59349A]"
-                    >
-                        <ArrowLeft size={16} />
-                        Back to Dashboard
-                    </Link>
+            {/* Loading */}
+            {loading && (
+                <LoadingBlock label="Loading your seller profile..." />
+            )}
 
-                    <div>
-                        <div className="mb-2 flex items-center gap-2 text-sm font-semibold text-[#59349A]">
-                            <UserRound size={17} />
-                            Account Settings
-                        </div>
+            {/* Error */}
+            {!loading && error && (
+                <ErrorBanner message={error} onRetry={fetchProfile} />
+            )}
 
-                        <h1 className="text-3xl font-bold tracking-tight text-[#401047] sm:text-4xl">
-                            Seller Profile
-                        </h1>
-
-                        <p className="mt-2 text-sm text-[#77718B] sm:text-base">
-                            Manage your personal information and store details.
-                        </p>
-                    </div>
-                </div>
-
+            {/* Profile */}
+            {!loading && !error && (
                 <form onSubmit={handleSave}>
                     <div className="grid gap-7 lg:grid-cols-[300px_1fr]">
 
@@ -267,14 +229,14 @@ export default function SellerProfilePage() {
                                         <img
                                             src={profile.image}
                                             alt={profile.name || "Seller"}
-                                            className="h-28 w-28 rounded-full border-4 border-[#F3ECFA] object-cover"
+                                            className="h-28 w-28 rounded-full border-4 border-[#F3EAFB] object-cover"
                                             onError={(event) => {
                                                 event.currentTarget.style.display =
                                                     "none";
                                             }}
                                         />
                                     ) : (
-                                        <div className="flex h-28 w-28 items-center justify-center rounded-full bg-[#F3ECFA] text-[#59349A]">
+                                        <div className="flex h-28 w-28 items-center justify-center rounded-full bg-[#F3EAFB] text-[#59349A]">
                                             <UserRound size={42} />
                                         </div>
                                     )}
@@ -292,7 +254,7 @@ export default function SellerProfilePage() {
                                     {profile.email}
                                 </p>
 
-                                <div className="mt-4 inline-flex items-center gap-2 rounded-full bg-[#EDF7F0] px-3 py-1.5 text-xs font-bold text-[#39875A]">
+                                <div className="mt-4 inline-flex items-center gap-2 rounded-full bg-[#EDF7F0] px-3 py-1 text-xs font-semibold text-[#39875A] ring-1 ring-inset ring-green-200">
                                     <CheckCircle2 size={14} />
                                     Verified Seller Account
                                 </div>
@@ -300,7 +262,7 @@ export default function SellerProfilePage() {
 
                             <div className="mt-7 border-t border-[#F0EAF3] pt-5">
                                 <div className="flex items-center gap-3">
-                                    <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#F3ECFA] text-[#59349A]">
+                                    <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#F3EAFB] text-[#59349A]">
                                         <ShieldCheck size={20} />
                                     </div>
                                     <div>
@@ -314,7 +276,7 @@ export default function SellerProfilePage() {
                                 </div>
 
                                 <div className="mt-4 flex items-center gap-3">
-                                    <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#F3ECFA] text-[#59349A]">
+                                    <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#F3EAFB] text-[#59349A]">
                                         <Store size={20} />
                                     </div>
                                     <div className="min-w-0">
@@ -501,7 +463,7 @@ export default function SellerProfilePage() {
                                     type="button"
                                     onClick={fetchProfile}
                                     disabled={saving}
-                                    className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#E8CFF0] px-5 py-3 text-sm font-semibold text-[#59349A] transition hover:bg-[#F8F0FC] disabled:opacity-60"
+                                    className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#E8CFF0] bg-white px-5 py-3 text-sm font-semibold text-[#59349A] transition hover:border-[#8F51EA] disabled:opacity-60"
                                 >
                                     <RefreshCw size={16} />
                                     Reset Changes
@@ -510,7 +472,7 @@ export default function SellerProfilePage() {
                                 <button
                                     type="submit"
                                     disabled={saving}
-                                    className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#59349A] px-6 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-[#48277F] disabled:cursor-not-allowed disabled:opacity-60"
+                                    className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#401047] px-6 py-3 text-sm font-bold text-white shadow transition hover:bg-[#59349A] disabled:cursor-not-allowed disabled:opacity-60"
                                 >
                                     {saving ? (
                                         <>
@@ -531,7 +493,7 @@ export default function SellerProfilePage() {
                         </motion.div>
                     </div>
                 </form>
-            </div>
-        </div>
+            )}
+        </DashboardShell>
     );
 }

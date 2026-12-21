@@ -53,11 +53,19 @@ export default function SectionCard({
                 <div className="flex items-center gap-3">
                     {action}
                     {Icon && (
-                        <span
+                        <motion.span
+                            initial={{ opacity: 0, scale: 0.5, rotate: -25 }}
+                            animate={{ opacity: 1, scale: 1, rotate: 0 }}
+                            transition={{
+                                delay: delay + 0.2,
+                                duration: 0.5,
+                                ease: "easeOut",
+                            }}
+                            whileHover={{ rotate: 10, scale: 1.12 }}
                             className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${iconClassName}`}
                         >
                             <Icon size={21} />
-                        </span>
+                        </motion.span>
                     )}
                 </div>
             </div>

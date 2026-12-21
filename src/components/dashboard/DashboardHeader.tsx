@@ -71,10 +71,13 @@ export default function DashboardHeader({
                             href={backHref}
                             className="group mb-4 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3.5 py-1.5 text-xs font-semibold text-white/90 transition hover:bg-white/20"
                         >
-                            <ArrowLeft
-                                size={13}
-                                className="transition-transform duration-300 group-hover:-translate-x-0.5"
-                            />
+                            <motion.span
+                                whileHover={{ x: -5 }}
+                                transition={{ duration: 0.25 }}
+                                className="flex"
+                            >
+                                <ArrowLeft size={13} />
+                            </motion.span>
                             {backLabel ?? "Back"}
                         </Link>
                     )}
@@ -133,11 +136,15 @@ export function RoleBadge({
 }) {
     return (
         <div className="flex items-center gap-3 rounded-2xl border border-white/20 bg-white/10 px-4 py-3 backdrop-blur-sm">
-            <span
+            <motion.span
+                initial={{ opacity: 0, scale: 0.5, rotate: -20 }}
+                animate={{ opacity: 1, scale: 1, rotate: 0 }}
+                transition={{ duration: 0.5, ease: "easeOut" }}
+                whileHover={{ rotate: 10, scale: 1.12 }}
                 className={`flex h-10 w-10 items-center justify-center rounded-xl ${iconClassName}`}
             >
                 <Icon size={20} />
-            </span>
+            </motion.span>
 
             <div>
                 <p className="text-sm font-bold">{label}</p>

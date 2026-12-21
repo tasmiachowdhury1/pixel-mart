@@ -72,9 +72,11 @@ const LoginPage = () => {
     const [password, setPassword] = useState("");
     const [showPassword, setShowPassword] = useState(false);
     const [loading, setLoading] = useState(false);
+    const [googleLoading, setGoogleLoading] = useState(false);
     const [error, setError] = useState("");
     const [loginMode, setLoginMode] = useState<"user" | "admin">("user");
 
+    // Email and password login
     const handleLogin = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
         setError("");
@@ -108,7 +110,7 @@ const LoginPage = () => {
 
             const role = sessionData.user.role;
 
-            // Admin Login is only available to users whose actual role is admin.
+            // Admin Login is only available to actual administrators.
             if (loginMode === "admin" && role !== "admin") {
                 await authClient.signOut();
                 setError(
@@ -139,6 +141,23 @@ const LoginPage = () => {
             setError("Something went wrong. Please try again.");
         } finally {
             setLoading(false);
+        }
+    };
+
+    // Google login
+    const handleGoogleLogin = async () => {
+        setError("");
+
+        try {
+            setGoogleLoading(true);
+
+            await authClient.signIn.social({
+                provider: "google",
+                callbackURL: "/auth/callback",
+            });
+        } catch {
+            setError("Google login failed. Please try again.");
+            setGoogleLoading(false);
         }
     };
 
@@ -437,8 +456,8 @@ const LoginPage = () => {
                                     setError("");
                                 }}
                                 className={`flex items-center justify-center gap-2 rounded-lg px-3 py-3 text-sm font-semibold transition-all duration-300 ${loginMode === "user"
-                                    ? "bg-white text-[#59349A] shadow-sm"
-                                    : "text-[#77718B] hover:text-[#401047]"
+                                        ? "bg-white text-[#59349A] shadow-sm"
+                                        : "text-[#77718B] hover:text-[#401047]"
                                     }`}
                             >
                                 <UserRound size={17} />
@@ -452,8 +471,8 @@ const LoginPage = () => {
                                     setError("");
                                 }}
                                 className={`flex items-center justify-center gap-2 rounded-lg px-3 py-3 text-sm font-semibold transition-all duration-300 ${loginMode === "admin"
-                                    ? "bg-white text-[#59349A] shadow-sm"
-                                    : "text-[#77718B] hover:text-[#401047]"
+                                        ? "bg-white text-[#59349A] shadow-sm"
+                                        : "text-[#77718B] hover:text-[#401047]"
                                     }`}
                             >
                                 <ShieldCheck size={17} />
@@ -559,7 +578,7 @@ const LoginPage = () => {
                                     y: 0,
                                 }}
                                 type="submit"
-                                disabled={loading}
+                                disabled={loading || googleLoading}
                                 className="group relative flex w-full items-center justify-center gap-3 overflow-hidden rounded-xl bg-gradient-to-r from-[#59349A] to-[#401047] py-4 font-bold text-white shadow-lg shadow-[#59349A]/25 transition-all hover:from-[#6B41B5] hover:to-[#59349A] disabled:cursor-not-allowed disabled:opacity-60"
                             >
                                 <span className="pointer-events-none absolute inset-y-0 -left-full w-1/2 bg-gradient-to-r from-transparent via-white/25 to-transparent transition-all duration-700 group-hover:left-full" />
@@ -586,6 +605,40 @@ const LoginPage = () => {
                                 )}
                             </motion.button>
                         </motion.form>
+
+                        {/* Google Login */}
+                        {loginMode === "user" && (
+                            <div className="mt-6">
+                                <div className="relative mb-5 flex items-center">
+                                    <div className="flex-1 border-t border-[#E8CFF0]" />
+                                    <span className="px-4 text-xs font-medium text-[#A69AAF]">
+                                        OR CONTINUE WITH
+                                    </span>
+                                    <div className="flex-1 border-t border-[#E8CFF0]" />
+                                </div>
+
+                                <motion.button
+                                    whileHover={{ y: -2 }}
+                                    whileTap={{ scale: 0.97 }}
+                                    type="button"
+                                    onClick={handleGoogleLogin}
+                                    disabled={googleLoading || loading}
+                                    className="flex w-full items-center justify-center gap-3 rounded-xl border border-[#E8CFF0] bg-white py-3.5 text-sm font-bold text-[#401047] shadow-sm transition hover:border-[#8F51EA] hover:bg-[#FDF5F3] disabled:cursor-not-allowed disabled:opacity-60"
+                                >
+                                    {googleLoading ? (
+                                        <span className="h-5 w-5 animate-spin rounded-full border-2 border-[#59349A]/30 border-t-[#59349A]" />
+                                    ) : (
+                                        <span className="text-xl font-extrabold text-[#4285F4]">
+                                            G
+                                        </span>
+                                    )}
+
+                                    {googleLoading
+                                        ? "Connecting to Google..."
+                                        : "Continue with Google"}
+                                </motion.button>
+                            </div>
+                        )}
 
                         {/* Register Link */}
                         {loginMode === "user" && (

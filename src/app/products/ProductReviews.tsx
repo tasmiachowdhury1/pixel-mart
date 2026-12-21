@@ -506,10 +506,34 @@ export default function ProductReviews({
                         animate={{ opacity: 1, scale: 1 }}
                         className="rounded-xl bg-[#FDF5F3] px-5 py-10 text-center"
                     >
-                        <MessageSquare
-                            size={32}
-                            className="mx-auto mb-3 text-[#8F51EA]"
-                        />
+                        <motion.div
+                            initial={{ opacity: 0, scale: 0.7 }}
+                            animate={{
+                                opacity: 1,
+                                scale: 1,
+                                y: [0, -8, 0],
+                                rotate: [0, 8, -8, 0],
+                            }}
+                            transition={{
+                                y: {
+                                    duration: 3.5,
+                                    repeat: Infinity,
+                                    ease: "easeInOut",
+                                },
+                                rotate: {
+                                    duration: 3.5,
+                                    repeat: Infinity,
+                                    ease: "easeInOut",
+                                },
+                                default: { duration: 0.5 },
+                            }}
+                            className="mx-auto mb-3 flex h-16 w-16 items-center justify-center rounded-2xl bg-[#E8CFF0]"
+                        >
+                            <MessageSquare
+                                size={32}
+                                className="text-[#8F51EA]"
+                            />
+                        </motion.div>
 
                         <h3 className="font-semibold text-[#401047]">
                             No Reviews Yet
@@ -557,9 +581,16 @@ export default function ProductReviews({
                                                 className="h-12 w-12 shrink-0 rounded-full object-cover"
                                             />
                                         ) : (
-                                            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#F1E8F7] text-[#59349A]">
+                                            <motion.div
+                                                whileHover={{
+                                                    scale: 1.12,
+                                                    rotate: 8,
+                                                }}
+                                                transition={{ duration: 0.3 }}
+                                                className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#F1E8F7] text-[#59349A]"
+                                            >
                                                 <UserRound size={22} />
-                                            </div>
+                                            </motion.div>
                                         )}
 
                                         <div className="min-w-0 flex-1">

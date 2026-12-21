@@ -14,6 +14,7 @@ import {
     Sparkles,
 } from "lucide-react";
 import { authClient } from "@/lib/auth-client";
+import { motion } from "framer-motion";
 
 type UserRole = "buyer" | "seller" | "admin";
 
@@ -163,7 +164,12 @@ export default function Navbar({
     const dashboardRoute = dashboardRoutes[user?.role || "buyer"];
 
     return (
-        <header className="sticky top-0 z-50 bg-transparent px-4 pt-4 pb-2 sm:px-6">
+        <motion.header
+            initial={{ opacity: 0, y: -24 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, ease: "easeOut" }}
+            className="sticky top-0 z-50 bg-transparent px-4 pt-4 pb-2 sm:px-6"
+        >
             <div className="mx-auto max-w-[1500px] overflow-hidden rounded-2xl border border-[#E8CFF0] bg-[#FDF5F3] shadow-[0_8px_30px_rgba(64,16,71,0.09)]">
 
                 <div className="flex h-[68px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
@@ -208,7 +214,17 @@ export default function Navbar({
                             onSubmit={handleSearch}
                             className="flex items-center rounded-full border border-[#E8CFF0] bg-white/80 px-4 py-2.5 transition-all focus-within:border-[#8F51EA] focus-within:ring-2 focus-within:ring-[#E8CFF0]"
                         >
-                            <Search size={17} className="shrink-0 text-[#59349A]" />
+                            <motion.span
+                                animate={{ scale: [1, 1.15, 1] }}
+                                transition={{
+                                    duration: 2.5,
+                                    repeat: Infinity,
+                                    ease: "easeInOut",
+                                }}
+                                className="flex shrink-0"
+                            >
+                                <Search size={17} className="text-[#59349A]" />
+                            </motion.span>
 
                             <input
                                 type="text"
@@ -287,14 +303,24 @@ export default function Navbar({
                     </div>
 
                     {/* Mobile Menu Button */}
-                    <button
+                    <motion.button
                         onClick={() => setMenuOpen(!menuOpen)}
+                        whileHover={{ scale: 1.08 }}
+                        whileTap={{ scale: 0.9 }}
                         className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#401047] text-white transition hover:bg-[#59349A] xl:hidden"
                         aria-label={menuOpen ? "Close menu" : "Open menu"}
                         aria-expanded={menuOpen}
                     >
-                        {menuOpen ? <X size={21} /> : <Menu size={21} />}
-                    </button>
+                        <motion.span
+                            key={menuOpen ? "close" : "menu"}
+                            initial={{ opacity: 0, rotate: -90, scale: 0.6 }}
+                            animate={{ opacity: 1, rotate: 0, scale: 1 }}
+                            transition={{ duration: 0.3 }}
+                            className="flex"
+                        >
+                            {menuOpen ? <X size={21} /> : <Menu size={21} />}
+                        </motion.span>
+                    </motion.button>
                 </div>
 
                 {/* Mobile Navigation */}
@@ -408,12 +434,22 @@ export default function Navbar({
                         </div>
 
                         <div className="mt-5 flex items-center justify-center gap-2 text-xs text-[#8B6B91]">
+                        <motion.span
+                            animate={{ rotate: [0, 20, -20, 0] }}
+                            transition={{
+                                duration: 3,
+                                repeat: Infinity,
+                                ease: "easeInOut",
+                            }}
+                            className="flex"
+                        >
                             <Sparkles size={14} className="text-[#D9A94A]" />
-                            Discover something creative with PixelMart
+                        </motion.span>
+                        Discover something creative with PixelMart
                         </div>
                     </div>
                 )}
             </div>
-        </header>
+        </motion.header>
     );
 }

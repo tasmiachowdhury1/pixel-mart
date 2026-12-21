@@ -310,32 +310,54 @@ export default function AdminDashboard() {
                                     const Icon = action.icon;
 
                                     return (
-                                        <Link
+                                        <motion.div
                                             key={action.href}
-                                            href={action.href}
-                                            className="group flex items-center justify-between gap-3 rounded-2xl border border-[#E8CFF0] p-4 transition-all duration-300 hover:-translate-y-1 hover:border-[#8F51EA]/50 hover:bg-[#FDF5F3] hover:shadow-lg hover:shadow-[#59349A]/10"
+                                            initial={{ opacity: 0, y: 20 }}
+                                            whileInView={{ opacity: 1, y: 0 }}
+                                            viewport={{ once: true }}
+                                            transition={{ duration: 0.45 }}
+                                            whileHover={{ y: -6 }}
                                         >
-                                            <div className="flex items-center gap-3">
-                                                <span
-                                                    className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${action.bg} ${action.fg}`}
-                                                >
-                                                    <Icon size={21} />
-                                                </span>
+                                            <Link
+                                                href={action.href}
+                                                className="group flex items-center justify-between gap-3 rounded-2xl border border-[#E8CFF0] p-4 transition-all duration-300 hover:border-[#8F51EA]/50 hover:bg-[#FDF5F3] hover:shadow-lg hover:shadow-[#59349A]/10"
+                                            >
+                                                <div className="flex items-center gap-3">
+                                                    <motion.span
+                                                        whileHover={{
+                                                            rotate: 10,
+                                                            scale: 1.12,
+                                                        }}
+                                                        transition={{
+                                                            duration: 0.3,
+                                                        }}
+                                                        className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${action.bg} ${action.fg}`}
+                                                    >
+                                                        <Icon size={21} />
+                                                    </motion.span>
 
-                                                <div>
-                                                    <p className="font-semibold text-[#401047]">
-                                                        {action.title}
-                                                    </p>
-                                                    <p className="mt-0.5 text-xs text-[#77718B]">
-                                                        {action.description}
-                                                    </p>
+                                                    <div>
+                                                        <p className="font-semibold text-[#401047]">
+                                                            {action.title}
+                                                        </p>
+                                                        <p className="mt-0.5 text-xs text-[#77718B]">
+                                                            {action.description}
+                                                        </p>
+                                                    </div>
                                                 </div>
-                                            </div>
 
-                                            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#E8CFF0] text-[#59349A] transition-all duration-300 group-hover:border-[#8F51EA] group-hover:bg-[#59349A] group-hover:text-white">
-                                                <ArrowUpRight size={17} />
-                                            </span>
-                                        </Link>
+                                                <motion.span
+                                                    whileHover={{
+                                                        x: 4,
+                                                        y: -4,
+                                                    }}
+                                                    transition={{ duration: 0.25 }}
+                                                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#E8CFF0] text-[#59349A] transition-all duration-300 group-hover:border-[#8F51EA] group-hover:bg-[#59349A] group-hover:text-white"
+                                                >
+                                                    <ArrowUpRight size={17} />
+                                                </motion.span>
+                                            </Link>
+                                        </motion.div>
                                     );
                                 })}
                             </div>
