@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { Suspense, useCallback, useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import Link from "next/link";
 import Image from "next/image";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import {
     Search,
     SlidersHorizontal,
@@ -15,7 +16,12 @@ import {
     Sparkles,
     ShoppingBag,
     Gem,
+    DollarSign,
+    FileText,
 } from "lucide-react";
+import Pagination from "@/components/dashboard/Pagination";
+
+/* --------------------------------- Types --------------------------------- */
 
 interface Product {
     _id: string;
@@ -29,10 +35,64 @@ interface Product {
     averageRating?: number;
 }
 
+interface PaginationInfo {
+    totalProducts: number;
+    currentPage: number;
+    totalPages: number;
+    pageSize: number;
+}
+
 interface ProductsApiResponse {
     success: boolean;
     products: Product[];
+    message?: string;
+    pagination?: Partial<PaginationInfo>;
+    total?: number;
+    page?: number;
+    totalPages?: number;
+    pageSize?: number;
 }
+
+interface CategoriesApiResponse {
+    success: boolean;
+    categories?: Array<{ name?: string }>;
+    data?: Array<{ name?: string }>;
+}
+
+/* -------------------------------- Constants ------------------------------- */
+
+const PAGE_SIZE = 12;
+const API_URL = process.env.NEXT_PUBLIC_API_URL;
+
+const RATING_OPTIONS = [
+    { value: "", label: "Any Rating" },
+    { value: "4", label: "4★ & up" },
+    { value: "3", label: "3★ & up" },
+    { value: "2", label: "2★ & up" },
+];
+
+const FILE_TYPE_OPTIONS = [
+    "ZIP",
+    "PDF",
+    "FIG",
+    "PSD",
+    "PPTX",
+    "AI",
+    "DOCX",
+    "SKETCH",
+];
+
+const SORT_OPTIONS = [
+    { value: "newest", label: "Newest First" },
+    { value: "price-low", label: "Price: Low to High" },
+    { value: "price-high", label: "Price: High to Low" },
+    { value: "best-selling", label: "Best Selling" },
+    { value: "rating", label: "Top Rated" },
+];
+
+const DEFAULT_SORT = "newest";
+
+/* ------------------------------- Animations ------------------------------- */
 
 const heroIconAnimation = {
     animate: {
@@ -63,40 +123,141 @@ const cardVariants = {
     },
 };
 
-const ProductsPage = () => {
+/* ------------------------------ Page Content ------------------------------ */
+
+const ExploreProducts = () => {
+    const router = useRouter();
+    const pathname = usePathname();
+    const searchParams = useSearchParams();
+
+    /* ------------------------- URL-driven filter state ------------------------ */
+
+    const urlSearch = searchParams.get("search") ?? "";
+    const urlCategory = searchParams.get("category") ?? "All";
+    const urlMinPrice = searchParams.get("minPrice") ?? "";
+    const urlMaxPrice = searchParams.get("maxPrice") ?? "";
+    const urlRating = searchParams.get("rating") ?? "";
+    const urlFileType = searchParams.get("fileType") ?? "";
+    const urlSortParam = searchParams.get("sort") ?? DEFAULT_SORT;
+    const urlPage = Math.max(
+        1,
+        Number.parseInt(searchParams.get("page") ?? "1", 10) || 1
+    );
+
+    const sortValue = SORT_OPTIONS.some((option) => option.value === urlSortParam)
+        ? urlSortParam
+        : DEFAULT_SORT;
+    const ratingValue = RATING_OPTIONS.some((option) => option.value === urlRating)
+        ? urlRating
+        : "";
+    const fileTypeValue = FILE_TYPE_OPTIONS.includes(urlFileType)
+        ? urlFileType
+        : "";
+
+    /** Merge changes into the URL. Any change resets pagination to page 1. */
+    const updateParams = useCallback(
+        (
+            changes: Record<string, string>,
+            options: { resetPage?: boolean } = {}
+        ) => {
+            const { resetPage = true } = options;
+
+            const params = new URLSearchParams(searchParams.toString());
+
+            Object.entries(changes).forEach(([key, value]) => {
+                if (value === "") {
+                    params.delete(key);
+                } else {
+                    params.set(key, value);
+                }
+            });
+
+            if (resetPage && !("page" in changes)) {
+                params.delete("page");
+            }
+
+            const queryString = params.toString();
+
+            router.replace(
+                queryString ? `${pathname}?${queryString}` : pathname,
+                { scroll: false }
+            );
+        },
+        [searchParams, pathname, router]
+    );
+
+    /* ------------------------------ Server data ------------------------------ */
+
     const [products, setProducts] = useState<Product[]>([]);
+    const [pagination, setPagination] = useState<PaginationInfo>({
+        totalProducts: 0,
+        currentPage: 1,
+        totalPages: 1,
+        pageSize: PAGE_SIZE,
+    });
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
+    const [retryKey, setRetryKey] = useState(0);
 
-    const [search, setSearch] = useState("");
-    const [selectedCategory, setSelectedCategory] = useState("All");
-    const [sortBy, setSortBy] = useState("newest");
+    const [categories, setCategories] = useState<string[]>(["All"]);
 
-    // Read category and search from the URL
+    // Fetch the category list once — used by the chips row and the sidebar.
     useEffect(() => {
-        const params = new URLSearchParams(window.location.search);
+        let cancelled = false;
 
-        const categoryFromUrl = params.get("category");
-        const searchFromUrl = params.get("search");
+        const fetchCategories = async () => {
+            try {
+                const response = await fetch(`${API_URL}/api/categories`);
 
-        if (categoryFromUrl) {
-            setSelectedCategory(categoryFromUrl);
-        }
+                if (!response.ok) return;
 
-        if (searchFromUrl) {
-            setSearch(searchFromUrl);
-        }
+                const result: CategoriesApiResponse = await response.json();
+                const list = result.categories ?? result.data ?? [];
+                const names = list
+                    .map((category) => category?.name)
+                    .filter((name): name is string => Boolean(name));
+
+                if (!cancelled && names.length > 0) {
+                    setCategories(["All", ...names]);
+                }
+            } catch (err) {
+                console.error("Categories fetch error:", err);
+            }
+        };
+
+        fetchCategories();
+
+        return () => {
+            cancelled = true;
+        };
     }, []);
 
-    // Fetch products
+    // Fetch products whenever any URL filter changes.
     useEffect(() => {
+        const controller = new AbortController();
+
         const fetchProducts = async () => {
             try {
                 setLoading(true);
                 setError("");
 
+                const params = new URLSearchParams();
+
+                if (urlSearch) params.set("search", urlSearch);
+                if (urlCategory && urlCategory !== "All") {
+                    params.set("category", urlCategory);
+                }
+                if (urlMinPrice) params.set("minPrice", urlMinPrice);
+                if (urlMaxPrice) params.set("maxPrice", urlMaxPrice);
+                if (urlRating) params.set("minRating", urlRating);
+                if (urlFileType) params.set("fileType", urlFileType);
+                if (sortValue !== DEFAULT_SORT) params.set("sort", sortValue);
+                params.set("page", String(urlPage));
+                params.set("limit", String(PAGE_SIZE));
+
                 const response = await fetch(
-                    `${process.env.NEXT_PUBLIC_API_URL}/api/products?status=approved`
+                    `${API_URL}/api/products?${params.toString()}`,
+                    { signal: controller.signal }
                 );
 
                 if (!response.ok) {
@@ -105,57 +266,133 @@ const ProductsPage = () => {
 
                 const result: ProductsApiResponse = await response.json();
 
-                if (result.success && Array.isArray(result.products)) {
-                    setProducts(result.products);
-                } else {
-                    throw new Error("Invalid products response.");
+                if (!result.success || !Array.isArray(result.products)) {
+                    throw new Error(
+                        result.message || "Invalid products response."
+                    );
                 }
+
+                const list = result.products;
+                const info = result.pagination ?? {};
+
+                setProducts(list);
+                setPagination({
+                    totalProducts:
+                        info.totalProducts ?? result.total ?? list.length,
+                    currentPage:
+                        info.currentPage ?? result.page ?? urlPage,
+                    totalPages:
+                        info.totalPages ?? result.totalPages ?? 1,
+                    pageSize: info.pageSize ?? result.pageSize ?? PAGE_SIZE,
+                });
             } catch (err) {
+                if (err instanceof DOMException && err.name === "AbortError") {
+                    return;
+                }
+
                 console.error("Products fetch error:", err);
                 setError("Unable to load products. Please try again.");
             } finally {
-                setLoading(false);
+                if (!controller.signal.aborted) {
+                    setLoading(false);
+                }
             }
         };
 
         fetchProducts();
-    }, []);
 
-    const categories = useMemo(() => {
-        return [
-            "All",
-            ...new Set(products.map((product) => product.category)),
-        ];
-    }, [products]);
+        return () => controller.abort();
+    }, [
+        urlSearch,
+        urlCategory,
+        urlMinPrice,
+        urlMaxPrice,
+        urlRating,
+        urlFileType,
+        sortValue,
+        urlPage,
+        retryKey,
+    ]);
 
-    const filteredProducts = useMemo(() => {
-        let result = [...products];
+    /* --------------------------- Local input states -------------------------- */
 
-        if (search.trim()) {
-            result = result.filter((product) =>
-                product.name.toLowerCase().includes(search.trim().toLowerCase())
-            );
+    const [searchInput, setSearchInput] = useState(urlSearch);
+    const [minPriceInput, setMinPriceInput] = useState(urlMinPrice);
+    const [maxPriceInput, setMaxPriceInput] = useState(urlMaxPrice);
+
+    // Re-sync the local inputs when the URL changes from the outside
+    // (browser back/forward, Clear Filters, a search submitted elsewhere).
+    // Adjusted during render per React's "adjust state when a prop changes"
+    // pattern — no effect needed.
+    const [prevUrlSearch, setPrevUrlSearch] = useState(urlSearch);
+    if (urlSearch !== prevUrlSearch) {
+        setPrevUrlSearch(urlSearch);
+
+        if (urlSearch !== searchInput.trim()) {
+            setSearchInput(urlSearch);
         }
+    }
 
-        if (selectedCategory !== "All") {
-            result = result.filter(
-                (product) => product.category === selectedCategory
-            );
+    const [prevUrlMinPrice, setPrevUrlMinPrice] = useState(urlMinPrice);
+    if (urlMinPrice !== prevUrlMinPrice) {
+        setPrevUrlMinPrice(urlMinPrice);
+
+        if (urlMinPrice !== minPriceInput.trim()) {
+            setMinPriceInput(urlMinPrice);
         }
+    }
 
-        if (sortBy === "price-low") {
-            result.sort((a, b) => a.price - b.price);
-        } else if (sortBy === "price-high") {
-            result.sort((a, b) => b.price - a.price);
-        } else if (sortBy === "rating") {
-            result.sort(
-                (a, b) =>
-                    (b.averageRating ?? 0) - (a.averageRating ?? 0)
-            );
+    const [prevUrlMaxPrice, setPrevUrlMaxPrice] = useState(urlMaxPrice);
+    if (urlMaxPrice !== prevUrlMaxPrice) {
+        setPrevUrlMaxPrice(urlMaxPrice);
+
+        if (urlMaxPrice !== maxPriceInput.trim()) {
+            setMaxPriceInput(urlMaxPrice);
         }
+    }
 
-        return result;
-    }, [products, search, selectedCategory, sortBy]);
+    // Debounced search — pushes the keyword into the URL after typing pauses.
+    useEffect(() => {
+        if (searchInput === urlSearch) return;
+
+        const timeout = setTimeout(() => {
+            updateParams({ search: searchInput.trim() });
+        }, 400);
+
+        return () => clearTimeout(timeout);
+    }, [searchInput, urlSearch, updateParams]);
+
+    const applyPriceFilter = () => {
+        const normalize = (value: string) => {
+            if (value.trim() === "") return "";
+
+            const parsed = Number(value);
+
+            return Number.isFinite(parsed) && parsed >= 0
+                ? String(parsed)
+                : "";
+        };
+
+        const minPrice = normalize(minPriceInput);
+        const maxPrice = normalize(maxPriceInput);
+
+        if (minPrice === urlMinPrice && maxPrice === urlMaxPrice) return;
+
+        updateParams({ minPrice, maxPrice });
+    };
+
+    const handlePageChange = (page: number) => {
+        updateParams({ page: String(page) }, { resetPage: false });
+    };
+
+    const clearFilters = () => {
+        setSearchInput("");
+        setMinPriceInput("");
+        setMaxPriceInput("");
+        router.replace(pathname, { scroll: false });
+    };
+
+    /* -------------------------------- Helpers -------------------------------- */
 
     const formatPrice = (price: number) =>
         new Intl.NumberFormat("en-US", {
@@ -163,14 +400,11 @@ const ProductsPage = () => {
             currency: "USD",
         }).format(price);
 
-    const clearFilters = () => {
-        setSearch("");
-        setSelectedCategory("All");
-        setSortBy("newest");
-
-        // Remove filter parameters from the URL
-        window.history.replaceState({}, "", "/products");
-    };
+    const pageSize = pagination.pageSize || PAGE_SIZE;
+    const totalProducts = pagination.totalProducts;
+    const currentPage = pagination.currentPage;
+    const rangeStart = totalProducts === 0 ? 0 : (currentPage - 1) * pageSize + 1;
+    const rangeEnd = Math.min(currentPage * pageSize, totalProducts);
 
     return (
         <main className="min-h-screen overflow-hidden bg-[#FDF5F3]">
@@ -311,12 +545,16 @@ const ProductsPage = () => {
                         creators. Find the perfect resources for your next idea.
                     </motion.p>
 
-                    {/* Search */}
-                    <motion.div
+                    {/* Search — driven by the `search` URL param */}
+                    <motion.form
                         initial={{ opacity: 0, y: 60, scale: 0.9 }}
                         animate={{ opacity: 1, y: 0, scale: 1 }}
                         transition={{ duration: 0.9, delay: 0.6 }}
                         whileHover={{ y: -5, scale: 1.015 }}
+                        onSubmit={(event) => {
+                            event.preventDefault();
+                            updateParams({ search: searchInput.trim() });
+                        }}
                         className="mx-auto mt-8 flex max-w-2xl items-center gap-3 rounded-full border border-[#E8CFF0] bg-white p-2 pl-5 shadow-[0_12px_35px_rgba(64,16,71,0.07)] transition-all duration-300 focus-within:border-[#8F51EA] focus-within:shadow-[0_18px_45px_rgba(64,16,71,0.12)]"
                     >
                         <Search
@@ -326,21 +564,24 @@ const ProductsPage = () => {
 
                         <input
                             type="text"
-                            value={search}
-                            onChange={(e) => setSearch(e.target.value)}
+                            value={searchInput}
+                            onChange={(event) =>
+                                setSearchInput(event.target.value)
+                            }
                             placeholder="Search products, templates, UI kits..."
+                            aria-label="Search products"
                             className="min-w-0 flex-1 bg-transparent py-3 text-sm text-[#401047] outline-none placeholder:text-[#A18BA5]"
                         />
 
                         <AnimatePresence mode="wait">
-                            {search ? (
+                            {searchInput ? (
                                 <motion.button
                                     key="clear"
                                     initial={{ opacity: 0, scale: 0.5, rotate: -90 }}
                                     animate={{ opacity: 1, scale: 1, rotate: 0 }}
                                     exit={{ opacity: 0, scale: 0.5 }}
                                     type="button"
-                                    onClick={() => setSearch("")}
+                                    onClick={() => setSearchInput("")}
                                     aria-label="Clear search"
                                     className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#FDF5F3] text-[#59349A] transition-all duration-300 hover:bg-[#E8CFF0]"
                                 >
@@ -352,16 +593,16 @@ const ProductsPage = () => {
                                     initial={{ opacity: 0, scale: 0.5 }}
                                     animate={{ opacity: 1, scale: 1 }}
                                     exit={{ opacity: 0, scale: 0.5 }}
-                                    type="button"
+                                    type="submit"
                                     className="shrink-0 rounded-full bg-[#401047] px-6 py-3 text-sm font-semibold text-white transition-all duration-300 hover:bg-[#59349A]"
                                 >
                                     Search
                                 </motion.button>
                             )}
                         </AnimatePresence>
-                    </motion.div>
+                    </motion.form>
 
-                    {/* Category Chips */}
+                    {/* Category Chips — sourced from the categories endpoint */}
                     {categories.length > 1 && (
                         <motion.div
                             initial={{ opacity: 0, y: 50 }}
@@ -384,9 +625,16 @@ const ProductsPage = () => {
                                         scale: 1.08,
                                     }}
                                     whileTap={{ scale: 0.92 }}
-                                    onClick={() => setSelectedCategory(category)}
-                                    aria-pressed={selectedCategory === category}
-                                    className={`rounded-full border px-4 py-2 text-xs font-semibold transition-all duration-300 ${selectedCategory === category
+                                    onClick={() =>
+                                        updateParams({
+                                            category:
+                                                category === "All"
+                                                    ? ""
+                                                    : category,
+                                        })
+                                    }
+                                    aria-pressed={urlCategory === category}
+                                    className={`rounded-full border px-4 py-2 text-xs font-semibold transition-all duration-300 ${urlCategory === category
                                         ? "border-[#401047] bg-[#401047] text-white shadow-md"
                                         : "border-[#E8CFF0] bg-white text-[#59349A] hover:border-[#8F51EA] hover:shadow-sm"
                                         }`}
@@ -413,9 +661,9 @@ const ProductsPage = () => {
                     >
                         <div>
                             <h2 className="flex items-center gap-3 text-2xl font-bold text-[#401047]">
-                                {selectedCategory === "All"
+                                {urlCategory === "All"
                                     ? "All Products"
-                                    : selectedCategory}
+                                    : urlCategory}
                                 <motion.span
                                     animate={{ width: [40, 70, 40] }}
                                     transition={{
@@ -428,7 +676,9 @@ const ProductsPage = () => {
 
                             <p className="mt-2.5 inline-flex items-center gap-2 rounded-full border border-[#E8CFF0] bg-white px-3.5 py-1.5 text-xs font-semibold text-[#59349A] shadow-sm">
                                 <Package size={13} className="text-[#8F51EA]" />
-                                {filteredProducts.length} products found
+                                {loading
+                                    ? "Searching products..."
+                                    : `${totalProducts} products found`}
                             </p>
                         </div>
 
@@ -448,18 +698,27 @@ const ProductsPage = () => {
                                 />
 
                                 <select
-                                    value={sortBy}
-                                    onChange={(e) => setSortBy(e.target.value)}
+                                    value={sortValue}
+                                    aria-label="Sort products"
+                                    onChange={(event) =>
+                                        updateParams({
+                                            sort:
+                                                event.target.value ===
+                                                DEFAULT_SORT
+                                                    ? ""
+                                                    : event.target.value,
+                                        })
+                                    }
                                     className="cursor-pointer bg-transparent text-sm font-semibold text-[#401047] outline-none"
                                 >
-                                    <option value="newest">Newest First</option>
-                                    <option value="price-low">
-                                        Price: Low to High
-                                    </option>
-                                    <option value="price-high">
-                                        Price: High to Low
-                                    </option>
-                                    <option value="rating">Top Rated</option>
+                                    {SORT_OPTIONS.map((option) => (
+                                        <option
+                                            key={option.value}
+                                            value={option.value}
+                                        >
+                                            {option.label}
+                                        </option>
+                                    ))}
                                 </select>
                             </motion.div>
                         </div>
@@ -492,6 +751,7 @@ const ProductsPage = () => {
                                 </h3>
                             </div>
 
+                            {/* Categories */}
                             <div>
                                 <h4 className="mb-3 text-xs font-semibold uppercase tracking-wider text-[#A18BA5]">
                                     Categories
@@ -500,15 +760,7 @@ const ProductsPage = () => {
                                 <div className="space-y-1.5">
                                     {categories.map((category, index) => {
                                         const isActive =
-                                            selectedCategory === category;
-
-                                        const count =
-                                            category === "All"
-                                                ? products.length
-                                                : products.filter(
-                                                    (product) =>
-                                                        product.category === category
-                                                ).length;
+                                            urlCategory === category;
 
                                         return (
                                             <motion.button
@@ -524,10 +776,15 @@ const ProductsPage = () => {
                                                 whileHover={{ x: 6 }}
                                                 whileTap={{ scale: 0.97 }}
                                                 onClick={() =>
-                                                    setSelectedCategory(category)
+                                                    updateParams({
+                                                        category:
+                                                            category === "All"
+                                                                ? ""
+                                                                : category,
+                                                    })
                                                 }
                                                 aria-pressed={isActive}
-                                                className={`flex w-full items-center justify-between gap-2 rounded-xl px-3 py-2.5 text-sm transition-all duration-300 ${isActive
+                                                className={`flex w-full items-center gap-2 rounded-xl px-3 py-2.5 text-sm transition-all duration-300 ${isActive
                                                     ? "bg-[#401047] font-semibold text-white shadow-md"
                                                     : "font-medium text-[#62566F] hover:bg-[#FDF5F3] hover:text-[#401047]"
                                                     }`}
@@ -543,19 +800,126 @@ const ProductsPage = () => {
                                                         {category}
                                                     </span>
                                                 </span>
-
-                                                <span
-                                                    className={`text-xs ${isActive
-                                                        ? "text-white/70"
-                                                        : "text-[#A18BA5]"
-                                                        }`}
-                                                >
-                                                    {count}
-                                                </span>
                                             </motion.button>
                                         );
                                     })}
                                 </div>
+                            </div>
+
+                            {/* Price Range */}
+                            <div className="mt-6 border-t border-[#F0E7F2] pt-5">
+                                <h4 className="mb-3 flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#A18BA5]">
+                                    <DollarSign size={13} className="text-[#8F51EA]" />
+                                    Price Range
+                                </h4>
+
+                                <div className="flex items-center gap-2">
+                                    <input
+                                        type="number"
+                                        min={0}
+                                        inputMode="decimal"
+                                        value={minPriceInput}
+                                        onChange={(event) =>
+                                            setMinPriceInput(event.target.value)
+                                        }
+                                        onKeyDown={(event) => {
+                                            if (event.key === "Enter") {
+                                                applyPriceFilter();
+                                            }
+                                        }}
+                                        onBlur={applyPriceFilter}
+                                        placeholder="Min"
+                                        aria-label="Minimum price"
+                                        className="w-full min-w-0 rounded-xl border border-[#E8CFF0] bg-white px-3 py-2.5 text-sm text-[#401047] outline-none transition-all duration-300 placeholder:text-[#A18BA5] focus:border-[#8F51EA]"
+                                    />
+
+                                    <span className="text-sm text-[#A18BA5]">
+                                        –
+                                    </span>
+
+                                    <input
+                                        type="number"
+                                        min={0}
+                                        inputMode="decimal"
+                                        value={maxPriceInput}
+                                        onChange={(event) =>
+                                            setMaxPriceInput(event.target.value)
+                                        }
+                                        onKeyDown={(event) => {
+                                            if (event.key === "Enter") {
+                                                applyPriceFilter();
+                                            }
+                                        }}
+                                        onBlur={applyPriceFilter}
+                                        placeholder="Max"
+                                        aria-label="Maximum price"
+                                        className="w-full min-w-0 rounded-xl border border-[#E8CFF0] bg-white px-3 py-2.5 text-sm text-[#401047] outline-none transition-all duration-300 placeholder:text-[#A18BA5] focus:border-[#8F51EA]"
+                                    />
+                                </div>
+
+                                <motion.button
+                                    whileHover={{ scale: 1.03, y: -2 }}
+                                    whileTap={{ scale: 0.97 }}
+                                    type="button"
+                                    onClick={applyPriceFilter}
+                                    className="mt-3 w-full rounded-xl bg-[#401047] py-2.5 text-sm font-semibold text-white transition-colors duration-300 hover:bg-[#59349A]"
+                                >
+                                    Apply Price
+                                </motion.button>
+                            </div>
+
+                            {/* Minimum Rating */}
+                            <div className="mt-6 border-t border-[#F0E7F2] pt-5">
+                                <h4 className="mb-3 flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#A18BA5]">
+                                    <Star size={13} className="text-[#D9A94A]" />
+                                    Rating
+                                </h4>
+
+                                <select
+                                    value={ratingValue}
+                                    aria-label="Minimum rating"
+                                    onChange={(event) =>
+                                        updateParams({
+                                            rating: event.target.value,
+                                        })
+                                    }
+                                    className="w-full cursor-pointer rounded-xl border border-[#E8CFF0] bg-white px-3 py-2.5 text-sm font-medium text-[#401047] outline-none transition-all duration-300 focus:border-[#8F51EA]"
+                                >
+                                    {RATING_OPTIONS.map((option) => (
+                                        <option
+                                            key={option.value}
+                                            value={option.value}
+                                        >
+                                            {option.label}
+                                        </option>
+                                    ))}
+                                </select>
+                            </div>
+
+                            {/* File Type */}
+                            <div className="mt-6 border-t border-[#F0E7F2] pt-5">
+                                <h4 className="mb-3 flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#A18BA5]">
+                                    <FileText size={13} className="text-[#BE3984]" />
+                                    File Type
+                                </h4>
+
+                                <select
+                                    value={fileTypeValue}
+                                    aria-label="File type"
+                                    onChange={(event) =>
+                                        updateParams({
+                                            fileType: event.target.value,
+                                        })
+                                    }
+                                    className="w-full cursor-pointer rounded-xl border border-[#E8CFF0] bg-white px-3 py-2.5 text-sm font-medium text-[#401047] outline-none transition-all duration-300 focus:border-[#8F51EA]"
+                                >
+                                    <option value="">Any File Type</option>
+                                    {FILE_TYPE_OPTIONS.map((type) => (
+                                        <option key={type} value={type}>
+                                            {type}
+                                        </option>
+                                    ))}
+                                </select>
                             </div>
 
                             <div className="mt-6 border-t border-[#F0E7F2] pt-5">
@@ -613,13 +977,15 @@ const ProductsPage = () => {
                                     </p>
 
                                     <button
-                                        onClick={() => window.location.reload()}
+                                        onClick={() =>
+                                            setRetryKey((key) => key + 1)
+                                        }
                                         className="mt-5 rounded-xl bg-[#401047] px-6 py-3 text-sm font-semibold text-white transition-all duration-300 hover:bg-[#59349A]"
                                     >
                                         Try Again
                                     </button>
                                 </motion.div>
-                            ) : filteredProducts.length === 0 ? (
+                            ) : products.length === 0 ? (
                                 <motion.div
                                     initial={{ opacity: 0, y: 50, scale: 0.9 }}
                                     animate={{ opacity: 1, y: 0, scale: 1 }}
@@ -658,175 +1024,203 @@ const ProductsPage = () => {
                                     </motion.button>
                                 </motion.div>
                             ) : (
-                                <motion.div
-                                    key={`${selectedCategory}-${search}-${sortBy}`}
-                                    initial="hidden"
-                                    animate="visible"
-                                    variants={{
-                                        hidden: {},
-                                        visible: {
-                                            transition: {
-                                                staggerChildren: 0.12,
+                                <>
+                                    <motion.div
+                                        key={`${urlCategory}-${urlSearch}-${sortValue}-${urlPage}`}
+                                        initial="hidden"
+                                        animate="visible"
+                                        variants={{
+                                            hidden: {},
+                                            visible: {
+                                                transition: {
+                                                    staggerChildren: 0.12,
+                                                },
                                             },
-                                        },
-                                    }}
-                                    className="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-3"
-                                >
-                                    {filteredProducts.map((product) => {
-                                        const discount =
-                                            product.discountPrice != null &&
-                                                product.discountPrice < product.price
-                                                ? Math.round(
-                                                    (1 -
-                                                        product.discountPrice /
-                                                        product.price) *
-                                                    100
-                                                )
-                                                : 0;
+                                        }}
+                                        className="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-3"
+                                    >
+                                        {products.map((product) => {
+                                            const discount =
+                                                product.discountPrice != null &&
+                                                    product.discountPrice < product.price
+                                                    ? Math.round(
+                                                        (1 -
+                                                            product.discountPrice /
+                                                            product.price) *
+                                                        100
+                                                    )
+                                                    : 0;
 
-                                        return (
-                                            <motion.article
-                                                key={product._id}
-                                                variants={cardVariants}
-                                                whileHover={{
-                                                    y: -14,
-                                                    scale: 1.025,
-                                                    transition: { duration: 0.3 },
-                                                }}
-                                                className="group overflow-hidden rounded-2xl border border-[#E8CFF0] bg-white shadow-sm transition-all duration-300 hover:border-[#8F51EA] hover:shadow-xl"
-                                            >
-                                                {/* Product Image */}
-                                                <div className="relative aspect-[4/3] overflow-hidden bg-[#FDF5F3]">
-                                                    {product.thumbnail ? (
-                                                        <motion.div
-                                                            className="absolute inset-0"
-                                                            whileHover={{ scale: 1.13 }}
-                                                            transition={{ duration: 0.6 }}
-                                                        >
-                                                            <Image
-                                                                src={product.thumbnail}
-                                                                alt={product.name}
-                                                                fill
-                                                                unoptimized
-                                                                sizes="(max-width: 640px) 100vw, (max-width: 1280px) 50vw, 33vw"
-                                                                className="object-cover"
-                                                            />
-                                                        </motion.div>
-                                                    ) : (
-                                                        <div className="flex h-full items-center justify-center">
+                                            return (
+                                                <motion.article
+                                                    key={product._id}
+                                                    variants={cardVariants}
+                                                    whileHover={{
+                                                        y: -14,
+                                                        scale: 1.025,
+                                                        transition: { duration: 0.3 },
+                                                    }}
+                                                    className="group overflow-hidden rounded-2xl border border-[#E8CFF0] bg-white shadow-sm transition-all duration-300 hover:border-[#8F51EA] hover:shadow-xl"
+                                                >
+                                                    {/* Product Image */}
+                                                    <div className="relative aspect-[4/3] overflow-hidden bg-[#FDF5F3]">
+                                                        {product.thumbnail ? (
                                                             <motion.div
-                                                                animate={{
-                                                                    y: [0, -10, 0],
-                                                                    rotate: [0, 8, -8, 0],
-                                                                }}
-                                                                transition={{
-                                                                    duration: 3,
-                                                                    repeat: Infinity,
-                                                                }}
-                                                                className="flex h-16 w-16 items-center justify-center rounded-2xl bg-[#E8CFF0]"
+                                                                className="absolute inset-0"
+                                                                whileHover={{ scale: 1.13 }}
+                                                                transition={{ duration: 0.6 }}
                                                             >
-                                                                <Package
-                                                                    size={30}
-                                                                    className="text-[#59349A]"
+                                                                <Image
+                                                                    src={product.thumbnail}
+                                                                    alt={product.name}
+                                                                    fill
+                                                                    unoptimized
+                                                                    sizes="(max-width: 640px) 100vw, (max-width: 1280px) 50vw, 33vw"
+                                                                    className="object-cover"
                                                                 />
                                                             </motion.div>
-                                                        </div>
-                                                    )}
+                                                        ) : (
+                                                            <div className="flex h-full items-center justify-center">
+                                                                <motion.div
+                                                                    animate={{
+                                                                        y: [0, -10, 0],
+                                                                        rotate: [0, 8, -8, 0],
+                                                                    }}
+                                                                    transition={{
+                                                                        duration: 3,
+                                                                        repeat: Infinity,
+                                                                    }}
+                                                                    className="flex h-16 w-16 items-center justify-center rounded-2xl bg-[#E8CFF0]"
+                                                                >
+                                                                    <Package
+                                                                        size={30}
+                                                                        className="text-[#59349A]"
+                                                                    />
+                                                                </motion.div>
+                                                            </div>
+                                                        )}
 
-                                                    {/* Hover Overlay */}
-                                                    <div className="absolute inset-0 bg-gradient-to-t from-[#401047]/60 via-[#401047]/10 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
+                                                        {/* Hover Overlay */}
+                                                        <div className="absolute inset-0 bg-gradient-to-t from-[#401047]/60 via-[#401047]/10 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
 
-                                                    <span className="absolute left-3 top-3 rounded-full border border-[#E8CFF0] bg-white/95 px-3 py-1.5 text-xs font-semibold text-[#59349A] shadow-sm backdrop-blur-sm">
-                                                        {product.category}
-                                                    </span>
-
-                                                    {discount > 0 && (
-                                                        <motion.span
-                                                            initial={{ opacity: 0, scale: 0, rotate: -20 }}
-                                                            animate={{ opacity: 1, scale: 1, rotate: 0 }}
-                                                            transition={{ duration: 0.6, type: "spring" }}
-                                                            className="absolute right-3 top-3 rounded-full bg-[#D9A94A] px-3 py-1.5 text-xs font-extrabold text-[#401047] shadow-sm"
-                                                        >
-                                                            {discount}% OFF
-                                                        </motion.span>
-                                                    )}
-
-                                                    <motion.div
-                                                        whileHover={{ scale: 1.2, rotate: 15 }}
-                                                        className="absolute bottom-4 right-4 flex h-11 w-11 translate-y-3 items-center justify-center rounded-full bg-white text-[#401047] opacity-0 shadow-lg transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100"
-                                                    >
-                                                        <ArrowUpRight size={20} />
-                                                    </motion.div>
-                                                </div>
-
-                                                {/* Product Information */}
-                                                <div className="p-5">
-                                                    <div className="flex items-center justify-between gap-3">
-                                                        <span className="flex min-w-0 items-center gap-2">
-                                                            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#E8CFF0] text-[11px] font-bold text-[#59349A]">
-                                                                {(product.sellerName || "P")
-                                                                    .charAt(0)
-                                                                    .toUpperCase()}
-                                                            </span>
-
-                                                            <span className="truncate text-xs font-medium text-[#77718B]">
-                                                                {product.sellerName || "PixelMart Creator"}
-                                                            </span>
+                                                        <span className="absolute left-3 top-3 rounded-full border border-[#E8CFF0] bg-white/95 px-3 py-1.5 text-xs font-semibold text-[#59349A] shadow-sm backdrop-blur-sm">
+                                                            {product.category}
                                                         </span>
 
-                                                        <motion.span
-                                                            whileHover={{ scale: 1.12, y: -3 }}
-                                                            className="flex shrink-0 items-center gap-1 rounded-full bg-[#FDF5F3] px-2.5 py-1 text-xs font-bold text-[#401047]"
-                                                        >
-                                                            <Star
-                                                                size={12}
-                                                                className="fill-[#D9A94A] text-[#D9A94A]"
-                                                            />
-                                                            {product.averageRating?.toFixed(1) ?? "New"}
-                                                        </motion.span>
-                                                    </div>
-
-                                                    <h3 className="mt-3 line-clamp-1 text-lg font-bold text-[#401047] transition-colors group-hover:text-[#8F51EA]">
-                                                        {product.name}
-                                                    </h3>
-
-                                                    <div className="mt-4 flex items-end justify-between gap-3 border-t border-[#F0E7F2] pt-4">
-                                                        <div className="flex flex-col">
-                                                            {product.discountPrice != null ? (
-                                                                <>
-                                                                    <span className="text-xl font-extrabold text-[#401047]">
-                                                                        {formatPrice(product.discountPrice)}
-                                                                    </span>
-
-                                                                    <span className="text-xs text-[#A18BA5] line-through">
-                                                                        {formatPrice(product.price)}
-                                                                    </span>
-                                                                </>
-                                                            ) : (
-                                                                <span className="text-xl font-extrabold text-[#401047]">
-                                                                    {formatPrice(product.price)}
-                                                                </span>
-                                                            )}
-                                                        </div>
+                                                        {discount > 0 && (
+                                                            <motion.span
+                                                                initial={{ opacity: 0, scale: 0, rotate: -20 }}
+                                                                animate={{ opacity: 1, scale: 1, rotate: 0 }}
+                                                                transition={{ duration: 0.6, type: "spring" }}
+                                                                className="absolute right-3 top-3 rounded-full bg-[#D9A94A] px-3 py-1.5 text-xs font-extrabold text-[#401047] shadow-sm"
+                                                            >
+                                                                {discount}% OFF
+                                                            </motion.span>
+                                                        )}
 
                                                         <motion.div
-                                                            whileHover={{ scale: 1.06, y: -3 }}
-                                                            whileTap={{ scale: 0.95 }}
+                                                            whileHover={{ scale: 1.2, rotate: 15 }}
+                                                            className="absolute bottom-4 right-4 flex h-11 w-11 translate-y-3 items-center justify-center rounded-full bg-white text-[#401047] opacity-0 shadow-lg transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100"
                                                         >
-                                                            <Link
-                                                                href={`/products/${product._id}`}
-                                                                className="inline-flex items-center gap-1.5 rounded-lg bg-[#401047] px-4 py-2.5 text-sm font-semibold text-white transition-colors duration-300 hover:bg-[#59349A]"
-                                                            >
-                                                                View Details
-                                                                <ArrowUpRight size={15} />
-                                                            </Link>
+                                                            <ArrowUpRight size={20} />
                                                         </motion.div>
                                                     </div>
-                                                </div>
-                                            </motion.article>
-                                        );
-                                    })}
-                                </motion.div>
+
+                                                    {/* Product Information */}
+                                                    <div className="p-5">
+                                                        <div className="flex items-center justify-between gap-3">
+                                                            <span className="flex min-w-0 items-center gap-2">
+                                                                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#E8CFF0] text-[11px] font-bold text-[#59349A]">
+                                                                    {(product.sellerName || "P")
+                                                                        .charAt(0)
+                                                                        .toUpperCase()}
+                                                                </span>
+
+                                                                <span className="truncate text-xs font-medium text-[#77718B]">
+                                                                    {product.sellerName || "PixelMart Creator"}
+                                                                </span>
+                                                            </span>
+
+                                                            <motion.span
+                                                                whileHover={{ scale: 1.12, y: -3 }}
+                                                                className="flex shrink-0 items-center gap-1 rounded-full bg-[#FDF5F3] px-2.5 py-1 text-xs font-bold text-[#401047]"
+                                                            >
+                                                                <Star
+                                                                    size={12}
+                                                                    className="fill-[#D9A94A] text-[#D9A94A]"
+                                                                />
+                                                                {product.averageRating?.toFixed(1) ?? "New"}
+                                                            </motion.span>
+                                                        </div>
+
+                                                        <h3 className="mt-3 line-clamp-1 text-lg font-bold text-[#401047] transition-colors group-hover:text-[#8F51EA]">
+                                                            {product.name}
+                                                        </h3>
+
+                                                        <div className="mt-4 flex items-end justify-between gap-3 border-t border-[#F0E7F2] pt-4">
+                                                            <div className="flex flex-col">
+                                                                {product.discountPrice != null ? (
+                                                                    <>
+                                                                        <span className="text-xl font-extrabold text-[#401047]">
+                                                                            {formatPrice(product.discountPrice)}
+                                                                        </span>
+
+                                                                        <span className="text-xs text-[#A18BA5] line-through">
+                                                                            {formatPrice(product.price)}
+                                                                        </span>
+                                                                    </>
+                                                                ) : (
+                                                                    <span className="text-xl font-extrabold text-[#401047]">
+                                                                        {formatPrice(product.price)}
+                                                                    </span>
+                                                                )}
+                                                            </div>
+
+                                                            <motion.div
+                                                                whileHover={{ scale: 1.06, y: -3 }}
+                                                                whileTap={{ scale: 0.95 }}
+                                                            >
+                                                                <Link
+                                                                    href={`/products/${product._id}`}
+                                                                    className="inline-flex items-center gap-1.5 rounded-lg bg-[#401047] px-4 py-2.5 text-sm font-semibold text-white transition-colors duration-300 hover:bg-[#59349A]"
+                                                                >
+                                                                    View Details
+                                                                    <ArrowUpRight size={15} />
+                                                                </Link>
+                                                            </motion.div>
+                                                        </div>
+                                                    </div>
+                                                </motion.article>
+                                            );
+                                        })}
+                                    </motion.div>
+
+                                    {/* Results count + Pagination */}
+                                    <div className="mt-9 space-y-4">
+                                        <p className="text-center text-sm text-[#77718B]">
+                                            Showing{" "}
+                                            <span className="font-bold text-[#401047]">
+                                                {rangeStart}
+                                            </span>
+                                            {" – "}
+                                            <span className="font-bold text-[#401047]">
+                                                {rangeEnd}
+                                            </span>{" "}
+                                            of{" "}
+                                            <span className="font-bold text-[#401047]">
+                                                {totalProducts}
+                                            </span>{" "}
+                                            products
+                                        </p>
+
+                                        <Pagination
+                                            page={currentPage}
+                                            totalPages={pagination.totalPages}
+                                            onPageChange={handlePageChange}
+                                            disabled={loading}
+                                        />
+                                    </div>
+                                </>
                             )}
                         </div>
                     </div>
@@ -836,4 +1230,38 @@ const ProductsPage = () => {
     );
 };
 
-export default ProductsPage;
+/* --------------------------- Suspense Fallback ---------------------------- */
+
+const ProductsFallback = () => (
+    <main className="min-h-screen bg-[#FDF5F3]">
+        <section className="px-5 pb-24 pt-20 sm:px-8">
+            <div className="mx-auto max-w-7xl">
+                <div className="mx-auto h-9 w-72 max-w-full animate-pulse rounded-xl bg-[#E8CFF0]" />
+                <div className="mx-auto mt-4 h-4 w-52 max-w-full animate-pulse rounded-full bg-[#E8CFF0]" />
+
+                <div className="mt-14 grid grid-cols-1 gap-8 lg:grid-cols-[240px_1fr]">
+                    <div className="h-96 animate-pulse rounded-2xl border border-[#E8CFF0] bg-white" />
+
+                    <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-3">
+                        {Array.from({ length: 6 }).map((_, index) => (
+                            <div
+                                key={index}
+                                className="h-72 animate-pulse rounded-2xl border border-[#E8CFF0] bg-white"
+                            />
+                        ))}
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+);
+
+/* --------------------------------- Page ---------------------------------- */
+
+export default function ProductsPage() {
+    return (
+        <Suspense fallback={<ProductsFallback />}>
+            <ExploreProducts />
+        </Suspense>
+    );
+}
