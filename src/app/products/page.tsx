@@ -354,7 +354,7 @@ const ExploreProducts = () => {
 
     // Debounced search — pushes the keyword into the URL after typing pauses.
     useEffect(() => {
-        if (searchInput === urlSearch) return;
+        if (searchInput.trim() === urlSearch) return;
 
         const timeout = setTimeout(() => {
             updateParams({ search: searchInput.trim() });
