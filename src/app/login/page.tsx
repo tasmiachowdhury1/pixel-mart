@@ -108,7 +108,9 @@ const LoginPage = () => {
                 return;
             }
 
-            const role = sessionData.user.role;
+            // `role` is added by our Better Auth plugin at runtime, but is
+            // not part of the base session user type.
+            const role = (sessionData.user as { role?: string }).role;
 
             // Admin Login is only available to actual administrators.
             if (loginMode === "admin" && role !== "admin") {
@@ -648,7 +650,7 @@ const LoginPage = () => {
                                 transition={{ delay: 0.9, duration: 0.6 }}
                                 className="mt-8 border-t border-[#E8CFF0] pt-6 text-center text-sm text-[#77718B]"
                             >
-                                Don't have an account?{" "}
+                                Don&apos;t have an account?{" "}
                                 <Link
                                     href="/register"
                                     className="font-bold text-[#59349A] underline-offset-4 transition hover:text-[#BE3984] hover:underline"

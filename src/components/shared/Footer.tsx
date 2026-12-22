@@ -8,6 +8,7 @@ import {
     faFacebookF,
     faInstagram,
     faGithub,
+    faXTwitter,
 } from "@fortawesome/free-brands-svg-icons";
 import { ArrowUp, Download, Sparkles } from "lucide-react";
 import { motion } from "framer-motion";
@@ -16,6 +17,8 @@ const marketplaceLinks = [
     { name: "Home", href: "/" },
     { name: "Explore Products", href: "/products" },
     { name: "Explore Creators", href: "/creators" },
+    { name: "About", href: "/about" },
+    { name: "Contact", href: "/contact" },
 ];
 
 const accountLinks = [
@@ -24,7 +27,13 @@ const accountLinks = [
     { name: "Register", href: "/register" },
 ];
 
+const legalLinks = [
+    { name: "Privacy Policy", href: "/privacy-policy" },
+    { name: "Terms & Conditions", href: "/terms" },
+];
+
 const socialLinks = [
+    { name: "X (Twitter)", href: "https://x.com/", icon: faXTwitter },
     { name: "Facebook", href: "https://www.facebook.com/", icon: faFacebookF },
     { name: "Instagram", href: "https://www.instagram.com/", icon: faInstagram },
     { name: "GitHub", href: "https://github.com/", icon: faGithub },
@@ -110,7 +119,7 @@ const Footer = () => {
                 <div className="grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-12">
 
                     {/* Brand */}
-                    <div className="sm:col-span-2 lg:col-span-4">
+                    <div className="sm:col-span-2 lg:col-span-3">
                         <Link
                             href="/"
                             className="group inline-block transition-transform duration-300 hover:scale-105"
@@ -210,8 +219,36 @@ const Footer = () => {
                         </ul>
                     </div>
 
+                    {/* Legal */}
+                    <div className="lg:col-span-2">
+                        <h3 className="mb-5 flex items-center gap-3 text-sm font-bold uppercase tracking-wider text-[#401047]">
+                            Legal
+                            <motion.span
+    initial={{ width: 0 }}
+    whileInView={{ width: 32 }}
+    viewport={{ once: true }}
+    transition={{ duration: 0.6, delay: 0.2 }}
+    className="h-1 rounded-full bg-[#D9A94A]"
+/>
+                        </h3>
+
+                        <ul className="space-y-3.5">
+                            {legalLinks.map((link) => (
+                                <li key={link.href}>
+                                    <Link
+                                        href={link.href}
+                                        className="group flex items-center gap-2.5 text-sm text-[#77718B] transition-colors duration-300 hover:text-[#401047]"
+                                    >
+                                        <span className="h-1.5 w-1.5 rounded-full bg-[#E8CFF0] transition-all duration-300 group-hover:scale-125 group-hover:bg-[#D9A94A]" />
+                                        {link.name}
+                                    </Link>
+                                </li>
+                            ))}
+                        </ul>
+                    </div>
+
                     {/* Connect */}
-                    <div className="sm:col-span-2 lg:col-span-4">
+                    <div className="sm:col-span-2 lg:col-span-3">
                         <h3 className="mb-5 flex items-center gap-3 text-sm font-bold uppercase tracking-wider text-[#401047]">
                             Connect With Us
                             <motion.span

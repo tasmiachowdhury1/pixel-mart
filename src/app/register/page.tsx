@@ -685,10 +685,23 @@ const RegisterPage = () => {
                             initial={{ opacity: 0 }}
                             animate={{ opacity: 1 }}
                             transition={{ delay: 1.2 }}
-                            className="mt-5 text-center text-xs text-[#A69AAF]"
+                            className="mt-5 text-center text-xs leading-5 text-[#A69AAF]"
                         >
-                            By creating an account, you agree to our Terms &
-                            Conditions.
+                            By creating an account, you agree to our{" "}
+                            <Link
+                                href="/terms"
+                                className="font-semibold text-[#59349A] underline-offset-4 transition hover:text-[#BE3984] hover:underline"
+                            >
+                                Terms &amp; Conditions
+                            </Link>{" "}
+                            and{" "}
+                            <Link
+                                href="/privacy-policy"
+                                className="font-semibold text-[#59349A] underline-offset-4 transition hover:text-[#BE3984] hover:underline"
+                            >
+                                Privacy Policy
+                            </Link>
+                            .
                         </motion.p>
                     </motion.div>
                 </div>

@@ -46,6 +46,8 @@ const navLinks = [
     { name: "Explore Products", href: "/products" },
     { name: "Explore Creators", href: "/creators" },
     { name: "Become a Seller", href: "/become-a-seller" },
+    { name: "About", href: "/about" },
+    { name: "Contact", href: "/contact" },
 ];
 
 const dashboardRoutes: Record<UserRole, string> = {
@@ -172,7 +174,7 @@ export default function Navbar({
         >
             <div className="mx-auto max-w-[1500px] overflow-hidden rounded-2xl border border-[#E8CFF0] bg-[#FDF5F3] shadow-[0_8px_30px_rgba(64,16,71,0.09)]">
 
-                <div className="flex h-[68px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+                <div className="flex h-[68px] items-center justify-between gap-3 px-4 sm:px-5 lg:px-6">
 
                     {/* Logo */}
                     <Link
@@ -189,12 +191,12 @@ export default function Navbar({
                     </Link>
 
                     {/* Desktop Navigation */}
-                    <nav className="hidden items-center gap-1 xl:flex">
+                    <nav className="hidden items-center gap-0.5 xl:flex">
                         {navLinks.map((link) => (
                             <Link
                                 key={link.href}
                                 href={link.href}
-                                className={`relative rounded-full px-4 py-2 text-[13px] font-semibold transition-all duration-300 ${isActive(link.href)
+                                className={`relative whitespace-nowrap rounded-full px-3.5 py-2 text-[13px] font-semibold transition-all duration-300 ${isActive(link.href)
                                         ? "bg-[#401047] text-white shadow-md"
                                         : "text-[#401047] hover:bg-[#E8CFF0]"
                                     }`}
@@ -209,7 +211,7 @@ export default function Navbar({
                     </nav>
 
                     {/* Desktop Search */}
-                    <div className="hidden w-full max-w-[220px] xl:block">
+                    <div className="hidden w-full max-w-[190px] xl:block">
                         <form
                             onSubmit={handleSearch}
                             className="flex items-center rounded-full border border-[#E8CFF0] bg-white/80 px-4 py-2.5 transition-all focus-within:border-[#8F51EA] focus-within:ring-2 focus-within:ring-[#E8CFF0]"
