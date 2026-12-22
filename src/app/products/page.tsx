@@ -20,6 +20,7 @@ import {
     FileText,
 } from "lucide-react";
 import Pagination from "@/components/dashboard/Pagination";
+import AiRecommendations from "@/components/products/AiRecommendations";
 
 /* --------------------------------- Types --------------------------------- */
 
@@ -646,6 +647,13 @@ const ExploreProducts = () => {
                     )}
                 </div>
             </section>
+
+            {/* AI Recommendations */}
+            <div className="px-5 pb-10 sm:px-8">
+                <div className="mx-auto max-w-7xl">
+                    <AiRecommendations />
+                </div>
+            </div>
 
             {/* Products Section */}
             <section className="px-5 pb-24 sm:px-8">
