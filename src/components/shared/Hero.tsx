@@ -13,6 +13,7 @@ import {
     Download,
     ShoppingBag,
 } from "lucide-react";
+import SearchBar from "@/components/shared/SearchBar";
 
 const categories = [
     {
@@ -141,6 +142,16 @@ export default function Hero() {
                         premium website templates, stunning graphics, UI kits
                         and digital resources — all in one marketplace.
                     </motion.p>
+
+                    {/* Search */}
+                    <motion.div variants={fadeUp}>
+                        <SearchBar
+                            className="mt-8 max-w-[520px]"
+                            chips={["UI kits", "Templates", "Fonts", "Illustrations"]}
+                            chipLabel="Popular:"
+                            placeholder="Search products, creators, software..."
+                        />
+                    </motion.div>
 
                     {/* Buttons */}
                     <motion.div
