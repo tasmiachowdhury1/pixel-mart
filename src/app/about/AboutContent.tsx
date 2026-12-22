@@ -7,8 +7,7 @@ import {
     BadgeCheck,
     Compass,
     Download,
-    HeartHandshake,
-    Lightbulb,
+    WandSparkles,
     Package,
     Rocket,
     Search,
@@ -39,28 +38,44 @@ const itemVariants = {
 
 const values = [
     {
-        icon: Lightbulb,
-        title: "Creativity First",
+        icon: WandSparkles,
+        number: "01",
+        title: "Creativity Without Limits",
         description:
-            "Every tool, template, and asset on PixelMart exists to help ideas ship faster — for creators and buyers alike.",
+            "Turn your imagination into something extraordinary. Discover creative resources that help bring your ideas to life.",
+        iconBg: "bg-[#F3EAFB]",
+        iconColor: "text-[#8F51EA]",
+        accent: "bg-[#8F51EA]",
     },
     {
         icon: ShieldCheck,
-        title: "Trust by Default",
+        number: "02",
+        title: "A Marketplace You Can Trust",
         description:
-            "Verified sellers, protected payments, and clear licensing so every download feels safe and fair.",
+            "Shop confidently with reviewed product listings, secure Stripe payments, and a marketplace built around transparency.",
+        iconBg: "bg-[#EAF5EF]",
+        iconColor: "text-[#39845A]",
+        accent: "bg-[#39845A]",
     },
     {
-        icon: HeartHandshake,
-        title: "Community Driven",
+        icon: Users,
+        number: "03",
+        title: "Built Around Creators",
         description:
-            "We grow when our creators grow. Reviews, earnings, and support all flow back to the people who build here.",
+            "We give independent creators a place to showcase their work, connect with buyers, and grow their digital business.",
+        iconBg: "bg-[#FBEBD9]",
+        iconColor: "text-[#C58A32]",
+        accent: "bg-[#C58A32]",
     },
     {
         icon: Zap,
-        title: "Instant Delivery",
+        number: "04",
+        title: "Everything in an Instant",
         description:
-            "No waiting, no shipping. Purchased products land in your dashboard the moment payment is confirmed.",
+            "Skip the waiting. Once your payment is confirmed, your purchased digital products are ready to access.",
+        iconBg: "bg-[#FCEBF2]",
+        iconColor: "text-[#BE3984]",
+        accent: "bg-[#BE3984]",
     },
 ];
 
@@ -390,61 +405,118 @@ const AboutContent = () => {
             </SectionShell>
 
             {/* -------------------------------- Values -------------------------------- */}
-            <section className="relative overflow-hidden border-t border-[#E8CFF0] bg-white px-4 py-16 md:py-20">
-                <div className="mx-auto max-w-6xl">
+            <section className="relative overflow-hidden border-t border-[#E8CFF0] bg-[#FDF5F3] px-5 py-20 sm:px-8 lg:px-16">
+                {/* Floating decorations */}
+                <motion.div
+                    animate={{ y: [0, -12, 0], rotate: [0, 12, 0] }}
+                    transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
+                    className="pointer-events-none absolute left-5 top-24 text-[#D9A94A]/60"
+                    aria-hidden="true"
+                >
+                    <Sparkles size={30} />
+                </motion.div>
+                <motion.div
+                    animate={{ y: [0, 10, 0], rotate: [0, -15, 0] }}
+                    transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}
+                    className="pointer-events-none absolute right-8 top-36 text-[#8F51EA]/40"
+                    aria-hidden="true"
+                >
+                    <Sparkles size={18} />
+                </motion.div>
+                <motion.div
+                    animate={{ y: [0, -10, 0], rotate: [0, 15, 0] }}
+                    transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
+                    className="pointer-events-none absolute bottom-24 left-12 text-[#BE3984]/25"
+                    aria-hidden="true"
+                >
+                    <Sparkles size={38} />
+                </motion.div>
+                <motion.div
+                    animate={{ y: [0, 12, 0], rotate: [0, -12, 0] }}
+                    transition={{ duration: 4.5, repeat: Infinity, ease: "easeInOut" }}
+                    className="pointer-events-none absolute bottom-20 right-16 text-[#D9A94A]/50"
+                    aria-hidden="true"
+                >
+                    <Sparkles size={22} />
+                </motion.div>
+
+                <div className="relative mx-auto max-w-7xl">
+                    {/* Section Heading */}
                     <motion.div
-                        initial={{ opacity: 0, y: 26 }}
+                        initial={{ opacity: 0, y: 30 }}
                         whileInView={{ opacity: 1, y: 0 }}
-                        viewport={{ once: true }}
-                        transition={{ duration: 0.6 }}
-                        className="text-center"
+                        viewport={{ once: true, amount: 0.3 }}
+                        transition={{ duration: 0.7, ease: "easeOut" }}
+                        className="mx-auto mb-12 max-w-2xl text-center"
                     >
-                        <Eyebrow>What PixelMart Is</Eyebrow>
-
-                        <h2 className="mx-auto max-w-2xl text-3xl font-extrabold text-[#401047] sm:text-4xl">
-                            One marketplace, built for both sides of the
-                            deal.
+                        <span className="mb-4 inline-flex items-center gap-2 rounded-full border border-[#E8CFF0] bg-white px-4 py-2 text-sm font-semibold text-[#59349A]">
+                            <Sparkles size={14} />
+                            What Makes Us Different
+                        </span>
+                        <h2 className="text-3xl font-bold tracking-tight text-[#401047] sm:text-4xl lg:text-5xl">
+                            More Than a Marketplace.{" "}
+                            <span className="text-[#D9A94A]">A Creative Community.</span>
                         </h2>
-
-                        <p className="mx-auto mt-4 max-w-xl text-sm leading-7 text-[#77718B] sm:text-base">
-                            Sellers get a storefront and an audience.
-                            Buyers get quality they can trust. PixelMart
-                            handles everything in between.
+                        <p className="mt-4 text-base leading-7 text-[#77718B] sm:text-lg">
+                            Everything we build comes back to one simple idea: making digital creativity easier, safer, and more rewarding for everyone.
                         </p>
                     </motion.div>
 
+                    {/* Value Cards */}
                     <motion.div
                         initial="hidden"
                         whileInView="visible"
-                        viewport={{ once: true }}
-                        variants={containerVariants}
-                        className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4"
+                        viewport={{ once: true, amount: 0.15 }}
+                        variants={{
+                            hidden: {},
+                            visible: { transition: { staggerChildren: 0.15 } },
+                        }}
+                        className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4"
                     >
                         {values.map((value) => {
                             const Icon = value.icon;
-
                             return (
                                 <motion.div
-                                    key={value.title}
-                                    variants={itemVariants}
-                                    whileHover={{
-                                        y: -8,
-                                        scale: 1.03,
+                                    key={value.number}
+                                    variants={{
+                                        hidden: { opacity: 0, y: 35 },
+                                        visible: {
+                                            opacity: 1,
+                                            y: 0,
+                                            transition: { duration: 0.6, ease: "easeOut" },
+                                        },
                                     }}
-                                    transition={{ duration: 0.3 }}
-                                    className="rounded-2xl border border-[#E8CFF0] bg-[#FDF5F3] p-6 shadow-sm transition-colors duration-300 hover:border-[#8F51EA]"
+                                    whileHover={{ y: -8, transition: { duration: 0.25 } }}
+                                    className="group rounded-2xl border border-[#E8CFF0] bg-white p-7 text-center transition-all duration-300 hover:border-[#8F51EA] hover:shadow-xl"
                                 >
-                                    <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-white text-[#59349A] shadow-sm ring-1 ring-inset ring-[#E8CFF0]">
-                                        <Icon size={23} />
-                                    </div>
+                                    {/* Icon */}
+                                    <motion.div
+                                        whileHover={{ scale: 1.1, rotate: 5 }}
+                                        transition={{ duration: 0.3 }}
+                                        className={`relative mx-auto mb-5 flex h-24 w-24 items-center justify-center rounded-full border-4 border-white ${value.iconBg} ${value.iconColor} shadow-md ring-1 ring-[#E8CFF0]`}
+                                    >
+                                        <motion.div
+                                            animate={{ y: [0, -4, 0] }}
+                                            transition={{ duration: 3, repeat: Infinity, ease: "easeInOut", delay: Number(value.number) * 0.2 }}
+                                        >
+                                            <Icon size={38} strokeWidth={1.7} />
+                                        </motion.div>
+                                    </motion.div>
 
-                                    <h3 className="mb-2 font-bold text-[#401047]">
+                                    <span className="text-xs font-bold uppercase tracking-[0.18em] text-[#8F51EA]">
+                                        PixelMart Value {value.number}
+                                    </span>
+                                    <h3 className="mt-2 text-lg font-bold text-[#401047] transition-colors group-hover:text-[#59349A]">
                                         {value.title}
                                     </h3>
-
-                                    <p className="text-sm leading-6 text-[#77718B]">
+                                    <p className="mt-3 text-sm leading-7 text-[#77718B]">
                                         {value.description}
                                     </p>
+                                    <div className="mt-6 flex items-center justify-center gap-1.5">
+                                        <span className={`h-1.5 w-1.5 rounded-full ${value.accent}`} />
+                                        <span className="h-1.5 w-5 rounded-full bg-[#E8CFF0] transition-all duration-300 group-hover:w-9 group-hover:bg-[#8F51EA]" />
+                                        <span className={`h-1.5 w-1.5 rounded-full ${value.accent}`} />
+                                    </div>
                                 </motion.div>
                             );
                         })}
@@ -696,80 +768,189 @@ const AboutContent = () => {
             </section>
 
             {/* ---------------------------------- CTA --------------------------------- */}
-            <section className="px-4 pb-16 md:pb-24">
-                <motion.div
-                    initial={{ opacity: 0, y: 35 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true }}
-                    transition={{ duration: 0.7 }}
-                    className="relative mx-auto max-w-6xl overflow-hidden rounded-3xl border border-[#E8CFF0] bg-gradient-to-r from-[#59349A] via-[#401047] to-[#401047] px-7 py-12 text-center shadow-[0_30px_70px_-45px_rgba(64,16,71,0.7)] sm:px-12"
-                >
-                    <motion.div
-                        animate={{ scale: [1, 1.2, 1], opacity: [0.35, 0.7, 0.35] }}
-                        transition={{
-                            duration: 6,
-                            repeat: Infinity,
-                            ease: "easeInOut",
-                        }}
-                        className="pointer-events-none absolute -left-16 -top-16 h-56 w-56 rounded-full bg-[#8F51EA]/50 blur-3xl"
-                        aria-hidden="true"
-                    />
-                    <motion.div
-                        animate={{ scale: [1, 1.15, 1], opacity: [0.3, 0.6, 0.3] }}
-                        transition={{
-                            duration: 7,
-                            repeat: Infinity,
-                            ease: "easeInOut",
-                        }}
-                        className="pointer-events-none absolute -bottom-16 -right-16 h-56 w-56 rounded-full bg-[#BE3984]/40 blur-3xl"
-                        aria-hidden="true"
-                    />
+            <section className="relative flex items-center overflow-hidden bg-[#FDF5F3] px-4 py-20 sm:px-8 lg:px-16">
+                {/* Soft Dot Texture */}
+                <div
+                    className="pointer-events-none absolute inset-0 opacity-40"
+                    style={{
+                        backgroundImage:
+                            "radial-gradient(#E8CFF0 1px, transparent 1px)",
+                        backgroundSize: "24px 24px",
+                        WebkitMaskImage:
+                            "radial-gradient(ellipse 60% 55% at 50% 50%, black, transparent)",
+                        maskImage:
+                            "radial-gradient(ellipse 60% 55% at 50% 50%, black, transparent)",
+                    }}
+                    aria-hidden="true"
+                />
 
-                    <div className="relative">
+                {/* Decorative Rings */}
+                <motion.div
+                    animate={{ rotate: 360 }}
+                    transition={{
+                        duration: 40,
+                        repeat: Infinity,
+                        ease: "linear",
+                    }}
+                    className="pointer-events-none absolute -left-24 top-10 h-56 w-56 rounded-full border border-[#E8CFF0]"
+                    aria-hidden="true"
+                />
+
+                <motion.div
+                    animate={{ rotate: -360 }}
+                    transition={{
+                        duration: 35,
+                        repeat: Infinity,
+                        ease: "linear",
+                    }}
+                    className="pointer-events-none absolute -right-20 bottom-6 h-40 w-40 rounded-full border border-[#E8CFF0]"
+                    aria-hidden="true"
+                />
+
+                {/* Floating Decorative Dots */}
+                <motion.span
+                    animate={{ y: [0, -10, 0], opacity: [0.5, 1, 0.5] }}
+                    transition={{
+                        duration: 4,
+                        repeat: Infinity,
+                        ease: "easeInOut",
+                    }}
+                    className="pointer-events-none absolute right-16 top-14 h-2.5 w-2.5 rounded-full bg-[#D9A94A]/70"
+                    aria-hidden="true"
+                />
+
+                <motion.span
+                    animate={{ y: [0, 10, 0], opacity: [0.3, 0.8, 0.3] }}
+                    transition={{
+                        duration: 5,
+                        repeat: Infinity,
+                        ease: "easeInOut",
+                    }}
+                    className="pointer-events-none absolute bottom-20 left-20 h-2 w-2 rounded-full bg-[#8F51EA]/50"
+                    aria-hidden="true"
+                />
+
+                <div className="relative mx-auto w-full max-w-6xl">
+                    <motion.div
+                        initial={{ opacity: 0, y: 35 }}
+                        whileInView={{ opacity: 1, y: 0 }}
+                        viewport={{ once: true, amount: 0.2 }}
+                        transition={{
+                            duration: 0.8,
+                            ease: "easeOut",
+                        }}
+                        whileHover={{ y: -6 }}
+                        className="group relative mx-auto max-w-5xl transition-all duration-300"
+                    >
+                        {/* Spotlight Glow */}
                         <motion.div
-                            animate={{ y: [0, -8, 0], rotate: [0, 12, 0] }}
+                            animate={{
+                                scale: [1, 1.08, 1],
+                                opacity: [0.55, 0.85, 0.55],
+                            }}
                             transition={{
-                                duration: 3.5,
+                                duration: 5,
                                 repeat: Infinity,
                                 ease: "easeInOut",
                             }}
-                            className="mx-auto mb-6 flex h-14 w-14 items-center justify-center rounded-2xl bg-white/10 text-[#F3EAFB] ring-1 ring-inset ring-white/20"
-                        >
-                            <Users size={26} />
-                        </motion.div>
+                            className="pointer-events-none absolute left-1/2 top-1/2 h-[340px] w-full max-w-[760px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#E8CFF0]/55 blur-3xl"
+                            aria-hidden="true"
+                        />
 
-                        <h2 className="mx-auto max-w-2xl text-3xl font-extrabold text-white sm:text-4xl">
-                            Ready to explore what creators have built?
-                        </h2>
+                        <motion.div
+                            animate={{
+                                scale: [1, 1.15, 1],
+                                opacity: [0.4, 0.7, 0.4],
+                            }}
+                            transition={{
+                                duration: 6,
+                                repeat: Infinity,
+                                ease: "easeInOut",
+                            }}
+                            className="pointer-events-none absolute left-1/2 top-1/2 h-56 w-56 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#D9A94A]/15 blur-3xl"
+                            aria-hidden="true"
+                        />
 
-                        <p className="mx-auto mt-4 max-w-xl text-sm leading-7 text-[#E8CFF0] sm:text-base">
-                            Browse thousands of digital products, or start
-                            selling your own in just a few steps.
-                        </p>
+                        {/* Gold Corner Accents */}
+                        <span className="pointer-events-none absolute -left-3 -top-3 z-20 h-7 w-7 border-l-2 border-t-2 border-[#D9A94A]" />
 
-                        <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
-                            <Link
-                                href="/products"
-                                className="group inline-flex items-center justify-center gap-2 rounded-xl bg-white px-7 py-3.5 text-sm font-bold text-[#401047] transition-all duration-300 hover:-translate-y-1 hover:shadow-lg"
+                        <span className="pointer-events-none absolute -right-3 -top-3 z-20 h-7 w-7 border-r-2 border-t-2 border-[#D9A94A]" />
+
+                        <span className="pointer-events-none absolute -bottom-3 -left-3 z-20 h-7 w-7 border-b-2 border-l-2 border-[#D9A94A]" />
+
+                        <span className="pointer-events-none absolute -bottom-3 -right-3 z-20 h-7 w-7 border-b-2 border-r-2 border-[#D9A94A]" />
+
+                        {/* White CTA Card */}
+                        <div className="relative z-10 rounded-3xl border border-[#E8CFF0] bg-gradient-to-b from-white to-[#FFFAF8] p-7 text-center shadow-[0_20px_50px_-30px_rgba(64,16,71,0.35)] transition-all duration-300 hover:border-[#8F51EA] hover:shadow-[0_28px_60px_-28px_rgba(64,16,71,0.4)] sm:p-10 md:p-12">
+
+                            {/* Animated Icon */}
+                            <motion.div
+                                animate={{
+                                    y: [0, -7, 0],
+                                    rotate: [0, 8, -8, 0],
+                                }}
+                                transition={{
+                                    duration: 4,
+                                    repeat: Infinity,
+                                    ease: "easeInOut",
+                                }}
+                                className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-[#E8CFF0] to-[#F6E7F7] text-[#59349A] ring-1 ring-inset ring-white/80 transition-all duration-300 group-hover:from-[#401047] group-hover:to-[#59349A] group-hover:text-white"
                             >
-                                <ShoppingBag size={17} />
-                                Explore Products
-                                <ArrowRight
-                                    size={16}
-                                    className="transition-transform group-hover:translate-x-1"
-                                />
-                            </Link>
+                                <Users size={28} strokeWidth={1.8} />
+                            </motion.div>
 
-                            <Link
-                                href="/register"
-                                className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/30 bg-white/10 px-7 py-3.5 text-sm font-bold text-white backdrop-blur-sm transition-all duration-300 hover:-translate-y-1 hover:bg-white/20"
-                            >
-                                <Rocket size={17} />
-                                Join PixelMart
-                            </Link>
+                            {/* Heading */}
+                            <h2 className="mx-auto max-w-2xl text-3xl font-extrabold tracking-tight text-[#401047] sm:text-4xl">
+                                Ready to explore what creators have built?
+                            </h2>
+
+                            {/* Description */}
+                            <p className="mx-auto mt-4 max-w-xl text-sm leading-7 text-[#77718B] sm:text-base">
+                                Browse thousands of digital products, or start
+                                selling your own in just a few steps.
+                            </p>
+
+                            {/* Action Buttons */}
+                            <div className="mt-8 flex flex-col justify-center gap-4 sm:flex-row">
+                                <Link
+                                    href="/products"
+                                    className="group/btn inline-flex items-center justify-center gap-2 rounded-xl bg-[#401047] px-7 py-3.5 text-sm font-semibold text-white shadow-lg shadow-[#401047]/20 transition-all duration-300 hover:-translate-y-1 hover:bg-[#59349A] hover:shadow-xl"
+                                >
+                                    <ShoppingBag size={17} />
+
+                                    Explore Products
+
+                                    <motion.span
+                                        whileHover={{ x: 5 }}
+                                        transition={{ duration: 0.2 }}
+                                    >
+                                        <ArrowRight size={17} />
+                                    </motion.span>
+                                </Link>
+
+                                <Link
+                                    href="/register"
+                                    className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#E8CFF0] bg-white px-7 py-3.5 text-sm font-semibold text-[#59349A] shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-[#8F51EA] hover:bg-[#FDF5F3] hover:shadow-md"
+                                >
+                                    <Rocket size={17} />
+                                    Join PixelMart
+                                </Link>
+                            </div>
+
+                            {/* Bottom Accent */}
+                            <motion.div
+                                initial={{ width: 48 }}
+                                whileInView={{ width: 96 }}
+                                viewport={{ once: true }}
+                                transition={{
+                                    duration: 0.6,
+                                    ease: "easeOut",
+                                }}
+                                className="mx-auto mt-8 h-1 rounded-full bg-gradient-to-r from-[#E8CFF0] via-[#D9A94A] to-[#E8CFF0]"
+                            />
                         </div>
-                    </div>
-                </motion.div>
+                    </motion.div>
+                </div>
             </section>
         </main>
     );
