@@ -19,6 +19,8 @@ import {
     CalendarDays,
     UserCog,
     X,
+    Ban,
+    Unlock,
 } from "lucide-react";
 import toast from "react-hot-toast";
 
@@ -30,6 +32,7 @@ interface AdminUser {
     email: string;
     image?: string;
     role: "admin" | "seller" | "buyer";
+    accountStatus?: "active" | "blocked";
     createdAt?: string;
     emailVerified?: boolean;
     sellerApplication?: {
@@ -85,6 +88,7 @@ export default function AdminUsersPage() {
     const [selectedUser, setSelectedUser] = useState<AdminUser | null>(null);
     const [newRole, setNewRole] = useState<"buyer" | "seller">("buyer");
     const [updatingRole, setUpdatingRole] = useState(false);
+    const [blockingId, setBlockingId] = useState<string | null>(null);
 
     const fetchUsers = useCallback(async (showRefresh = false) => {
         try {
@@ -194,6 +198,54 @@ export default function AdminUsersPage() {
             );
         } finally {
             setUpdatingRole(false);
+        }
+    };
+
+    const handleToggleBlock = async (user: AdminUser) => {
+        const blocking = user.accountStatus !== "blocked";
+        const action = blocking ? "block" : "unblock";
+
+        const confirmed = window.confirm(
+            blocking
+                ? `Block ${user.name || user.email}? They will lose access to every signed-in action until unblocked.`
+                : `Unblock ${user.name || user.email}? They will regain access immediately.`
+        );
+
+        if (!confirmed) return;
+
+        try {
+            setBlockingId(user._id);
+
+            const response = await fetch(
+                `${API_URL}/api/admin/users/${user._id}/${action}`,
+                {
+                    method: "PATCH",
+                    credentials: "include",
+                }
+            );
+
+            const result = await response.json();
+
+            if (!response.ok || !result.success) {
+                throw new Error(
+                    result.message || `Failed to ${action} the user.`
+                );
+            }
+
+            toast.success(
+                result.message ||
+                    `User ${action === "block" ? "blocked" : "unblocked"} successfully.`
+            );
+
+            fetchUsers(true);
+        } catch (err) {
+            toast.error(
+                err instanceof Error
+                    ? err.message
+                    : "Failed to update account status."
+            );
+        } finally {
+            setBlockingId(null);
         }
     };
 
@@ -465,30 +517,73 @@ export default function AdminUsersPage() {
                                                     </td>
 
                                                     <td className="px-6 py-4">
-                                                        <span className={`rounded-full px-3 py-1.5 text-xs font-semibold ${user.emailVerified
-                                                            ? "bg-green-100 text-green-700"
-                                                            : "bg-gray-100 text-gray-600"
-                                                            }`}>
-                                                            {user.emailVerified ? "Verified" : "Registered"}
-                                                        </span>
+                                                        <div className="flex flex-wrap items-center gap-2">
+                                                            <span className={`rounded-full px-3 py-1.5 text-xs font-semibold ${user.emailVerified
+                                                                ? "bg-green-100 text-green-700"
+                                                                : "bg-gray-100 text-gray-600"
+                                                                }`}>
+                                                                {user.emailVerified ? "Verified" : "Registered"}
+                                                            </span>
+
+                                                            <span
+                                                                className={`rounded-full px-3 py-1.5 text-xs font-semibold ${user.accountStatus === "blocked"
+                                                                    ? "bg-red-100 text-red-700"
+                                                                    : "bg-emerald-50 text-emerald-700"
+                                                                    }`}
+                                                            >
+                                                                {user.accountStatus === "blocked"
+                                                                    ? "Blocked"
+                                                                    : "Active"}
+                                                            </span>
+                                                        </div>
                                                     </td>
 
                                                     <td className="px-6 py-4 text-right">
-                                                        <button
-                                                            type="button"
-                                                            onClick={() => openRoleModal(user)}
-                                                            className="inline-flex items-center gap-2 rounded-lg border border-[#E8CFF0] px-3 py-2 text-xs font-semibold text-[#59349A] transition hover:bg-purple-50"
-                                                            title={
-                                                                user.role === "admin"
-                                                                    ? "Admin accounts are protected"
-                                                                    : user.role === "seller"
-                                                                        ? "Seller roles are managed through applications"
-                                                                        : "Manage buyer role"
-                                                            }
-                                                        >
-                                                            <UserCog size={14} />
-                                                            Manage
-                                                        </button>
+                                                        <div className="flex items-center justify-end gap-2">
+                                                            <button
+                                                                type="button"
+                                                                onClick={() => openRoleModal(user)}
+                                                                className="inline-flex items-center gap-2 rounded-lg border border-[#E8CFF0] px-3 py-2 text-xs font-semibold text-[#59349A] transition hover:bg-purple-50"
+                                                                title={
+                                                                    user.role === "admin"
+                                                                        ? "Admin accounts are protected"
+                                                                        : user.role === "seller"
+                                                                            ? "Seller roles are managed through applications"
+                                                                            : "Manage buyer role"
+                                                                }
+                                                            >
+                                                                <UserCog size={14} />
+                                                                Manage
+                                                            </button>
+
+                                                            {user.role !== "admin" && (
+                                                                <button
+                                                                    type="button"
+                                                                    onClick={() => handleToggleBlock(user)}
+                                                                    disabled={blockingId === user._id}
+                                                                    className={`inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-xs font-semibold transition disabled:cursor-not-allowed disabled:opacity-50 ${user.accountStatus === "blocked"
+                                                                        ? "border-[#C4E4D2] bg-[#E8F5EE] text-[#27866A] hover:bg-[#D7EDE3]"
+                                                                        : "border-[#F2C9CD] bg-[#FCEBEC] text-[#C34F5A] hover:bg-[#F8DDE0]"
+                                                                        }`}
+                                                                    title={
+                                                                        user.accountStatus === "blocked"
+                                                                            ? "Restore account access"
+                                                                            : "Block this account"
+                                                                    }
+                                                                >
+                                                                    {blockingId === user._id ? (
+                                                                        <Loader2 size={14} className="animate-spin" />
+                                                                    ) : user.accountStatus === "blocked" ? (
+                                                                        <Unlock size={14} />
+                                                                    ) : (
+                                                                        <Ban size={14} />
+                                                                    )}
+                                                                    {user.accountStatus === "blocked"
+                                                                        ? "Unblock"
+                                                                        : "Block"}
+                                                                </button>
+                                                            )}
+                                                        </div>
                                                     </td>
                                                 </tr>
                                             );
@@ -534,23 +629,61 @@ export default function AdminUsersPage() {
 
                                             <div className="flex flex-wrap items-center justify-between gap-3">
                                                 <div className="space-y-2">
-                                                    <span className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold ${role.className}`}>
-                                                        <RoleIcon size={13} />
-                                                        {role.label}
-                                                    </span>
+                                                    <div className="flex flex-wrap items-center gap-2">
+                                                        <span className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold ${role.className}`}>
+                                                            <RoleIcon size={13} />
+                                                            {role.label}
+                                                        </span>
+
+                                                        <span
+                                                            className={`rounded-full px-3 py-1.5 text-xs font-semibold ${user.accountStatus === "blocked"
+                                                                ? "bg-red-100 text-red-700"
+                                                                : "bg-emerald-50 text-emerald-700"
+                                                                }`}
+                                                        >
+                                                            {user.accountStatus === "blocked"
+                                                                ? "Blocked"
+                                                                : "Active"}
+                                                        </span>
+                                                    </div>
                                                     <p className="text-xs text-[#77718B]">
                                                         Joined {formatDate(user.createdAt)}
                                                     </p>
                                                 </div>
 
-                                                <button
-                                                    type="button"
-                                                    onClick={() => openRoleModal(user)}
-                                                    className="inline-flex items-center gap-2 rounded-lg border border-[#E8CFF0] px-3 py-2 text-xs font-semibold text-[#59349A] transition hover:bg-purple-50"
-                                                >
-                                                    <UserCog size={14} />
-                                                    Manage
-                                                </button>
+                                                <div className="flex items-center gap-2">
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => openRoleModal(user)}
+                                                        className="inline-flex items-center gap-2 rounded-lg border border-[#E8CFF0] px-3 py-2 text-xs font-semibold text-[#59349A] transition hover:bg-purple-50"
+                                                    >
+                                                        <UserCog size={14} />
+                                                        Manage
+                                                    </button>
+
+                                                    {user.role !== "admin" && (
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => handleToggleBlock(user)}
+                                                            disabled={blockingId === user._id}
+                                                            className={`inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-xs font-semibold transition disabled:cursor-not-allowed disabled:opacity-50 ${user.accountStatus === "blocked"
+                                                                ? "border-[#C4E4D2] bg-[#E8F5EE] text-[#27866A]"
+                                                                : "border-[#F2C9CD] bg-[#FCEBEC] text-[#C34F5A]"
+                                                                }`}
+                                                        >
+                                                            {blockingId === user._id ? (
+                                                                <Loader2 size={14} className="animate-spin" />
+                                                            ) : user.accountStatus === "blocked" ? (
+                                                                <Unlock size={14} />
+                                                            ) : (
+                                                                <Ban size={14} />
+                                                            )}
+                                                            {user.accountStatus === "blocked"
+                                                                ? "Unblock"
+                                                                : "Block"}
+                                                        </button>
+                                                    )}
+                                                </div>
                                             </div>
                                         </div>
                                     );
