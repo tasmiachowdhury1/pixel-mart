@@ -1,3 +1,4 @@
+
 "use client";
 
 import Link from "next/link";
@@ -158,25 +159,48 @@ const team = [
     },
 ];
 
+const floatingShapeTransition = {
+    duration: 9,
+    repeat: Infinity,
+    ease: "easeInOut" as const,
+};
+
 function SectionShell({ children }: { children: React.ReactNode }) {
     return (
         <section className="relative isolate overflow-hidden bg-[#FDF5F3] px-4 py-16 md:py-24">
-            <div
-                className="pointer-events-none absolute inset-0 -z-10 opacity-40"
-                style={{
-                    backgroundImage:
-                        "radial-gradient(#E8CFF0 1px, transparent 1px)",
-                    backgroundSize: "26px 26px",
-                    WebkitMaskImage:
-                        "radial-gradient(ellipse 70% 60% at 50% 35%, black, transparent)",
-                    maskImage:
-                        "radial-gradient(ellipse 70% 60% at 50% 35%, black, transparent)",
+
+            {/* Floating geometric decorations */}
+            <motion.div
+                animate={{
+                    y: [0, -30, 0],
+                    rotate: [0, 90, 180],
                 }}
+                transition={{
+                    duration: 18,
+                    repeat: Infinity,
+                    ease: "linear",
+                }}
+                className="pointer-events-none absolute left-[7%] top-24 -z-10 h-16 w-16 rounded-2xl border border-[#8F51EA]/20"
                 aria-hidden="true"
             />
 
             <motion.div
-                animate={{ scale: [1, 1.15, 1], x: [0, 25, 0] }}
+                animate={{
+                    y: [0, 25, 0],
+                    rotate: [0, -45, 0],
+                    scale: [1, 1.15, 1],
+                }}
+                transition={floatingShapeTransition}
+                className="pointer-events-none absolute right-[8%] top-36 -z-10 h-10 w-10 rotate-45 border border-[#D9A94A]/50"
+                aria-hidden="true"
+            />
+
+            <motion.div
+                animate={{
+                    scale: [1, 1.3, 1],
+                    x: [0, 25, 0],
+                    y: [0, -15, 0],
+                }}
                 transition={{
                     duration: 11,
                     repeat: Infinity,
@@ -187,15 +211,33 @@ function SectionShell({ children }: { children: React.ReactNode }) {
             />
 
             <motion.div
-                animate={{ scale: [1, 1.2, 1], y: [0, -25, 0] }}
+                animate={{
+                    scale: [1, 1.2, 1],
+                    y: [0, -25, 0],
+                    x: [0, -15, 0],
+                }}
                 transition={{
                     duration: 13,
                     repeat: Infinity,
                     ease: "easeInOut",
                 }}
-                className="pointer-events-none absolute -right-24 bottom-0 -z-10 h-[280px] w-[280px] rounded-full bg-[#D9A94A]/12 blur-[70px]"
+                className="pointer-events-none absolute -right-24 bottom-0 -z-10 h-[280px] w-[280px] rounded-full bg-[#D9A94A]/15 blur-[70px]"
                 aria-hidden="true"
             />
+
+            {/* Rotating orbit */}
+            <motion.div
+                animate={{ rotate: 360 }}
+                transition={{
+                    duration: 40,
+                    repeat: Infinity,
+                    ease: "linear",
+                }}
+                className="pointer-events-none absolute -bottom-20 right-[15%] -z-10 h-48 w-48 rounded-full border border-dashed border-[#8F51EA]/20"
+                aria-hidden="true"
+            >
+                <span className="absolute left-5 top-5 h-3 w-3 rounded-full bg-[#D9A94A]/70" />
+            </motion.div>
 
             <div className="relative mx-auto max-w-6xl">{children}</div>
         </section>
@@ -223,12 +265,13 @@ const AboutContent = () => {
             {/* ---------------------------------- Hero --------------------------------- */}
             <SectionShell>
                 <div className="relative z-10 text-center">
+
                     <Eyebrow>About PixelMart</Eyebrow>
 
                     <motion.h1
-                        initial={{ opacity: 0, y: 30 }}
+                        initial={{ opacity: 0, y: 45 }}
                         animate={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.7 }}
+                        transition={{ duration: 0.9, ease: "easeOut" }}
                         className="mx-auto max-w-3xl text-4xl font-extrabold leading-tight text-[#401047] sm:text-5xl xl:text-6xl"
                     >
                         Where Digital Creativity{" "}
@@ -240,7 +283,7 @@ const AboutContent = () => {
                     <motion.p
                         initial={{ opacity: 0, y: 24 }}
                         animate={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.7, delay: 0.15 }}
+                        transition={{ duration: 0.8, delay: 0.2 }}
                         className="mx-auto mt-5 max-w-2xl text-base leading-8 text-[#77718B] sm:text-lg"
                     >
                         PixelMart is a marketplace where creators sell
@@ -252,28 +295,32 @@ const AboutContent = () => {
                     <motion.div
                         initial={{ opacity: 0, y: 22 }}
                         animate={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.7, delay: 0.3 }}
+                        transition={{ duration: 0.8, delay: 0.35 }}
                         className="mt-9 flex flex-col justify-center gap-3 sm:flex-row"
                     >
-                        <Link
-                            href="/products"
-                            className="group inline-flex items-center justify-center gap-2 rounded-xl bg-[#401047] px-7 py-3.5 text-sm font-bold text-white shadow-lg shadow-[#59349A]/20 transition-all duration-300 hover:-translate-y-1 hover:bg-[#59349A]"
-                        >
-                            <ShoppingBag size={17} />
-                            Explore Products
-                            <ArrowRight
-                                size={16}
-                                className="transition-transform group-hover:translate-x-1"
-                            />
-                        </Link>
+                        <motion.div whileHover={{ y: -5 }} whileTap={{ scale: 0.97 }}>
+                            <Link
+                                href="/products"
+                                className="group inline-flex items-center justify-center gap-2 rounded-xl bg-[#401047] px-7 py-3.5 text-sm font-bold text-white shadow-lg shadow-[#59349A]/20 transition-all duration-300 hover:bg-[#59349A]"
+                            >
+                                <ShoppingBag size={17} />
+                                Explore Products
+                                <ArrowRight
+                                    size={16}
+                                    className="transition-transform group-hover:translate-x-1"
+                                />
+                            </Link>
+                        </motion.div>
 
-                        <Link
-                            href="/become-a-seller"
-                            className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#E8CFF0] bg-white px-7 py-3.5 text-sm font-bold text-[#59349A] transition-all duration-300 hover:-translate-y-1 hover:border-[#8F51EA] hover:shadow-lg hover:shadow-[#59349A]/10"
-                        >
-                            <Store size={17} />
-                            Become a Seller
-                        </Link>
+                        <motion.div whileHover={{ y: -5 }} whileTap={{ scale: 0.97 }}>
+                            <Link
+                                href="/become-a-seller"
+                                className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#E8CFF0] bg-white px-7 py-3.5 text-sm font-bold text-[#59349A] transition-all duration-300 hover:border-[#8F51EA] hover:shadow-lg hover:shadow-[#59349A]/10"
+                            >
+                                <Store size={17} />
+                                Become a Seller
+                            </Link>
+                        </motion.div>
                     </motion.div>
                 </div>
 
@@ -282,7 +329,7 @@ const AboutContent = () => {
                     <motion.div
                         initial="hidden"
                         whileInView="visible"
-                        viewport={{ once: true }}
+                        viewport={{ once: true, amount: 0.2 }}
                         variants={containerVariants}
                     >
                         <motion.div variants={itemVariants}>
@@ -344,37 +391,45 @@ const AboutContent = () => {
 
                     {/* Quote card */}
                     <motion.div
-                        initial={{ opacity: 0, y: 40, scale: 0.96 }}
+                        initial={{ opacity: 0, y: 45, scale: 0.94 }}
                         whileInView={{ opacity: 1, y: 0, scale: 1 }}
-                        viewport={{ once: true }}
-                        transition={{ duration: 0.7, ease: "easeOut" }}
-                        whileHover={{ y: -6 }}
+                        viewport={{ once: true, amount: 0.2 }}
+                        transition={{ duration: 0.8, ease: "easeOut" }}
+                        whileHover={{ y: -8, rotate: 0.5 }}
                         className="relative rounded-3xl border border-[#E8CFF0] bg-gradient-to-b from-white to-[#FFFAF8] p-8 shadow-[0_30px_70px_-45px_rgba(64,16,71,0.45)] sm:p-10"
                     >
-                        <span
-                            aria-hidden="true"
+                        {/* Animated corner accents */}
+                        <motion.span
+                            animate={{ rotate: [0, 90, 180, 270, 360] }}
+                            transition={{
+                                duration: 12,
+                                repeat: Infinity,
+                                ease: "linear",
+                            }}
                             className="pointer-events-none absolute -left-2.5 -top-2.5 h-6 w-6 border-l-2 border-t-2 border-[#D9A94A]"
                         />
+
                         <span
                             aria-hidden="true"
                             className="pointer-events-none absolute -right-2.5 -top-2.5 h-6 w-6 border-r-2 border-t-2 border-[#D9A94A]"
                         />
+
                         <span
                             aria-hidden="true"
                             className="pointer-events-none absolute -bottom-2.5 -left-2.5 h-6 w-6 border-b-2 border-l-2 border-[#D9A94A]"
                         />
+
                         <span
                             aria-hidden="true"
                             className="pointer-events-none absolute -bottom-2.5 -right-2.5 h-6 w-6 border-b-2 border-r-2 border-[#D9A94A]"
                         />
 
                         <motion.div
-                            animate={{ y: [0, -8, 0], rotate: [0, 8, 0] }}
-                            transition={{
-                                duration: 4,
-                                repeat: Infinity,
-                                ease: "easeInOut",
+                            animate={{
+                                y: [0, -8, 0],
+                                rotate: [0, 8, 0],
                             }}
+                            transition={floatingShapeTransition}
                             className="mb-6 flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-[#F3EAFB] to-[#FDF5F3] text-[#59349A] ring-1 ring-inset ring-white"
                         >
                             <Compass size={27} />
@@ -406,59 +461,82 @@ const AboutContent = () => {
 
             {/* -------------------------------- Values -------------------------------- */}
             <section className="relative overflow-hidden border-t border-[#E8CFF0] bg-[#FDF5F3] px-5 py-20 sm:px-8 lg:px-16">
-                {/* Floating decorations */}
+
+                {/* Large rotating geometric decoration */}
                 <motion.div
-                    animate={{ y: [0, -12, 0], rotate: [0, 12, 0] }}
-                    transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
-                    className="pointer-events-none absolute left-5 top-24 text-[#D9A94A]/60"
+                    animate={{ rotate: 360 }}
+                    transition={{
+                        duration: 45,
+                        repeat: Infinity,
+                        ease: "linear",
+                    }}
+                    className="pointer-events-none absolute -right-24 top-10 h-64 w-64 rounded-[4rem] border border-[#8F51EA]/15"
                     aria-hidden="true"
-                >
-                    <Sparkles size={30} />
-                </motion.div>
+                />
+
                 <motion.div
-                    animate={{ y: [0, 10, 0], rotate: [0, -15, 0] }}
-                    transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}
-                    className="pointer-events-none absolute right-8 top-36 text-[#8F51EA]/40"
+                    animate={{
+                        rotate: -360,
+                        scale: [1, 1.1, 1],
+                    }}
+                    transition={{
+                        rotate: {
+                            duration: 35,
+                            repeat: Infinity,
+                            ease: "linear",
+                        },
+                        scale: {
+                            duration: 8,
+                            repeat: Infinity,
+                            ease: "easeInOut",
+                        },
+                    }}
+                    className="pointer-events-none absolute -left-20 bottom-10 h-48 w-48 rounded-full border border-dashed border-[#D9A94A]/30"
                     aria-hidden="true"
-                >
-                    <Sparkles size={18} />
-                </motion.div>
+                />
+
+                {/* Floating decorative shapes */}
                 <motion.div
-                    animate={{ y: [0, -10, 0], rotate: [0, 15, 0] }}
-                    transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
-                    className="pointer-events-none absolute bottom-24 left-12 text-[#BE3984]/25"
+                    animate={{ y: [0, -18, 0], rotate: [0, 45, 0] }}
+                    transition={floatingShapeTransition}
+                    className="pointer-events-none absolute left-5 top-24 h-5 w-5 rotate-45 bg-[#D9A94A]/30"
                     aria-hidden="true"
-                >
-                    <Sparkles size={38} />
-                </motion.div>
+                />
+
                 <motion.div
-                    animate={{ y: [0, 12, 0], rotate: [0, -12, 0] }}
-                    transition={{ duration: 4.5, repeat: Infinity, ease: "easeInOut" }}
-                    className="pointer-events-none absolute bottom-20 right-16 text-[#D9A94A]/50"
+                    animate={{ y: [0, 18, 0], rotate: [0, -45, 0] }}
+                    transition={{
+                        ...floatingShapeTransition,
+                        duration: 7,
+                    }}
+                    className="pointer-events-none absolute bottom-24 right-10 h-7 w-7 rounded-lg border border-[#8F51EA]/30"
                     aria-hidden="true"
-                >
-                    <Sparkles size={22} />
-                </motion.div>
+                />
 
                 <div className="relative mx-auto max-w-7xl">
                     {/* Section Heading */}
                     <motion.div
-                        initial={{ opacity: 0, y: 30 }}
+                        initial={{ opacity: 0, y: 40 }}
                         whileInView={{ opacity: 1, y: 0 }}
                         viewport={{ once: true, amount: 0.3 }}
-                        transition={{ duration: 0.7, ease: "easeOut" }}
+                        transition={{ duration: 0.8, ease: "easeOut" }}
                         className="mx-auto mb-12 max-w-2xl text-center"
                     >
                         <span className="mb-4 inline-flex items-center gap-2 rounded-full border border-[#E8CFF0] bg-white px-4 py-2 text-sm font-semibold text-[#59349A]">
                             <Sparkles size={14} />
                             What Makes Us Different
                         </span>
+
                         <h2 className="text-3xl font-bold tracking-tight text-[#401047] sm:text-4xl lg:text-5xl">
                             More Than a Marketplace.{" "}
-                            <span className="text-[#D9A94A]">A Creative Community.</span>
+                            <span className="text-[#D9A94A]">
+                                A Creative Community.
+                            </span>
                         </h2>
+
                         <p className="mt-4 text-base leading-7 text-[#77718B] sm:text-lg">
-                            Everything we build comes back to one simple idea: making digital creativity easier, safer, and more rewarding for everyone.
+                            Everything we build comes back to one simple idea:
+                            making digital creativity easier, safer, and more rewarding for everyone.
                         </p>
                     </motion.div>
 
@@ -467,37 +545,53 @@ const AboutContent = () => {
                         initial="hidden"
                         whileInView="visible"
                         viewport={{ once: true, amount: 0.15 }}
-                        variants={{
-                            hidden: {},
-                            visible: { transition: { staggerChildren: 0.15 } },
-                        }}
+                        variants={containerVariants}
                         className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4"
                     >
                         {values.map((value) => {
                             const Icon = value.icon;
+
                             return (
                                 <motion.div
                                     key={value.number}
-                                    variants={{
-                                        hidden: { opacity: 0, y: 35 },
-                                        visible: {
-                                            opacity: 1,
-                                            y: 0,
-                                            transition: { duration: 0.6, ease: "easeOut" },
-                                        },
+                                    variants={itemVariants}
+                                    whileHover={{
+                                        y: -10,
+                                        scale: 1.02,
+                                        transition: { duration: 0.25 },
                                     }}
-                                    whileHover={{ y: -8, transition: { duration: 0.25 } }}
-                                    className="group rounded-2xl border border-[#E8CFF0] bg-white p-7 text-center transition-all duration-300 hover:border-[#8F51EA] hover:shadow-xl"
+                                    className="group relative overflow-hidden rounded-2xl border border-[#E8CFF0] bg-white p-7 text-center transition-all duration-300 hover:border-[#8F51EA] hover:shadow-xl"
                                 >
-                                    {/* Icon */}
+                                    {/* Animated top accent */}
                                     <motion.div
-                                        whileHover={{ scale: 1.1, rotate: 5 }}
+                                        initial={{ scaleX: 0 }}
+                                        whileInView={{ scaleX: 1 }}
+                                        viewport={{ once: true }}
+                                        transition={{
+                                            duration: 0.8,
+                                            delay: Number(value.number) * 0.1,
+                                        }}
+                                        className={`absolute left-0 right-0 top-0 h-1 origin-left ${value.accent}`}
+                                    />
+
+                                    <motion.div
+                                        whileHover={{
+                                            scale: 1.12,
+                                            rotate: 8,
+                                        }}
                                         transition={{ duration: 0.3 }}
                                         className={`relative mx-auto mb-5 flex h-24 w-24 items-center justify-center rounded-full border-4 border-white ${value.iconBg} ${value.iconColor} shadow-md ring-1 ring-[#E8CFF0]`}
                                     >
                                         <motion.div
-                                            animate={{ y: [0, -4, 0] }}
-                                            transition={{ duration: 3, repeat: Infinity, ease: "easeInOut", delay: Number(value.number) * 0.2 }}
+                                            animate={{
+                                                y: [0, -5, 0],
+                                            }}
+                                            transition={{
+                                                duration: 3,
+                                                repeat: Infinity,
+                                                ease: "easeInOut",
+                                                delay: Number(value.number) * 0.2,
+                                            }}
                                         >
                                             <Icon size={38} strokeWidth={1.7} />
                                         </motion.div>
@@ -506,15 +600,24 @@ const AboutContent = () => {
                                     <span className="text-xs font-bold uppercase tracking-[0.18em] text-[#8F51EA]">
                                         PixelMart Value {value.number}
                                     </span>
+
                                     <h3 className="mt-2 text-lg font-bold text-[#401047] transition-colors group-hover:text-[#59349A]">
                                         {value.title}
                                     </h3>
+
                                     <p className="mt-3 text-sm leading-7 text-[#77718B]">
                                         {value.description}
                                     </p>
+
                                     <div className="mt-6 flex items-center justify-center gap-1.5">
                                         <span className={`h-1.5 w-1.5 rounded-full ${value.accent}`} />
-                                        <span className="h-1.5 w-5 rounded-full bg-[#E8CFF0] transition-all duration-300 group-hover:w-9 group-hover:bg-[#8F51EA]" />
+                                        <motion.span
+                                            initial={{ width: 20 }}
+                                            whileInView={{ width: 36 }}
+                                            viewport={{ once: true }}
+                                            transition={{ duration: 0.7 }}
+                                            className="h-1.5 rounded-full bg-[#E8CFF0] group-hover:bg-[#8F51EA]"
+                                        />
                                         <span className={`h-1.5 w-1.5 rounded-full ${value.accent}`} />
                                     </div>
                                 </motion.div>
@@ -526,26 +629,36 @@ const AboutContent = () => {
 
             {/* ------------------------------ How it works ----------------------------- */}
             <section className="relative overflow-hidden border-t border-[#E8CFF0] bg-[#FDF5F3] px-4 py-16 md:py-24">
-                <div
-                    className="pointer-events-none absolute inset-0 opacity-40"
-                    style={{
-                        backgroundImage:
-                            "radial-gradient(#E8CFF0 1px, transparent 1px)",
-                        backgroundSize: "26px 26px",
-                        WebkitMaskImage:
-                            "radial-gradient(ellipse 60% 55% at 50% 40%, black, transparent)",
-                        maskImage:
-                            "radial-gradient(ellipse 60% 55% at 50% 40%, black, transparent)",
+
+                {/* Moving background rings */}
+                <motion.div
+                    animate={{ rotate: 360 }}
+                    transition={{
+                        duration: 50,
+                        repeat: Infinity,
+                        ease: "linear",
                     }}
+                    className="pointer-events-none absolute -left-24 top-20 h-72 w-72 rounded-full border border-[#8F51EA]/15"
+                    aria-hidden="true"
+                />
+
+                <motion.div
+                    animate={{ rotate: -360 }}
+                    transition={{
+                        duration: 40,
+                        repeat: Infinity,
+                        ease: "linear",
+                    }}
+                    className="pointer-events-none absolute -right-24 bottom-10 h-64 w-64 rounded-full border border-dashed border-[#D9A94A]/25"
                     aria-hidden="true"
                 />
 
                 <div className="relative mx-auto max-w-6xl">
                     <motion.div
-                        initial={{ opacity: 0, y: 26 }}
+                        initial={{ opacity: 0, y: 35 }}
                         whileInView={{ opacity: 1, y: 0 }}
                         viewport={{ once: true }}
-                        transition={{ duration: 0.6 }}
+                        transition={{ duration: 0.8 }}
                         className="text-center"
                     >
                         <Eyebrow>How It Works</Eyebrow>
@@ -556,18 +669,24 @@ const AboutContent = () => {
                     </motion.div>
 
                     <div className="mt-12 grid gap-6 lg:grid-cols-2">
+
                         {/* For creators */}
                         <motion.div
-                            initial={{ opacity: 0, x: -35 }}
+                            initial={{ opacity: 0, x: -55 }}
                             whileInView={{ opacity: 1, x: 0 }}
-                            viewport={{ once: true }}
-                            transition={{ duration: 0.65 }}
-                            className="rounded-3xl border border-[#E8CFF0] bg-white p-7 shadow-sm sm:p-9"
+                            viewport={{ once: true, amount: 0.2 }}
+                            transition={{ duration: 0.8, ease: "easeOut" }}
+                            whileHover={{ y: -5 }}
+                            className="rounded-3xl border border-[#E8CFF0] bg-white p-7 shadow-sm transition-shadow duration-300 hover:shadow-xl sm:p-9"
                         >
                             <div className="mb-6 flex items-center gap-3">
-                                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#F3EAFB] text-[#59349A]">
+                                <motion.div
+                                    whileHover={{ rotate: 10, scale: 1.1 }}
+                                    className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#F3EAFB] text-[#59349A]"
+                                >
                                     <Store size={21} />
-                                </div>
+                                </motion.div>
+
                                 <h3 className="text-xl font-extrabold text-[#401047]">
                                     For Creators
                                 </h3>
@@ -587,11 +706,15 @@ const AboutContent = () => {
                                         <motion.li
                                             key={step.number}
                                             variants={itemVariants}
-                                            className="flex gap-4 rounded-2xl border border-[#E8CFF0] bg-[#FFFCFB] p-4"
+                                            whileHover={{ x: 5 }}
+                                            className="flex gap-4 rounded-2xl border border-[#E8CFF0] bg-[#FFFCFB] p-4 transition-colors hover:border-[#8F51EA]"
                                         >
-                                            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#401047] text-white">
+                                            <motion.div
+                                                whileHover={{ rotate: 8, scale: 1.1 }}
+                                                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#401047] text-white"
+                                            >
                                                 <Icon size={19} />
-                                            </div>
+                                            </motion.div>
 
                                             <div>
                                                 <p className="text-xs font-bold uppercase tracking-wider text-[#BE3984]">
@@ -612,16 +735,21 @@ const AboutContent = () => {
 
                         {/* For buyers */}
                         <motion.div
-                            initial={{ opacity: 0, x: 35 }}
+                            initial={{ opacity: 0, x: 55 }}
                             whileInView={{ opacity: 1, x: 0 }}
-                            viewport={{ once: true }}
-                            transition={{ duration: 0.65 }}
-                            className="rounded-3xl border border-[#E8CFF0] bg-white p-7 shadow-sm sm:p-9"
+                            viewport={{ once: true, amount: 0.2 }}
+                            transition={{ duration: 0.8, ease: "easeOut" }}
+                            whileHover={{ y: -5 }}
+                            className="rounded-3xl border border-[#E8CFF0] bg-white p-7 shadow-sm transition-shadow duration-300 hover:shadow-xl sm:p-9"
                         >
                             <div className="mb-6 flex items-center gap-3">
-                                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#FBEBD9] text-[#C58A32]">
+                                <motion.div
+                                    whileHover={{ rotate: -10, scale: 1.1 }}
+                                    className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#FBEBD9] text-[#C58A32]"
+                                >
                                     <ShoppingBag size={21} />
-                                </div>
+                                </motion.div>
+
                                 <h3 className="text-xl font-extrabold text-[#401047]">
                                     For Buyers
                                 </h3>
@@ -641,11 +769,15 @@ const AboutContent = () => {
                                         <motion.li
                                             key={step.number}
                                             variants={itemVariants}
-                                            className="flex gap-4 rounded-2xl border border-[#E8CFF0] bg-[#FFFCFB] p-4"
+                                            whileHover={{ x: 5 }}
+                                            className="flex gap-4 rounded-2xl border border-[#E8CFF0] bg-[#FFFCFB] p-4 transition-colors hover:border-[#8F51EA]"
                                         >
-                                            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#401047] text-white">
+                                            <motion.div
+                                                whileHover={{ rotate: -8, scale: 1.1 }}
+                                                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#401047] text-white"
+                                            >
                                                 <Icon size={19} />
-                                            </div>
+                                            </motion.div>
 
                                             <div>
                                                 <p className="text-xs font-bold uppercase tracking-wider text-[#BE3984]">
@@ -674,39 +806,137 @@ const AboutContent = () => {
             </section>
 
             {/* -------------------------------- Stats --------------------------------- */}
-            <section className="border-t border-[#E8CFF0] bg-[#401047] px-4 py-14">
+            <section className="relative isolate overflow-hidden border-t border-[#E8CFF0] bg-[#401047] px-4 py-14">
+
+                {/* Moving gradient glow */}
+                <motion.div
+                    animate={{
+                        x: ["-20%", "20%", "-20%"],
+                        opacity: [0.2, 0.45, 0.2],
+                    }}
+                    transition={{
+                        duration: 12,
+                        repeat: Infinity,
+                        ease: "easeInOut",
+                    }}
+                    className="pointer-events-none absolute left-1/4 top-0 h-48 w-96 rounded-full bg-[#8F51EA]/30 blur-[80px]"
+                    aria-hidden="true"
+                />
+
+                <motion.div
+                    animate={{ rotate: 360 }}
+                    transition={{
+                        duration: 50,
+                        repeat: Infinity,
+                        ease: "linear",
+                    }}
+                    className="pointer-events-none absolute -right-16 -top-24 h-64 w-64 rounded-full border border-white/10"
+                    aria-hidden="true"
+                />
+
                 <motion.div
                     initial="hidden"
                     whileInView="visible"
                     viewport={{ once: true }}
                     variants={containerVariants}
-                    className="mx-auto grid max-w-6xl gap-6 sm:grid-cols-2 lg:grid-cols-4"
+                    className="relative mx-auto grid max-w-6xl gap-6 sm:grid-cols-2 lg:grid-cols-4"
                 >
-                    {stats.map((stat) => (
+                    {stats.map((stat, index) => (
                         <motion.div
                             key={stat.label}
                             variants={itemVariants}
-                            className="rounded-2xl border border-white/10 bg-white/5 p-6 text-center"
+                            whileHover={{
+                                y: -8,
+                                scale: 1.03,
+                            }}
+                            className="rounded-2xl border border-white/10 bg-white/5 p-6 text-center backdrop-blur-sm transition-colors duration-300 hover:border-[#D9A94A]/50 hover:bg-white/10"
                         >
-                            <p className="text-3xl font-black text-[#F3EAFB] sm:text-4xl">
+                            <motion.p
+                                initial={{ opacity: 0, scale: 0.7 }}
+                                whileInView={{ opacity: 1, scale: 1 }}
+                                viewport={{ once: true }}
+                                transition={{
+                                    duration: 0.7,
+                                    delay: index * 0.12,
+                                    type: "spring",
+                                    stiffness: 120,
+                                }}
+                                className="text-3xl font-black text-[#F3EAFB] sm:text-4xl"
+                            >
                                 {stat.value}
-                            </p>
+                            </motion.p>
+
                             <p className="mt-2 text-xs font-semibold uppercase tracking-wider text-[#E8CFF0]">
                                 {stat.label}
                             </p>
+
+                            <motion.div
+                                initial={{ width: 0 }}
+                                whileInView={{ width: 36 }}
+                                viewport={{ once: true }}
+                                transition={{
+                                    duration: 0.8,
+                                    delay: index * 0.12,
+                                }}
+                                className="mx-auto mt-4 h-0.5 rounded-full bg-[#D9A94A]"
+                            />
                         </motion.div>
                     ))}
                 </motion.div>
             </section>
 
             {/* --------------------------------- Team --------------------------------- */}
-            <section className="relative overflow-hidden bg-[#FDF5F3] px-4 py-16 md:py-24">
-                <div className="mx-auto max-w-6xl">
+            <section className="relative isolate overflow-hidden bg-[#FDF5F3] px-4 py-16 md:py-24">
+
+                {/* Geometric background decoration */}
+                <motion.div
+                    animate={{
+                        rotate: 360,
+                        scale: [1, 1.08, 1],
+                    }}
+                    transition={{
+                        rotate: {
+                            duration: 45,
+                            repeat: Infinity,
+                            ease: "linear",
+                        },
+                        scale: {
+                            duration: 7,
+                            repeat: Infinity,
+                            ease: "easeInOut",
+                        },
+                    }}
+                    className="pointer-events-none absolute -left-28 top-20 h-64 w-64 rounded-[4rem] border border-[#8F51EA]/15"
+                    aria-hidden="true"
+                />
+
+                <motion.div
+                    animate={{
+                        rotate: -360,
+                        y: [0, 20, 0],
+                    }}
+                    transition={{
+                        rotate: {
+                            duration: 40,
+                            repeat: Infinity,
+                            ease: "linear",
+                        },
+                        y: {
+                            duration: 8,
+                            repeat: Infinity,
+                            ease: "easeInOut",
+                        },
+                    }}
+                    className="pointer-events-none absolute -right-20 bottom-10 h-48 w-48 rounded-full border border-dashed border-[#D9A94A]/30"
+                    aria-hidden="true"
+                />
+
+                <div className="relative mx-auto max-w-6xl">
                     <motion.div
-                        initial={{ opacity: 0, y: 26 }}
+                        initial={{ opacity: 0, y: 35 }}
                         whileInView={{ opacity: 1, y: 0 }}
                         viewport={{ once: true }}
-                        transition={{ duration: 0.6 }}
+                        transition={{ duration: 0.8 }}
                         className="text-center"
                     >
                         <Eyebrow>The Team</Eyebrow>
@@ -724,41 +954,81 @@ const AboutContent = () => {
                     <motion.div
                         initial="hidden"
                         whileInView="visible"
-                        viewport={{ once: true }}
+                        viewport={{ once: true, amount: 0.15 }}
                         variants={containerVariants}
                         className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3"
                     >
-                        {team.map((member) => (
+                        {team.map((member, index) => (
                             <motion.div
                                 key={member.name}
                                 variants={itemVariants}
-                                whileHover={{ y: -8 }}
-                                transition={{ duration: 0.3 }}
-                                className="rounded-3xl border border-[#E8CFF0] bg-white p-7 text-center shadow-sm"
+                                whileHover={{
+                                    y: -10,
+                                    transition: { duration: 0.3 },
+                                }}
+                                className="group relative overflow-hidden rounded-3xl border border-[#E8CFF0] bg-white p-7 text-center shadow-sm transition-shadow duration-300 hover:shadow-xl"
                             >
-                                <div
+                                {/* Card top accent */}
+                                <motion.div
+                                    initial={{ scaleX: 0 }}
+                                    whileInView={{ scaleX: 1 }}
+                                    viewport={{ once: true }}
+                                    transition={{
+                                        duration: 0.8,
+                                        delay: index * 0.15,
+                                    }}
+                                    className={`absolute left-0 right-0 top-0 h-1 origin-left bg-gradient-to-r ${member.color}`}
+                                />
+
+                                <motion.div
+                                    animate={{
+                                        y: [0, -5, 0],
+                                    }}
+                                    transition={{
+                                        duration: 4,
+                                        repeat: Infinity,
+                                        ease: "easeInOut",
+                                        delay: index * 0.4,
+                                    }}
+                                    whileHover={{
+                                        rotate: 8,
+                                        scale: 1.1,
+                                    }}
                                     className={`mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br ${member.color} text-lg font-black text-white shadow-lg shadow-[#59349A]/20`}
                                 >
                                     {member.initials}
-                                </div>
+                                </motion.div>
 
                                 <h3 className="mt-5 font-extrabold text-[#401047]">
                                     {member.name}
                                 </h3>
+
                                 <p className="mt-1 text-xs font-bold uppercase tracking-wider text-[#BE3984]">
                                     {member.role}
                                 </p>
+
                                 <p className="mt-3 text-sm leading-6 text-[#77718B]">
                                     {member.bio}
                                 </p>
 
                                 <div className="mt-4 flex justify-center gap-1">
                                     {[0, 1, 2, 3, 4].map((i) => (
-                                        <Star
+                                        <motion.span
                                             key={i}
-                                            size={14}
-                                            className="fill-[#D9A94A] text-[#D9A94A]"
-                                        />
+                                            initial={{ opacity: 0, scale: 0 }}
+                                            whileInView={{ opacity: 1, scale: 1 }}
+                                            viewport={{ once: true }}
+                                            transition={{
+                                                delay: index * 0.1 + i * 0.08,
+                                                type: "spring",
+                                                stiffness: 200,
+                                            }}
+                                        >
+                                            <Star
+                                                size={14}
+                                                className="fill-[#D9A94A] text-[#D9A94A]"
+                                            />
+                                        </motion.span>
                                     ))}
                                 </div>
                             </motion.div>
@@ -768,27 +1038,13 @@ const AboutContent = () => {
             </section>
 
             {/* ---------------------------------- CTA --------------------------------- */}
-            <section className="relative flex items-center overflow-hidden bg-[#FDF5F3] px-4 py-20 sm:px-8 lg:px-16">
-                {/* Soft Dot Texture */}
-                <div
-                    className="pointer-events-none absolute inset-0 opacity-40"
-                    style={{
-                        backgroundImage:
-                            "radial-gradient(#E8CFF0 1px, transparent 1px)",
-                        backgroundSize: "24px 24px",
-                        WebkitMaskImage:
-                            "radial-gradient(ellipse 60% 55% at 50% 50%, black, transparent)",
-                        maskImage:
-                            "radial-gradient(ellipse 60% 55% at 50% 50%, black, transparent)",
-                    }}
-                    aria-hidden="true"
-                />
+            <section className="relative isolate flex items-center overflow-hidden bg-[#FDF5F3] px-4 py-20 sm:px-8 lg:px-16">
 
-                {/* Decorative Rings */}
+                {/* Rotating geometric ornaments */}
                 <motion.div
                     animate={{ rotate: 360 }}
                     transition={{
-                        duration: 40,
+                        duration: 35,
                         repeat: Infinity,
                         ease: "linear",
                     }}
@@ -799,44 +1055,45 @@ const AboutContent = () => {
                 <motion.div
                     animate={{ rotate: -360 }}
                     transition={{
-                        duration: 35,
+                        duration: 30,
                         repeat: Infinity,
                         ease: "linear",
                     }}
-                    className="pointer-events-none absolute -right-20 bottom-6 h-40 w-40 rounded-full border border-[#E8CFF0]"
+                    className="pointer-events-none absolute -right-20 bottom-6 h-40 w-40 rounded-full border border-dashed border-[#D9A94A]/40"
                     aria-hidden="true"
                 />
 
-                {/* Floating Decorative Dots */}
-                <motion.span
-                    animate={{ y: [0, -10, 0], opacity: [0.5, 1, 0.5] }}
-                    transition={{
-                        duration: 4,
-                        repeat: Infinity,
-                        ease: "easeInOut",
+                {/* Floating decorative squares */}
+                <motion.div
+                    animate={{
+                        y: [0, -15, 0],
+                        rotate: [0, 45, 0],
                     }}
-                    className="pointer-events-none absolute right-16 top-14 h-2.5 w-2.5 rounded-full bg-[#D9A94A]/70"
+                    transition={floatingShapeTransition}
+                    className="pointer-events-none absolute right-16 top-14 h-5 w-5 rotate-45 bg-[#D9A94A]/40"
                     aria-hidden="true"
                 />
 
-                <motion.span
-                    animate={{ y: [0, 10, 0], opacity: [0.3, 0.8, 0.3] }}
-                    transition={{
-                        duration: 5,
-                        repeat: Infinity,
-                        ease: "easeInOut",
+                <motion.div
+                    animate={{
+                        y: [0, 15, 0],
+                        rotate: [0, -45, 0],
                     }}
-                    className="pointer-events-none absolute bottom-20 left-20 h-2 w-2 rounded-full bg-[#8F51EA]/50"
+                    transition={{
+                        ...floatingShapeTransition,
+                        duration: 7,
+                    }}
+                    className="pointer-events-none absolute bottom-20 left-20 h-5 w-5 rounded-md border border-[#8F51EA]/40"
                     aria-hidden="true"
                 />
 
                 <div className="relative mx-auto w-full max-w-6xl">
                     <motion.div
-                        initial={{ opacity: 0, y: 35 }}
-                        whileInView={{ opacity: 1, y: 0 }}
+                        initial={{ opacity: 0, y: 45, scale: 0.96 }}
+                        whileInView={{ opacity: 1, y: 0, scale: 1 }}
                         viewport={{ once: true, amount: 0.2 }}
                         transition={{
-                            duration: 0.8,
+                            duration: 0.9,
                             ease: "easeOut",
                         }}
                         whileHover={{ y: -6 }}
@@ -845,11 +1102,11 @@ const AboutContent = () => {
                         {/* Spotlight Glow */}
                         <motion.div
                             animate={{
-                                scale: [1, 1.08, 1],
-                                opacity: [0.55, 0.85, 0.55],
+                                scale: [1, 1.12, 1],
+                                opacity: [0.45, 0.8, 0.45],
                             }}
                             transition={{
-                                duration: 5,
+                                duration: 6,
                                 repeat: Infinity,
                                 ease: "easeInOut",
                             }}
@@ -859,11 +1116,11 @@ const AboutContent = () => {
 
                         <motion.div
                             animate={{
-                                scale: [1, 1.15, 1],
-                                opacity: [0.4, 0.7, 0.4],
+                                scale: [1, 1.2, 1],
+                                opacity: [0.3, 0.65, 0.3],
                             }}
                             transition={{
-                                duration: 6,
+                                duration: 7,
                                 repeat: Infinity,
                                 ease: "easeInOut",
                             }}
@@ -871,8 +1128,10 @@ const AboutContent = () => {
                             aria-hidden="true"
                         />
 
-                        {/* Gold Corner Accents */}
-                        <span className="pointer-events-none absolute -left-3 -top-3 z-20 h-7 w-7 border-l-2 border-t-2 border-[#D9A94A]" />
+                        {/* Animated corner accents */}
+                        <span
+                            className="pointer-events-none absolute -left-3 -top-3 z-20 h-7 w-7 border-l-2 border-t-2 border-[#D9A94A]"
+                        />
 
                         <span className="pointer-events-none absolute -right-3 -top-3 z-20 h-7 w-7 border-r-2 border-t-2 border-[#D9A94A]" />
 
@@ -886,7 +1145,7 @@ const AboutContent = () => {
                             {/* Animated Icon */}
                             <motion.div
                                 animate={{
-                                    y: [0, -7, 0],
+                                    y: [0, -8, 0],
                                     rotate: [0, 8, -8, 0],
                                 }}
                                 transition={{
@@ -894,56 +1153,83 @@ const AboutContent = () => {
                                     repeat: Infinity,
                                     ease: "easeInOut",
                                 }}
+                                whileHover={{ scale: 1.1 }}
                                 className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-[#E8CFF0] to-[#F6E7F7] text-[#59349A] ring-1 ring-inset ring-white/80 transition-all duration-300 group-hover:from-[#401047] group-hover:to-[#59349A] group-hover:text-white"
                             >
                                 <Users size={28} strokeWidth={1.8} />
                             </motion.div>
 
                             {/* Heading */}
-                            <h2 className="mx-auto max-w-2xl text-3xl font-extrabold tracking-tight text-[#401047] sm:text-4xl">
+                            <motion.h2
+                                initial={{ opacity: 0, y: 20 }}
+                                whileInView={{ opacity: 1, y: 0 }}
+                                viewport={{ once: true }}
+                                transition={{ duration: 0.7, delay: 0.15 }}
+                                className="mx-auto max-w-2xl text-3xl font-extrabold tracking-tight text-[#401047] sm:text-4xl"
+                            >
                                 Ready to explore what creators have built?
-                            </h2>
+                            </motion.h2>
 
                             {/* Description */}
-                            <p className="mx-auto mt-4 max-w-xl text-sm leading-7 text-[#77718B] sm:text-base">
+                            <motion.p
+                                initial={{ opacity: 0, y: 20 }}
+                                whileInView={{ opacity: 1, y: 0 }}
+                                viewport={{ once: true }}
+                                transition={{ duration: 0.7, delay: 0.25 }}
+                                className="mx-auto mt-4 max-w-xl text-sm leading-7 text-[#77718B] sm:text-base"
+                            >
                                 Browse thousands of digital products, or start
                                 selling your own in just a few steps.
-                            </p>
+                            </motion.p>
 
                             {/* Action Buttons */}
-                            <div className="mt-8 flex flex-col justify-center gap-4 sm:flex-row">
-                                <Link
-                                    href="/products"
-                                    className="group/btn inline-flex items-center justify-center gap-2 rounded-xl bg-[#401047] px-7 py-3.5 text-sm font-semibold text-white shadow-lg shadow-[#401047]/20 transition-all duration-300 hover:-translate-y-1 hover:bg-[#59349A] hover:shadow-xl"
-                                >
-                                    <ShoppingBag size={17} />
-
-                                    Explore Products
-
-                                    <motion.span
-                                        whileHover={{ x: 5 }}
-                                        transition={{ duration: 0.2 }}
-                                    >
-                                        <ArrowRight size={17} />
-                                    </motion.span>
-                                </Link>
-
-                                <Link
-                                    href="/register"
-                                    className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#E8CFF0] bg-white px-7 py-3.5 text-sm font-semibold text-[#59349A] shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-[#8F51EA] hover:bg-[#FDF5F3] hover:shadow-md"
-                                >
-                                    <Rocket size={17} />
-                                    Join PixelMart
-                                </Link>
-                            </div>
-
-                            {/* Bottom Accent */}
                             <motion.div
-                                initial={{ width: 48 }}
+                                initial={{ opacity: 0, y: 20 }}
+                                whileInView={{ opacity: 1, y: 0 }}
+                                viewport={{ once: true }}
+                                transition={{ duration: 0.7, delay: 0.35 }}
+                                className="mt-8 flex flex-col justify-center gap-4 sm:flex-row"
+                            >
+                                <motion.div
+                                    whileHover={{ y: -5, scale: 1.03 }}
+                                    whileTap={{ scale: 0.97 }}
+                                >
+                                    <Link
+                                        href="/products"
+                                        className="group/btn inline-flex items-center justify-center gap-2 rounded-xl bg-[#401047] px-7 py-3.5 text-sm font-semibold text-white shadow-lg shadow-[#401047]/20 transition-all duration-300 hover:bg-[#59349A] hover:shadow-xl"
+                                    >
+                                        <ShoppingBag size={17} />
+                                        Explore Products
+
+                                        <ArrowRight
+                                            size={17}
+                                            className="transition-transform duration-300 group-hover/btn:translate-x-1"
+                                        />
+                                    </Link>
+                                </motion.div>
+
+                                <motion.div
+                                    whileHover={{ y: -5, scale: 1.03 }}
+                                    whileTap={{ scale: 0.97 }}
+                                >
+                                    <Link
+                                        href="/register"
+                                        className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#E8CFF0] bg-white px-7 py-3.5 text-sm font-semibold text-[#59349A] shadow-sm transition-all duration-300 hover:border-[#8F51EA] hover:bg-[#FDF5F3] hover:shadow-md"
+                                    >
+                                        <Rocket size={17} />
+                                        Join PixelMart
+                                    </Link>
+                                </motion.div>
+                            </motion.div>
+
+                            {/* Animated Bottom Accent */}
+                            <motion.div
+                                initial={{ width: 0 }}
                                 whileInView={{ width: 96 }}
                                 viewport={{ once: true }}
                                 transition={{
-                                    duration: 0.6,
+                                    duration: 0.9,
+                                    delay: 0.4,
                                     ease: "easeOut",
                                 }}
                                 className="mx-auto mt-8 h-1 rounded-full bg-gradient-to-r from-[#E8CFF0] via-[#D9A94A] to-[#E8CFF0]"

@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, type FormEvent } from "react";
@@ -163,7 +164,8 @@ const ContactContent = () => {
 
     return (
         <main className="relative isolate overflow-hidden bg-[#FDF5F3] px-4 py-16 md:py-24">
-            {/* Soft dot texture */}
+
+            {/* Background dot texture */}
             <div
                 className="pointer-events-none absolute inset-0 -z-10 opacity-40"
                 style={{
@@ -178,88 +180,308 @@ const ContactContent = () => {
                 aria-hidden="true"
             />
 
-            {/* Ambient blobs */}
+            {/* Ambient background glow */}
             <motion.div
-                animate={{ scale: [1, 1.15, 1], x: [0, 25, 0] }}
-                transition={{ duration: 11, repeat: Infinity, ease: "easeInOut" }}
-                className="pointer-events-none absolute -left-24 top-0 -z-10 h-[250px] w-[250px] rounded-full bg-[#E8CFF0]/60 blur-[65px]"
+                animate={{
+                    scale: [1, 1.25, 1],
+                    x: [0, 35, 0],
+                    y: [0, 25, 0],
+                }}
+                transition={{
+                    duration: 12,
+                    repeat: Infinity,
+                    ease: "easeInOut",
+                }}
+                className="pointer-events-none absolute -left-32 top-10 -z-10 h-[320px] w-[320px] rounded-full bg-[#8F51EA]/15 blur-[85px]"
                 aria-hidden="true"
             />
 
             <motion.div
-                animate={{ scale: [1, 1.2, 1], y: [0, -25, 0] }}
-                transition={{ duration: 13, repeat: Infinity, ease: "easeInOut" }}
-                className="pointer-events-none absolute -right-24 bottom-0 -z-10 h-[280px] w-[280px] rounded-full bg-[#D9A94A]/12 blur-[70px]"
+                animate={{
+                    scale: [1, 1.2, 1],
+                    x: [0, -30, 0],
+                    y: [0, -25, 0],
+                }}
+                transition={{
+                    duration: 14,
+                    repeat: Infinity,
+                    ease: "easeInOut",
+                }}
+                className="pointer-events-none absolute -right-32 bottom-0 -z-10 h-[350px] w-[350px] rounded-full bg-[#D9A94A]/15 blur-[90px]"
                 aria-hidden="true"
             />
+
+            {/* Flowing decorative lines */}
+            <svg
+                className="pointer-events-none absolute left-0 top-32 -z-10 hidden h-[400px] w-full opacity-40 lg:block"
+                viewBox="0 0 1440 400"
+                fill="none"
+                preserveAspectRatio="none"
+                aria-hidden="true"
+            >
+                <motion.path
+                    d="M-100 250 C200 50 350 400 650 200 S1100 50 1540 250"
+                    stroke="#8F51EA"
+                    strokeWidth="1.5"
+                    strokeDasharray="8 12"
+                    initial={{ pathLength: 0, opacity: 0 }}
+                    animate={{ pathLength: 1, opacity: 0.7 }}
+                    transition={{
+                        duration: 3,
+                        ease: "easeInOut",
+                    }}
+                />
+
+                <motion.path
+                    d="M-100 300 C250 100 400 450 700 250 S1150 100 1540 300"
+                    stroke="#D9A94A"
+                    strokeWidth="1"
+                    strokeDasharray="4 14"
+                    initial={{ pathLength: 0, opacity: 0 }}
+                    animate={{ pathLength: 1, opacity: 0.65 }}
+                    transition={{
+                        duration: 3.5,
+                        delay: 0.3,
+                        ease: "easeInOut",
+                    }}
+                />
+            </svg>
+
+            {/* Floating decorative message icons */}
+            <motion.div
+                animate={{
+                    y: [0, -18, 0],
+                    rotate: [-8, 5, -8],
+                }}
+                transition={{
+                    duration: 5,
+                    repeat: Infinity,
+                    ease: "easeInOut",
+                }}
+                className="pointer-events-none absolute left-[6%] top-[15%] hidden h-14 w-14 items-center justify-center rounded-2xl border border-[#E8CFF0] bg-white/80 text-[#59349A] shadow-lg shadow-[#59349A]/10 backdrop-blur-md lg:flex"
+                aria-hidden="true"
+            >
+                <Mail size={25} />
+            </motion.div>
+
+            <motion.div
+                animate={{
+                    y: [0, 16, 0],
+                    rotate: [8, -8, 8],
+                }}
+                transition={{
+                    duration: 6,
+                    repeat: Infinity,
+                    ease: "easeInOut",
+                }}
+                className="pointer-events-none absolute right-[7%] top-[32%] hidden h-12 w-12 items-center justify-center rounded-2xl border border-[#E8CFF0] bg-white/80 text-[#D9A94A] shadow-lg shadow-[#D9A94A]/10 backdrop-blur-md lg:flex"
+                aria-hidden="true"
+            >
+                <Send size={21} />
+            </motion.div>
+
+            <motion.div
+                animate={{
+                    y: [0, -12, 0],
+                    rotate: [0, 180, 360],
+                }}
+                transition={{
+                    y: {
+                        duration: 4,
+                        repeat: Infinity,
+                        ease: "easeInOut",
+                    },
+                    rotate: {
+                        duration: 18,
+                        repeat: Infinity,
+                        ease: "linear",
+                    },
+                }}
+                className="pointer-events-none absolute bottom-[16%] left-[10%] hidden text-[#8F51EA]/40 lg:block"
+                aria-hidden="true"
+            >
+                <Sparkles size={32} />
+            </motion.div>
+
+            {/* Floating orbit dots */}
+            <motion.div
+                animate={{ rotate: 360 }}
+                transition={{
+                    duration: 22,
+                    repeat: Infinity,
+                    ease: "linear",
+                }}
+                className="pointer-events-none absolute right-[10%] bottom-[12%] hidden h-24 w-24 rounded-full border border-dashed border-[#8F51EA]/30 lg:block"
+                aria-hidden="true"
+            >
+                <span className="absolute -left-1 top-1/2 h-3 w-3 rounded-full bg-[#D9A94A] shadow-md shadow-[#D9A94A]/30" />
+                <span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-[#8F51EA]" />
+            </motion.div>
 
             <div className="relative mx-auto max-w-6xl">
+
                 {/* Hero */}
-                <div className="text-center">
+                <div className="relative text-center">
+
                     <motion.p
-                        initial={{ opacity: 0, y: 16 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.5 }}
+                        initial={{ opacity: 0, y: 20, scale: 0.9 }}
+                        animate={{ opacity: 1, y: 0, scale: 1 }}
+                        transition={{ duration: 0.6 }}
                         className="mb-4 inline-flex items-center gap-2 rounded-full border border-[#E8CFF0] bg-white px-4 py-2 text-xs font-semibold uppercase tracking-[0.18em] text-[#59349A] shadow-sm"
                     >
-                        <Sparkles size={14} className="text-[#D9A94A]" />
+                        <motion.span
+                            animate={{ rotate: [0, 15, -15, 0] }}
+                            transition={{
+                                duration: 3,
+                                repeat: Infinity,
+                            }}
+                        >
+                            <Sparkles size={14} className="text-[#D9A94A]" />
+                        </motion.span>
                         Get in Touch
                     </motion.p>
 
                     <motion.h1
-                        initial={{ opacity: 0, y: 28 }}
+                        initial={{ opacity: 0, y: 35 }}
                         animate={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.7 }}
+                        transition={{
+                            duration: 0.8,
+                            ease: "easeOut",
+                        }}
                         className="mx-auto max-w-3xl text-4xl font-extrabold leading-tight text-[#401047] sm:text-5xl"
                     >
                         We&apos;d Love to{" "}
-                        <span className="bg-gradient-to-r from-[#59349A] via-[#8F51EA] to-[#BE3984] bg-clip-text text-transparent">
+                        <span className="relative inline-block bg-gradient-to-r from-[#59349A] via-[#8F51EA] to-[#BE3984] bg-clip-text text-transparent">
                             Hear From You.
+
+                            <motion.span
+                                initial={{ scaleX: 0 }}
+                                animate={{ scaleX: 1 }}
+                                transition={{
+                                    duration: 0.8,
+                                    delay: 0.7,
+                                }}
+                                className="absolute -bottom-2 left-0 h-1 w-full origin-left rounded-full bg-gradient-to-r from-[#D9A94A] to-[#8F51EA]"
+                            />
                         </span>
                     </motion.h1>
 
                     <motion.p
-                        initial={{ opacity: 0, y: 22 }}
+                        initial={{ opacity: 0, y: 25 }}
                         animate={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.7, delay: 0.15 }}
-                        className="mx-auto mt-5 max-w-2xl text-sm leading-7 text-[#77718B] sm:text-base"
+                        transition={{ duration: 0.7, delay: 0.2 }}
+                        className="mx-auto mt-7 max-w-2xl text-sm leading-7 text-[#77718B] sm:text-base"
                     >
                         Questions about an order, selling on PixelMart, or
                         a partnership idea? Drop us a message and a real
                         human will get back to you.
                     </motion.p>
+
+                    {/* Animated small divider */}
+                    <motion.div
+                        initial={{ width: 0, opacity: 0 }}
+                        animate={{ width: 65, opacity: 1 }}
+                        transition={{ duration: 0.8, delay: 0.5 }}
+                        className="mx-auto mt-7 h-1 rounded-full bg-gradient-to-r from-[#59349A] via-[#8F51EA] to-[#D9A94A]"
+                    />
                 </div>
 
-                <div className="mt-12 grid gap-6 lg:grid-cols-5 lg:gap-8">
+                <div className="mt-14 grid gap-6 lg:grid-cols-5 lg:gap-8">
+
                     {/* Contact form */}
                     <motion.div
-                        initial={{ opacity: 0, y: 40, scale: 0.97 }}
-                        animate={{ opacity: 1, y: 0, scale: 1 }}
-                        transition={{ duration: 0.7, delay: 0.2 }}
-                        className="relative rounded-3xl border border-[#E8CFF0] bg-gradient-to-b from-white to-[#FFFAF8] p-7 shadow-[0_30px_70px_-45px_rgba(64,16,71,0.45)] sm:p-9 lg:col-span-3"
+                        initial={{ opacity: 0, y: 50, scale: 0.96 }}
+                        whileInView={{ opacity: 1, y: 0, scale: 1 }}
+                        viewport={{ once: true, amount: 0.15 }}
+                        transition={{
+                            duration: 0.8,
+                            delay: 0.1,
+                        }}
+                        whileHover={{
+                            boxShadow:
+                                "0px 35px 80px -40px rgba(89,52,154,0.35)",
+                        }}
+                        className="group relative rounded-3xl border border-[#E8CFF0] bg-gradient-to-b from-white to-[#FFFAF8] p-7 shadow-[0_30px_70px_-45px_rgba(64,16,71,0.45)] sm:p-9 lg:col-span-3"
                     >
-                        {/* Gold corner accents */}
-                        <span
+                        {/* Animated gold corner accents */}
+                        <motion.span
+                            animate={{
+                                opacity: [0.4, 1, 0.4],
+                                scale: [1, 1.15, 1],
+                            }}
+                            transition={{
+                                duration: 3,
+                                repeat: Infinity,
+                            }}
                             aria-hidden="true"
                             className="pointer-events-none absolute -left-2.5 -top-2.5 h-6 w-6 border-l-2 border-t-2 border-[#D9A94A]"
                         />
-                        <span
+
+                        <motion.span
+                            animate={{
+                                opacity: [1, 0.4, 1],
+                                scale: [1.15, 1, 1.15],
+                            }}
+                            transition={{
+                                duration: 3,
+                                repeat: Infinity,
+                                delay: 0.5,
+                            }}
                             aria-hidden="true"
                             className="pointer-events-none absolute -right-2.5 -top-2.5 h-6 w-6 border-r-2 border-t-2 border-[#D9A94A]"
                         />
-                        <span
+
+                        <motion.span
+                            animate={{ opacity: [0.4, 1, 0.4] }}
+                            transition={{
+                                duration: 3,
+                                repeat: Infinity,
+                                delay: 1,
+                            }}
                             aria-hidden="true"
                             className="pointer-events-none absolute -bottom-2.5 -left-2.5 h-6 w-6 border-b-2 border-l-2 border-[#D9A94A]"
                         />
-                        <span
+
+                        <motion.span
+                            animate={{ opacity: [1, 0.4, 1] }}
+                            transition={{
+                                duration: 3,
+                                repeat: Infinity,
+                                delay: 1.5,
+                            }}
                             aria-hidden="true"
                             className="pointer-events-none absolute -bottom-2.5 -right-2.5 h-6 w-6 border-b-2 border-r-2 border-[#D9A94A]"
                         />
 
+                        {/* Subtle moving top highlight */}
+                        <motion.div
+                            animate={{ x: ["-100%", "300%"] }}
+                            transition={{
+                                duration: 5,
+                                repeat: Infinity,
+                                ease: "linear",
+                                repeatDelay: 2,
+                            }}
+                            className="pointer-events-none absolute left-0 top-0 h-[2px] w-1/3 bg-gradient-to-r from-transparent via-[#8F51EA]/60 to-transparent"
+                            aria-hidden="true"
+                        />
+
                         <div className="mb-7 flex items-center gap-3">
-                            <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#F3EAFB] text-[#59349A] shadow-sm">
+                            <motion.div
+                                animate={{
+                                    rotate: [0, -8, 8, 0],
+                                    y: [0, -3, 0],
+                                }}
+                                transition={{
+                                    duration: 4,
+                                    repeat: Infinity,
+                                    ease: "easeInOut",
+                                }}
+                                className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#F3EAFB] text-[#59349A] shadow-sm"
+                            >
                                 <MessageSquareText size={23} />
-                            </div>
+                            </motion.div>
+
                             <div>
                                 <h2 className="text-xl font-extrabold text-[#401047]">
                                     Send a Message
@@ -272,14 +494,30 @@ const ContactContent = () => {
 
                         {sent ? (
                             <motion.div
-                                initial={{ opacity: 0, scale: 0.9 }}
-                                animate={{ opacity: 1, scale: 1 }}
-                                transition={{ duration: 0.45 }}
+                                initial={{
+                                    opacity: 0,
+                                    scale: 0.85,
+                                    y: 25,
+                                }}
+                                animate={{
+                                    opacity: 1,
+                                    scale: 1,
+                                    y: 0,
+                                }}
+                                transition={{ duration: 0.5 }}
                                 className="rounded-2xl border border-[#E8CFF0] bg-[#FDF5F3] p-8 text-center"
                             >
-                                <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-green-100 text-green-600">
+                                <motion.div
+                                    initial={{ scale: 0 }}
+                                    animate={{ scale: 1, rotate: 360 }}
+                                    transition={{
+                                        duration: 0.7,
+                                        type: "spring",
+                                    }}
+                                    className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-green-100 text-green-600"
+                                >
                                     <CheckCircle2 size={32} />
-                                </div>
+                                </motion.div>
 
                                 <h3 className="mt-5 text-lg font-extrabold text-[#401047]">
                                     Message received!
@@ -438,9 +676,16 @@ const ContactContent = () => {
                                     disabled={submitting}
                                     className="group relative flex w-full items-center justify-center gap-3 overflow-hidden rounded-xl bg-gradient-to-r from-[#59349A] to-[#401047] py-4 font-bold text-white shadow-lg shadow-[#59349A]/25 transition-all hover:from-[#6B41B5] hover:to-[#59349A] disabled:cursor-not-allowed disabled:opacity-60"
                                 >
-                                    <span
+                                    <motion.span
                                         aria-hidden="true"
-                                        className="pointer-events-none absolute inset-y-0 -left-full w-1/2 bg-gradient-to-r from-transparent via-white/25 to-transparent transition-all duration-700 group-hover:left-full"
+                                        animate={{ x: ["-150%", "250%"] }}
+                                        transition={{
+                                            duration: 2.5,
+                                            repeat: Infinity,
+                                            ease: "linear",
+                                            repeatDelay: 1,
+                                        }}
+                                        className="pointer-events-none absolute inset-y-0 w-1/3 bg-gradient-to-r from-transparent via-white/25 to-transparent"
                                     />
 
                                     {submitting ? (
@@ -469,36 +714,75 @@ const ContactContent = () => {
                         )}
                     </motion.div>
 
-                    {/* Contact info + socials */}
+                    {/* Contact information and socials */}
                     <motion.div
                         initial="hidden"
-                        animate="visible"
+                        whileInView="visible"
+                        viewport={{ once: true, amount: 0.1 }}
                         variants={containerVariants}
                         className="space-y-5 lg:col-span-2"
                     >
-                        {contactCards.map((card) => {
+                        {contactCards.map((card, index) => {
                             const Icon = card.icon;
 
                             return (
                                 <motion.div
                                     key={card.label}
-                                    variants={itemVariants}
-                                    whileHover={{ x: 6 }}
+                                    variants={{
+                                        hidden: {
+                                            opacity: 0,
+                                            x: 45,
+                                        },
+                                        visible: {
+                                            opacity: 1,
+                                            x: 0,
+                                            transition: {
+                                                duration: 0.65,
+                                                delay: index * 0.12,
+                                            },
+                                        },
+                                    }}
+                                    whileHover={{
+                                        x: 7,
+                                        y: -4,
+                                        boxShadow:
+                                            "0px 18px 35px rgba(89,52,154,0.10)",
+                                    }}
                                     transition={{ duration: 0.3 }}
-                                    className="rounded-3xl border border-[#E8CFF0] bg-white p-6 shadow-sm"
+                                    className="group relative overflow-hidden rounded-3xl border border-[#E8CFF0] bg-white p-6 shadow-sm"
                                 >
+                                    {/* Animated card accent */}
+                                    <motion.div
+                                        initial={{ scaleY: 0 }}
+                                        whileInView={{ scaleY: 1 }}
+                                        viewport={{ once: true }}
+                                        transition={{
+                                            duration: 0.6,
+                                            delay: index * 0.15,
+                                        }}
+                                        className="absolute bottom-0 left-0 top-0 w-1 origin-bottom rounded-full bg-gradient-to-b from-[#8F51EA] to-[#D9A94A]"
+                                    />
+
                                     <div className="flex items-start gap-4">
-                                        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#F3EAFB] text-[#59349A]">
+                                        <motion.div
+                                            whileHover={{
+                                                rotate: 12,
+                                                scale: 1.12,
+                                            }}
+                                            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#F3EAFB] text-[#59349A] transition-colors group-hover:bg-[#59349A] group-hover:text-white"
+                                        >
                                             <Icon size={20} />
-                                        </div>
+                                        </motion.div>
 
                                         <div>
                                             <p className="text-xs font-bold uppercase tracking-wider text-[#BE3984]">
                                                 {card.label}
                                             </p>
+
                                             <p className="mt-1 font-bold text-[#401047]">
                                                 {card.value}
                                             </p>
+
                                             <p className="mt-1 text-xs leading-5 text-[#77718B]">
                                                 {card.hint}
                                             </p>
@@ -510,16 +794,54 @@ const ContactContent = () => {
 
                         {/* Social links */}
                         <motion.div
-                            variants={itemVariants}
-                            className="rounded-3xl border border-[#E8CFF0] bg-gradient-to-b from-white to-[#FFFAF8] p-6 shadow-sm"
+                            variants={{
+                                hidden: { opacity: 0, y: 35 },
+                                visible: {
+                                    opacity: 1,
+                                    y: 0,
+                                    transition: { duration: 0.7 },
+                                },
+                            }}
+                            whileHover={{
+                                y: -5,
+                                boxShadow:
+                                    "0px 20px 40px rgba(89,52,154,0.12)",
+                            }}
+                            className="relative overflow-hidden rounded-3xl border border-[#E8CFF0] bg-gradient-to-b from-white to-[#FFFAF8] p-6 shadow-sm"
                         >
+                            {/* Floating decorative sparkle */}
+                            <motion.div
+                                animate={{
+                                    rotate: 360,
+                                    scale: [1, 1.2, 1],
+                                }}
+                                transition={{
+                                    rotate: {
+                                        duration: 15,
+                                        repeat: Infinity,
+                                        ease: "linear",
+                                    },
+                                    scale: {
+                                        duration: 3,
+                                        repeat: Infinity,
+                                    },
+                                }}
+                                className="absolute right-5 top-5 text-[#D9A94A]/70"
+                            >
+                                <Sparkles size={23} />
+                            </motion.div>
+
                             <h3 className="flex items-center gap-3 text-sm font-bold uppercase tracking-wider text-[#401047]">
                                 Follow PixelMart
+
                                 <motion.span
                                     initial={{ width: 0 }}
                                     whileInView={{ width: 32 }}
                                     viewport={{ once: true }}
-                                    transition={{ duration: 0.6, delay: 0.2 }}
+                                    transition={{
+                                        duration: 0.6,
+                                        delay: 0.2,
+                                    }}
                                     className="h-1 rounded-full bg-[#D9A94A]"
                                 />
                             </h3>
@@ -530,17 +852,30 @@ const ContactContent = () => {
                             </p>
 
                             <div className="mt-4 flex flex-wrap gap-3">
-                                {socials.map((social) => (
+                                {socials.map((social, index) => (
                                     <motion.a
                                         key={social.name}
                                         href={social.href}
                                         target="_blank"
                                         rel="noopener noreferrer"
                                         aria-label={social.name}
+                                        initial={{
+                                            opacity: 0,
+                                            y: 15,
+                                        }}
+                                        whileInView={{
+                                            opacity: 1,
+                                            y: 0,
+                                        }}
+                                        viewport={{ once: true }}
+                                        transition={{
+                                            delay: index * 0.1,
+                                            duration: 0.4,
+                                        }}
                                         whileHover={{
-                                            y: -5,
-                                            scale: 1.1,
-                                            rotate: 6,
+                                            y: -7,
+                                            scale: 1.12,
+                                            rotate: 8,
                                         }}
                                         whileTap={{ scale: 0.92 }}
                                         className="flex h-11 w-11 items-center justify-center rounded-full border border-[#E8CFF0] bg-white text-[#59349A] shadow-sm transition-colors duration-300 hover:border-[#8F51EA] hover:bg-[#8F51EA] hover:text-white"
@@ -557,24 +892,83 @@ const ContactContent = () => {
                             </div>
                         </motion.div>
 
+                        {/* Seller CTA */}
                         <motion.div
-                            variants={itemVariants}
-                            className="rounded-3xl border border-[#E8CFF0] bg-[#401047] p-6 text-center shadow-sm"
+                            variants={{
+                                hidden: {
+                                    opacity: 0,
+                                    y: 35,
+                                    scale: 0.95,
+                                },
+                                visible: {
+                                    opacity: 1,
+                                    y: 0,
+                                    scale: 1,
+                                    transition: {
+                                        duration: 0.7,
+                                    },
+                                },
+                            }}
+                            whileHover={{
+                                y: -6,
+                                boxShadow:
+                                    "0px 20px 40px rgba(64,16,71,0.25)",
+                            }}
+                            className="group relative overflow-hidden rounded-3xl border border-[#59349A]/20 bg-[#401047] p-6 text-center shadow-sm"
                         >
-                            <p className="text-sm font-bold text-white">
+                            {/* Animated CTA glow */}
+                            <motion.div
+                                animate={{
+                                    x: ["-100%", "200%"],
+                                }}
+                                transition={{
+                                    duration: 5,
+                                    repeat: Infinity,
+                                    ease: "linear",
+                                    repeatDelay: 1,
+                                }}
+                                className="pointer-events-none absolute inset-y-0 w-1/2 bg-gradient-to-r from-transparent via-white/10 to-transparent"
+                            />
+
+                            <motion.div
+                                animate={{
+                                    y: [0, -5, 0],
+                                    rotate: [0, 5, 0],
+                                }}
+                                transition={{
+                                    duration: 4,
+                                    repeat: Infinity,
+                                    ease: "easeInOut",
+                                }}
+                                className="relative mx-auto mb-3 flex h-11 w-11 items-center justify-center rounded-xl bg-white/10 text-[#D9A94A]"
+                            >
+                                <Sparkles size={23} />
+                            </motion.div>
+
+                            <p className="relative text-sm font-bold text-white">
                                 Looking for seller answers?
                             </p>
-                            <p className="mt-2 text-xs leading-5 text-[#E8CFF0]">
+
+                            <p className="relative mt-2 text-xs leading-5 text-[#E8CFF0]">
                                 Our seller guide covers applications,
                                 listings, and payouts.
                             </p>
 
                             <Link
                                 href="/become-a-seller"
-                                className="mt-4 inline-flex items-center gap-2 rounded-xl bg-white px-5 py-2.5 text-xs font-bold text-[#401047] transition hover:-translate-y-0.5 hover:shadow-lg"
+                                className="group/link relative mt-4 inline-flex items-center gap-2 rounded-xl bg-white px-5 py-2.5 text-xs font-bold text-[#401047] transition hover:-translate-y-1 hover:shadow-lg"
                             >
                                 Become a Seller
-                                <ArrowRight size={14} />
+
+                                <motion.span
+                                    animate={{ x: [0, 4, 0] }}
+                                    transition={{
+                                        duration: 1.4,
+                                        repeat: Infinity,
+                                    }}
+                                >
+                                    <ArrowRight size={14} />
+                                </motion.span>
                             </Link>
                         </motion.div>
                     </motion.div>
