@@ -26,6 +26,10 @@ import {
     StatsSkeleton,
     ErrorBanner,
 } from "@/components/dashboard";
+import {
+    BarChartCard,
+    LineChartCard,
+} from "@/components/dashboard/Charts";
 
 interface SellerOverview {
     totalProducts: number;
@@ -44,6 +48,25 @@ const initialOverview: SellerOverview = {
     totalEarnings: 0,
     averageRating: 0,
 };
+
+interface MonthlyStat {
+    month: string;
+    salesCount: number;
+    grossEarnings: number;
+    netEarnings: number;
+}
+
+/** "2026-05" → "May 26" */
+function formatMonth(month: string) {
+    const parsed = new Date(`${month}-01T00:00:00`);
+
+    if (Number.isNaN(parsed.getTime())) return month;
+
+    return parsed.toLocaleDateString("en-US", {
+        month: "short",
+        year: "2-digit",
+    });
+}
 
 const statCards = [
     {
@@ -151,6 +174,7 @@ const quickActions = [
 
 export default function SellerDashboard() {
     const [overview, setOverview] = useState<SellerOverview>(initialOverview);
+    const [monthly, setMonthly] = useState<MonthlyStat[]>([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
 
@@ -161,13 +185,16 @@ export default function SellerDashboard() {
 
             const apiUrl = process.env.NEXT_PUBLIC_API_URL;
 
-            const response = await fetch(
-                `${apiUrl}/api/sellers/overview`,
-                {
+            const [response, statsResponse] = await Promise.all([
+                fetch(`${apiUrl}/api/sellers/overview`, {
                     credentials: "include",
                     cache: "no-store",
-                }
-            );
+                }),
+                fetch(`${apiUrl}/api/sellers/monthly-stats`, {
+                    credentials: "include",
+                    cache: "no-store",
+                }),
+            ]);
 
             const result = await response.json();
 
@@ -181,6 +208,18 @@ export default function SellerDashboard() {
                 ...initialOverview,
                 ...result.data,
             });
+
+            // The monthly chart is supplementary — a failure here should
+            // not blank the whole dashboard.
+            try {
+                const statsResult = await statsResponse.json();
+
+                if (statsResponse.ok && statsResult.success) {
+                    setMonthly(statsResult.data || []);
+                }
+            } catch {
+                // Keep the empty chart state.
+            }
         } catch (error) {
             setError(
                 error instanceof Error
@@ -327,6 +366,61 @@ export default function SellerDashboard() {
                     </div>
                 )}
             </section>
+
+            {/* Performance Charts */}
+            {!loading && (
+            <section aria-label="Store performance charts">
+                <div className="mb-4 flex items-center gap-2">
+                    <span className="h-1.5 w-1.5 rounded-full bg-[#BE3984]" />
+                    <h2 className="text-sm font-bold uppercase tracking-[0.18em] text-[#59349A]">
+                        Performance
+                    </h2>
+                </div>
+
+                <div className="grid gap-6 lg:grid-cols-2">
+                    <LineChartCard
+                        title="Earnings Trend"
+                        description="Net earnings recorded over the last 12 months."
+                        icon={CircleDollarSign}
+                        data={monthly.map((entry) => ({
+                            label: formatMonth(entry.month),
+                            net: entry.netEarnings,
+                            gross: entry.grossEarnings,
+                        }))}
+                        series={[
+                            {
+                                key: "gross",
+                                name: "Gross",
+                                color: "#8F51EA",
+                            },
+                            {
+                                key: "net",
+                                name: "Net",
+                                color: "#27866A",
+                            },
+                        ]}
+                        valueFormatter={(value) => `$${value.toFixed(2)}`}
+                        emptyLabel="No earnings recorded yet — make your first sale!"
+                        delay={0.05}
+                    />
+
+                    <BarChartCard
+                        title="Monthly Sales"
+                        description="Number of completed sales per month."
+                        icon={TrendingUp}
+                        data={monthly.map((entry) => ({
+                            label: formatMonth(entry.month),
+                            sales: entry.salesCount,
+                        }))}
+                        dataKey="sales"
+                        name="Sales"
+                        color="#BE3984"
+                        emptyLabel="No sales recorded yet — your chart will appear here."
+                        delay={0.15}
+                    />
+                </div>
+            </section>
+            )}
 
             {/* Quick Actions */}
             <SectionCard

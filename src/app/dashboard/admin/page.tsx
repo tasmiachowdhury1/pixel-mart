@@ -14,6 +14,8 @@ import {
     ShieldCheck,
     CreditCard,
     Sparkles,
+    TrendingUp,
+    PieChart,
 } from "lucide-react";
 import {
     DashboardShell,
@@ -24,6 +26,12 @@ import {
     StatsSkeleton,
     ErrorBanner,
 } from "@/components/dashboard";
+import {
+    BarChartCard,
+    LineChartCard,
+    PieChartCard,
+    type SeriesPoint,
+} from "@/components/dashboard/Charts";
 
 interface Overview {
     totalUsers: number;
@@ -33,6 +41,30 @@ interface Overview {
     totalProducts: number;
     totalOrders: number;
     paidOrders: number;
+}
+
+interface ChartData {
+    monthlySales: { month: string; orders: number; revenue: number }[];
+    monthlyUsers: { month: string; count: number }[];
+    categoryDistribution: { category: string; count: number }[];
+}
+
+const emptyCharts: ChartData = {
+    monthlySales: [],
+    monthlyUsers: [],
+    categoryDistribution: [],
+};
+
+/** "2026-05" → "May 26" */
+function formatMonth(month: string) {
+    const parsed = new Date(`${month}-01T00:00:00`);
+
+    if (Number.isNaN(parsed.getTime())) return month;
+
+    return parsed.toLocaleDateString("en-US", {
+        month: "short",
+        year: "2-digit",
+    });
 }
 
 const initialOverview: Overview = {
@@ -127,6 +159,7 @@ const quickActions = [
 
 export default function AdminDashboard() {
     const [overview, setOverview] = useState<Overview>(initialOverview);
+    const [charts, setCharts] = useState<ChartData>(emptyCharts);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
     const [reloadKey, setReloadKey] = useState(0);
@@ -136,23 +169,45 @@ export default function AdminDashboard() {
             try {
                 const apiUrl = process.env.NEXT_PUBLIC_API_URL;
 
-                const response = await fetch(
-                    `${apiUrl}/api/admin/overview`,
-                    {
+                const [overviewResponse, chartsResponse] = await Promise.all([
+                    fetch(`${apiUrl}/api/admin/overview`, {
                         credentials: "include",
                         cache: "no-store",
-                    }
-                );
+                    }),
+                    fetch(`${apiUrl}/api/admin/stats/charts`, {
+                        credentials: "include",
+                        cache: "no-store",
+                    }),
+                ]);
 
-                const result = await response.json();
+                const overviewResult = await overviewResponse.json();
 
-                if (!response.ok || !result.success) {
+                if (!overviewResponse.ok || !overviewResult.success) {
                     throw new Error(
-                        result.message || "Failed to load dashboard statistics."
+                        overviewResult.message ||
+                            "Failed to load dashboard statistics."
                     );
                 }
 
-                setOverview(result.data);
+                setOverview(overviewResult.data);
+
+                // Charts are supplementary — a failure here should not
+                // blank the whole dashboard.
+                try {
+                    const chartsResult = await chartsResponse.json();
+
+                    if (chartsResponse.ok && chartsResult.success) {
+                        setCharts({
+                            monthlySales: chartsResult.monthlySales || [],
+                            monthlyUsers: chartsResult.monthlyUsers || [],
+                            categoryDistribution:
+                                chartsResult.categoryDistribution || [],
+                        });
+                    }
+                } catch {
+                    // Keep the empty chart state.
+                }
+
                 setError("");
             } catch (error) {
                 setError(
@@ -232,6 +287,69 @@ export default function AdminDashboard() {
                                     index={index}
                                 />
                             ))}
+                        </div>
+                    </section>
+
+                    {/* ------------------------------ Charts ------------------------------ */}
+                    <section aria-label="Marketplace charts">
+                        <div className="mb-4 flex items-center gap-2">
+                            <span className="h-1.5 w-1.5 rounded-full bg-[#BE3984]" />
+                            <h2 className="text-sm font-bold uppercase tracking-[0.18em] text-[#59349A]">
+                                Analytics
+                            </h2>
+                        </div>
+
+                        <div className="grid gap-6 lg:grid-cols-2 xl:grid-cols-3">
+                            <BarChartCard
+                                title="Monthly Revenue"
+                                description="Order revenue recorded per month."
+                                icon={TrendingUp}
+                                data={charts.monthlySales.map((entry) => ({
+                                    label: formatMonth(entry.month),
+                                    revenue: entry.revenue,
+                                }))}
+                                dataKey="revenue"
+                                name="Revenue"
+                                color="#59349A"
+                                valueFormatter={(value) =>
+                                    `$${value.toLocaleString()}`
+                                }
+                                emptyLabel="No revenue has been recorded yet."
+                                delay={0.05}
+                            />
+
+                            <LineChartCard
+                                title="New Users"
+                                description="Account signups per month."
+                                icon={Users}
+                                data={charts.monthlyUsers.map((entry) => ({
+                                    label: formatMonth(entry.month),
+                                    users: entry.count,
+                                }))}
+                                series={[
+                                    {
+                                        key: "users",
+                                        name: "Signups",
+                                        color: "#8F51EA",
+                                    },
+                                ]}
+                                emptyLabel="No signups recorded yet."
+                                delay={0.15}
+                            />
+
+                            <PieChartCard
+                                title="Products by Category"
+                                description="How the catalog is distributed."
+                                icon={PieChart}
+                                data={charts.categoryDistribution.map(
+                                    (entry) => ({
+                                        name: entry.category,
+                                        value: entry.count,
+                                    })
+                                )}
+                                emptyLabel="No products to chart yet."
+                                delay={0.25}
+                            />
                         </div>
                     </section>
 
