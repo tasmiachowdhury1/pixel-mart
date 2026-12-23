@@ -197,8 +197,8 @@ export default function Navbar({
                                 key={link.href}
                                 href={link.href}
                                 className={`relative whitespace-nowrap rounded-full px-3.5 py-2 text-[13px] font-semibold transition-all duration-300 ${isActive(link.href)
-                                        ? "bg-[#401047] text-white shadow-md"
-                                        : "text-[#401047] hover:bg-[#E8CFF0]"
+                                    ? "bg-[#401047] text-white shadow-md"
+                                    : "text-[#401047] hover:bg-[#E8CFF0]"
                                     }`}
                             >
                                 {link.name}
@@ -262,7 +262,7 @@ export default function Navbar({
                         ) : user ? (
                             <>
                                 <Link
-                                    href={dashboardRoute}
+                                    href="/dashboard"
                                     className="flex items-center gap-2 rounded-full px-4 py-2 text-[13px] font-semibold text-[#401047] transition hover:bg-[#E8CFF0]"
                                 >
                                     <LayoutDashboard size={17} />
@@ -336,8 +336,8 @@ export default function Navbar({
                                     href={link.href}
                                     onClick={handleNavigation}
                                     className={`rounded-xl px-4 py-3 text-sm font-semibold transition ${isActive(link.href)
-                                            ? "bg-[#401047] text-white"
-                                            : "text-[#401047] hover:bg-[#E8CFF0]"
+                                        ? "bg-[#401047] text-white"
+                                        : "text-[#401047] hover:bg-[#E8CFF0]"
                                         }`}
                                 >
                                     {link.name}
@@ -385,7 +385,7 @@ export default function Navbar({
                             ) : user ? (
                                 <>
                                     <Link
-                                        href={dashboardRoute}
+                                        href="/dashboard"
                                         onClick={handleNavigation}
                                         className="flex items-center gap-3 rounded-xl bg-[#E8CFF0] px-4 py-3 font-semibold text-[#401047]"
                                     >
@@ -436,18 +436,18 @@ export default function Navbar({
                         </div>
 
                         <div className="mt-5 flex items-center justify-center gap-2 text-xs text-[#8B6B91]">
-                        <motion.span
-                            animate={{ rotate: [0, 20, -20, 0] }}
-                            transition={{
-                                duration: 3,
-                                repeat: Infinity,
-                                ease: "easeInOut",
-                            }}
-                            className="flex"
-                        >
-                            <Sparkles size={14} className="text-[#D9A94A]" />
-                        </motion.span>
-                        Discover something creative with PixelMart
+                            <motion.span
+                                animate={{ rotate: [0, 20, -20, 0] }}
+                                transition={{
+                                    duration: 3,
+                                    repeat: Infinity,
+                                    ease: "easeInOut",
+                                }}
+                                className="flex"
+                            >
+                                <Sparkles size={14} className="text-[#D9A94A]" />
+                            </motion.span>
+                            Discover something creative with PixelMart
                         </div>
                     </div>
                 )}
