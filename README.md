@@ -1,24 +1,22 @@
 # PixelMart 🛍️
 
-A full-stack digital marketplace where users can discover, purchase, and sell digital products. PixelMart provides dedicated dashboards for buyers, sellers, and administrators, with product management, secure checkout, order tracking, reviews, and marketplace moderation.
+**PixelMart** is a full-stack **digital product marketplace** where creators sell
+digital goods (templates, UI kits, graphics, fonts, code snippets and more) and
+buyers discover, purchase and review them through secure Stripe checkout. The
+platform ships with role-based dashboards for **buyers**, **sellers** and
+**administrators**, plus a **Gemini-powered AI assistant** that turns a plain
+English request into matched product recommendations.
 
 ---
 
 ## 🌐 Project Links
 
-- **Live Website:** [Add your deployed frontend URL]
-- **Backend API:** [Add your deployed backend URL]
-- **GitHub Repository:** [Add your GitHub repository URL]
-
----
-
-## 📖 About the Project
-
-PixelMart is a digital marketplace designed to connect digital product creators and buyers through a user-friendly platform.
-
-Sellers can apply for seller access, manage their products, track orders, and monitor their earnings. Buyers can explore products, make purchases, view their orders, and share reviews. Administrators can manage users, review seller applications, approve or reject products, and monitor marketplace activity.
-
-The platform uses role-based access control to provide different features and permissions for buyers, sellers, and administrators.
+| Resource         | URL                                                                    |
+| ---------------- | ---------------------------------------------------------------------- |
+| **Live Website** | [pixel-mart-client.vercel.app](https://pixel-mart-client.vercel.app)    |
+| **Backend API**  | [pixel-mart-server.vercel.app](https://pixel-mart-server.vercel.app)    |
+| **Client repo**  | [github.com/tasmiachowdhury1/pixel-mart](https://github.com/tasmiachowdhury1/pixel-mart) |
+| **Server repo**  | [github.com/tasmiachowdhury1/pixel-mart-server](https://github.com/tasmiachowdhury1/pixel-mart-server) |
 
 ---
 
@@ -26,390 +24,222 @@ The platform uses role-based access control to provide different features and pe
 
 ### 👤 Authentication & User Management
 
-- User authentication and session management.
+- Email/password authentication and sessions via **Better Auth** (MongoDB adapter).
 - Google social login.
-- User profile management.
-- Role-based access control.
-- Separate dashboards for buyers, sellers, and administrators.
+- Server-side **role-based access control** (`admin` / `seller` / `buyer`),
+  enforced on the Express API — never trusted from the client.
+- Guest redirects for protected routes, and login/register pages that bounce
+  authenticated users to their dashboard.
+- Admin **block / unblock** users — blocked accounts get `403` on every
+  authenticated API call until restored.
 
-### 🛒 Buyer Features
+### 🛒 Buyer Experience
 
-- Browse and search digital products.
-- Filter products by category, price, rating, and file type.
-- Sort products using available sorting options.
-- View detailed product information.
-- Purchase products through Stripe Checkout.
-- View personal order history.
-- Submit reviews for purchased products.
+- Explore page driven entirely by the URL: search, category, price range,
+  rating, file type, sorting and pagination (shareable/bookmarkable links).
+- Product detail pages with gallery, seller info and reviews.
+- Stripe Checkout purchase flow with success / failed / cancelled pages.
+- Purchase history, personal reviews, and profile management.
 
-### 🏪 Seller Features
+### 🏪 Seller Tools
 
-- Apply to become a seller.
-- Manage seller profile information.
-- Create, update, and delete products.
-- Track product approval status.
-- View orders containing their products.
-- Monitor seller dashboard statistics and earnings.
+- Apply to become a seller (admin approval required).
+- Add / manage products with approval tracking.
+- Sales & earnings dashboards with **12-month charts** from real order data.
+- Reviews received on their products.
 
-### 🛡️ Admin Features
+### 🛡️ Admin Panel
 
-- View marketplace statistics.
-- Manage users and their roles.
-- Review seller applications.
-- Approve or reject seller applications.
-- View and manage marketplace products.
-- Approve or reject submitted products.
-- Monitor order activity and marketplace performance.
+- Platform overview with **real-data charts** (monthly sales, new users,
+  category distribution).
+- Manage users & roles, block/unblock accounts.
+- Review seller applications (approve / reject).
+- Moderate all products (approve / reject), orders, payments and reviews.
+- Review moderation with a required removal reason.
 
-### ⭐ Review System
+### 🤖 AI Assistant (Google Gemini)
 
-- Submit product reviews.
-- Update and delete personal reviews.
-- View product reviews.
-- View seller reviews.
-- Display featured customer reviews.
-
-### 💳 Payment Integration
-
-- Stripe Checkout integration.
-- Payment verification.
-- Stripe webhook handling.
-- Payment and order status updates.
+- "Ask PixelMart" panel on the home page — plain English queries like
+  *“show me UI kits between $10 and $30”* or *“how do I become a seller?”*
+- Gemini parses the intent (product search vs. marketplace help) with a
+  **model-rotation chain** so a quota-limited or retired model never breaks the
+  feature, plus a local relevance-ranking fallback.
+- Clear loading, empty and error states, with a per-card “why this matched”
+  reason.
 
 ### 🎨 User Experience
 
-- Responsive design.
-- Animated UI elements using Framer Motion.
-- Interactive product cards and modals.
-- Toast notifications.
-- Loading, error, and empty states.
+- Responsive design (mobile drawer, sticky top nav, collapsible dashboard
+  sidebar) matching one consistent design language.
+- Framer Motion animations, toast notifications, loading skeletons, dedicated
+  error / not-found / unauthorized pages.
+- Legal pages: Privacy Policy, Terms of Service, About, Contact.
 
 ---
 
-## 🧰 Technology Stack
+## 🧰 Technology Stack & npm Packages
 
-### Frontend
+### Frontend (this repo)
 
-- Next.js
-- React
-- TypeScript
-- Tailwind CSS
-- Framer Motion
-- Lucide React
-- React Hot Toast
+| Package | Why |
+| ------- | --- |
+| `next` (16.5.2, App Router + Turbopack) | React framework, SSR, routing, redirects/proxy |
+| `react` / `react-dom` 19 | UI library |
+| `typescript` | Type safety |
+| `tailwindcss` + `@tailwindcss/postcss` + `tw-animate-css` | Utility-first styling |
+| `framer-motion` / `motion` | Animations |
+| `lucide-react`, `@hugeicons/*`, `@fortawesome/*`, `@base-ui/react` | Icons & UI primitives |
+| `react-hook-form` + `zod` + `@hookform/resolvers` | Forms & validation |
+| `better-auth` + `@better-auth/mongo-adapter` | Authentication & sessions |
+| `recharts` | Dashboard charts |
+| `react-hot-toast` / `sonner` | Toast notifications |
+| `date-fns` | Date formatting |
+| `clsx`, `tailwind-merge`, `class-variance-authority`, `cn` | Class utilities |
+| `mongodb` | Direct DB access for the Better Auth server instance |
 
-### Backend
+### Backend ([pixel-mart-server](https://github.com/tasmiachowdhury1/pixel-mart-server))
 
-- Node.js
-- Express.js
-- MongoDB
-- Stripe
-- Better Auth
+`express`, `mongodb`, `stripe`, `cors`, `dotenv` — plus Google **Gemini** via
+the REST API for AI recommendations.
 
 ### Tools & Services
 
-- Git and GitHub
-- Vercel
-- Environment variables for configuration
+- **Vercel** — frontend & backend hosting
+- **MongoDB Atlas** — database
+- **Stripe** — payments
+- **Google OAuth** — social login
+- **Google AI Studio** — Gemini API key
 
 ---
 
-## 🔐 Environment Configuration
+## 🚀 Getting Started
 
-PixelMart requires environment variables for database connectivity, authentication, API communication, and Stripe integration.
+### Prerequisites
 
-| Configuration            | Purpose                              |
-| ------------------------ | ------------------------------------ |
-| Frontend API URL         | Connects the frontend to the backend |
-| MongoDB connection       | Database connectivity                |
-| Better Auth database URL | Authentication database connection   |
-| Google OAuth credentials | Google social authentication         |
-| Stripe secret key        | Server-side Stripe operations        |
-| Stripe webhook secret    | Verifies incoming Stripe webhooks    |
+- Node.js 20+
+- A MongoDB database (e.g. MongoDB Atlas)
+- Stripe account + test keys
+- Google OAuth credentials
+- A Gemini API key ([Google AI Studio](https://aistudio.google.com/apikey))
 
----
+### 1. Clone & install
 
-# 🔌 API Documentation
+```bash
+git clone https://github.com/tasmiachowdhury1/pixel-mart.git
+cd pixel-mart
+npm install
+```
 
-**Base URL:** `http://localhost:5000`
+### 2. Configure environment
 
-PixelMart provides REST API endpoints for user management, sellers, categories, products, creators, reviews, orders, and Stripe payment processing.
+Create `.env.local` in the project root (never commit it — `.env*` is
+git-ignored):
 
-## 1. Admin APIs
+| Variable                | Where it's used              | Purpose                                    |
+| ----------------------- | ---------------------------- | ------------------------------------------ |
+| `NEXT_PUBLIC_API_URL`   | Browser                      | Base URL of the Express backend            |
+| `BETTER_AUTH_SECRET`    | Server                       | Better Auth signing secret                 |
+| `BETTER_AUTH_URL`       | Server                       | This app's base URL                        |
+| `MONGODB_URI`           | Server                       | MongoDB connection string                  |
+| `GOOGLE_CLIENT_ID`      | Server                       | Google OAuth client id                     |
+| `GOOGLE_CLIENT_SECRET`  | Server                       | Google OAuth client secret                 |
 
-**Base Path:** `/api/admin`
+> Stripe keys (`STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`) and the
+> `GEMINI_API_KEY` live **only** in the backend `.env` — they are never exposed
+> to the browser. See the server repo's `.env.example`.
 
-| Method | Endpoint                                         |
-| ------ | ------------------------------------------------ |
-| GET    | `/api/admin/overview`                            |
-| GET    | `/api/admin/order-status-summary`                |
-| GET    | `/api/admin/users`                               |
-| PATCH  | `/api/admin/users/:userId/role`                  |
-| GET    | `/api/admin/seller-applications`                 |
-| PATCH  | `/api/admin/seller-applications/:userId/approve` |
-| PATCH  | `/api/admin/seller-applications/:userId/reject`  |
-| GET    | `/api/admin/products`                            |
-| PATCH  | `/api/admin/products/:productId/approve`         |
-| PATCH  | `/api/admin/products/:productId/reject`          |
+### 3. Run
 
-**Purpose:**
+```bash
+# terminal 1 — backend (port 5000)
+cd ../pixel-mart-server && npm install && npm run dev
 
-- Retrieve admin dashboard statistics.
-- View order status summaries.
-- Search and manage users.
-- Update user roles.
-- Review seller applications.
-- Approve or reject seller applications.
-- View, approve, and reject products.
+# terminal 2 — frontend (port 3000)
+npm run dev
+```
 
-**Access:** Authenticated administrators.
+Open [http://localhost:3000](http://localhost:3000).
 
-## 2. Seller APIs
+### 4. Production build
 
-**Base Path:** `/api/sellers`
-
-| Method | Endpoint                              |
-| ------ | ------------------------------------- |
-| GET    | `/api/sellers/overview`               |
-| DELETE | `/api/sellers/my-products/:productId` |
-| GET    | `/api/sellers/my-products`            |
-| POST   | `/api/sellers/my-products`            |
-| GET    | `/api/sellers/my-orders`              |
-| GET    | `/api/sellers/profile`                |
-| PATCH  | `/api/sellers/profile`                |
-| GET    | `/api/sellers/my-application`         |
-| POST   | `/api/sellers/apply`                  |
-
-**Purpose:**
-
-- Retrieve seller dashboard statistics.
-- Manage seller products.
-- View seller orders.
-- Retrieve and update seller profiles.
-- Check seller application status.
-- Submit seller applications.
-
-**Access:** Authentication required; seller-specific operations enforce seller authorization.
-
-## 3. Category APIs
-
-**Base Path:** `/api/categories`
-
-| Method | Endpoint          |
-| ------ | ----------------- |
-| GET    | `/api/categories` |
-
-**Purpose:**
-
-- Retrieve available product categories.
-
-**Access:** Public.
-
-## 4. Product APIs
-
-**Base Path:** `/api/products`
-
-| Method | Endpoint            |
-| ------ | ------------------- |
-| GET    | `/api/products`     |
-| GET    | `/api/products/:id` |
-
-**Purpose:**
-
-- Retrieve products with search, filtering, sorting, and pagination.
-- Retrieve individual product details using a product ID.
-
-**Supported query parameters for product listing:**
-
-- `search`
-- `category`
-- `minPrice`
-- `maxPrice`
-- `rating`
-- `fileType`
-- `sort`
-- `page`
-- `limit`
-
-**Access:** Public.
-
-## 5. Creator APIs
-
-**Base Path:** `/api/creators`
-
-| Method | Endpoint                  |
-| ------ | ------------------------- |
-| GET    | `/api/creators`           |
-| GET    | `/api/creators/all`       |
-| GET    | `/api/creators/:sellerId` |
-
-**Purpose:**
-
-- Retrieve creator information.
-- Retrieve the complete creator listing.
-- Retrieve an individual creator's information using their seller ID.
-
-**Access:** As configured in the backend routes.
-
-## 6. Review APIs
-
-**Base Path:** `/api/reviews`
-
-| Method | Endpoint                          |
-| ------ | --------------------------------- |
-| POST   | `/api/reviews/product/:productId` |
-| PATCH  | `/api/reviews/:reviewId`          |
-| DELETE | `/api/reviews/:reviewId`          |
-| GET    | `/api/reviews/my-reviews`         |
-| GET    | `/api/reviews/seller-reviews`     |
-| GET    | `/api/reviews/product/:productId` |
-| GET    | `/api/reviews/featured`           |
-
-**Purpose:**
-
-- Submit product reviews.
-- Update existing reviews.
-- Delete reviews.
-- Retrieve reviews submitted by the authenticated user.
-- Retrieve seller-related reviews.
-- Retrieve reviews for an individual product.
-- Retrieve featured customer reviews.
-
-**Access:** Public access for public review listings; authentication and ownership checks apply to restricted review operations.
-
-## 7. Order APIs
-
-**Base Path:** `/api/orders`
-
-| Method | Endpoint                       |
-| ------ | ------------------------------ |
-| GET    | `/api/orders`                  |
-| GET    | `/api/orders/my-orders`        |
-| POST   | `/api/orders/checkout-session` |
-| GET    | `/api/orders/verify-payment`   |
-
-**Purpose:**
-
-- Retrieve order-related information.
-- Retrieve the authenticated buyer's orders.
-- Create Stripe Checkout sessions.
-- Verify Stripe payment sessions.
-
-**Access:** Authentication required for buyer-specific order and payment operations.
-
-## 8. Stripe Webhook API
-
-**Base Path:** `/api/stripe`
-
-| Method | Endpoint              |
-| ------ | --------------------- |
-| POST   | `/api/stripe/webhook` |
-
-**Purpose:**
-
-- Receive Stripe webhook events.
-- Verify webhook signatures.
-- Process payment and checkout status updates.
-
-The webhook uses the raw request body and the `stripe-signature` header for signature verification.
-
-The webhook route must be registered before Express JSON body parsing middleware.
-
-## 9. Server Status API
-
-**Base URL:** `http://localhost:5000`
-
-| Method | Endpoint |
-| ------ | -------- |
-| GET    | `/`      |
-
-**Purpose:**
-
-- Check whether the backend server is running.
-
-**Successful response:**
-
-```text
-PixelMart Server is Running!
+```bash
+npm run build
+npm start
 ```
 
 ---
 
-## 📊 API Summary
+## 📁 Project Structure
 
-| Route Group                       | Endpoints |
-| --------------------------------- | --------: |
-| Admin                             |        10 |
-| Sellers                           |         9 |
-| Categories                        |         1 |
-| Products                          |         2 |
-| Creators                          |         3 |
-| Reviews                           |         7 |
-| Orders                            |         4 |
-| Stripe Webhook                    |         1 |
-| **Total API Endpoints**           |    **37** |
-| Server Status                     |         1 |
-| **Total Including Server Status** |    **38** |
+```text
+src/
+├── app/
+│   ├── (public)/            # home, about, contact, privacy, terms, creators
+│   ├── products/            # explore page (URL-driven filters) + [id] details
+│   ├── checkout/            # Stripe checkout
+│   ├── payment/             # success / failed / cancelled
+│   ├── login/ register/     # auth pages (redirect authed users)
+│   ├── unauthorized/        # 403 landing page
+│   └── dashboard/
+│       ├── buyer/           # overview, purchases, reviews, profile
+│       ├── seller/          # overview, products, sales, earnings, reviews, profile
+│       └── admin/           # overview, users, sellers, products, profile
+├── components/
+│   ├── home/ shared/ products/ dashboard/
+├── lib/                     # auth (server), auth-client, helpers
+└── proxy.ts                 # guest redirects for protected routes
+```
 
 ---
 
-## 🗄️ Database
+## 🔌 API Documentation
 
-PixelMart uses MongoDB to store application data.
+**Base URL (local):** `http://localhost:5000` ·
+**Production:** `https://pixel-mart-server.vercel.app`
 
-The backend manages collections for:
+Full endpoint tables, query parameters and middleware behaviour are documented
+in the
+**[pixel-mart-server README](https://github.com/tasmiachowdhury1/pixel-mart-server#readme)**.
 
-- Users
-- Products
-- Categories
-- Orders
-- Reviews
-- Seller applications
+### Route groups at a glance
 
-Database connectivity and collection initialization are handled through the backend configuration and collection modules.
+| Group                       | Highlights                                                                    |
+| --------------------------- | ----------------------------------------------------------------------------- |
+| Admin (`/api/admin`)        | overview, users + roles + **block/unblock**, seller applications, product moderation, **orders, payments, reviews moderation, chart stats** |
+| Sellers (`/api/sellers`)    | overview, my-products, my-orders, profile, apply, **monthly earnings stats**  |
+| Products (`/api/products`)  | search, category, price/rating/fileType filters, sort, pagination             |
+| Reviews (`/api/reviews`)    | product reviews, my-reviews, seller reviews, featured                         |
+| Orders (`/api/orders`)      | my-orders, Stripe checkout-session, verify-payment                            |
+| AI (`/api/ai`)              | `POST /recommend` — Gemini intent parsing + product matching                  |
+| Stripe (`/api/stripe`)      | signature-verified webhook                                                    |
+
+**Access control** — *Public* → no auth; *Auth* → any valid Better Auth
+session; *Seller / Buyer / Admin* → valid session **and** matching role in the
+database; blocked accounts are rejected with `403`.
 
 ---
 
 ## 💳 Payment Flow
 
-1. A buyer selects a digital product.
-2. The buyer initiates checkout.
-3. The backend creates a Stripe Checkout session.
-4. The buyer completes payment through Stripe.
-5. The backend verifies payment information.
-6. Stripe sends webhook events to the backend.
-7. The application updates the corresponding payment and order status.
+1. A buyer selects a digital product and starts checkout.
+2. The backend creates a Stripe Checkout session.
+3. The buyer completes payment on Stripe.
+4. The backend verifies the payment; Stripe also delivers a signature-checked
+   webhook that updates order/payment status.
+5. The buyer lands on the success page with their order confirmed.
 
 ---
 
 ## 🔒 Security
 
-- Authentication middleware protects restricted routes.
-- Role-based authorization separates buyer, seller, and admin permissions.
-- Seller and admin operations enforce role checks.
-- Product and review operations validate ownership and eligibility where required.
-- Stripe webhook signatures are verified before processing events.
-- Sensitive configuration is stored in environment variables.
-
----
-
-## 🚀 Deployment
-
-PixelMart uses separate frontend and backend deployments to keep the application organized and scalable.
-
-- **Frontend:** Deployed using Vercel.
-- **Backend:** Deployed using Vercel.
-
-The production deployment requires the following configurations:
-
-- Production environment variables.
-- MongoDB database connection.
-- Google OAuth credentials and redirect URLs.
-- Stripe API keys and webhook configuration.
-- Frontend API URL pointing to the deployed backend.
-- CORS configuration to allow requests from the deployed frontend.
-
-Both applications must be properly configured to communicate with each other in the production environment.
+- Every authenticated request is **re-verified server-side** against Better
+  Auth; roles and account status are read from the database, never the client.
+- Blocked users lose access to all authenticated endpoints immediately.
+- Stripe webhook signatures are verified before processing.
+- Secrets stay in environment variables (`.env` files are git-ignored); the
+  Gemini key exists only on the server.
+- Proxy-based redirects keep guests out of `/dashboard`, `/checkout` and
+  `/become-a-seller`, and server-side layouts enforce the correct role.
 
 ---
 
@@ -419,4 +249,4 @@ This project was developed for educational and portfolio purposes.
 
 ---
 
-**Built with ❤️ using Next.js, Express.js, MongoDB, and Stripe.**
+**Built with ❤️ using Next.js, Express.js, MongoDB, Stripe and Google Gemini.**
