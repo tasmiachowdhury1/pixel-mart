@@ -1,19 +1,11 @@
+
 import { NextResponse, type NextRequest } from "next/server";
 
-/**
- * Better Auth session cookie (default prefix `better-auth` + `session_token`,
- * confirmed against node_modules/better-auth — src/lib/auth.ts does not
- * override the cookie config).
- */
-const SESSION_COOKIE = "better-auth.session_token";
-
-/**
- * Guards routes that require a signed-in user before the page (and its
- * server-side role checks) ever run. Presence of the cookie only proves a
- * session *might* exist — the dashboard layouts re-validate it server-side.
- */
 export function proxy(request: NextRequest) {
-    const hasSession = Boolean(request.cookies.get(SESSION_COOKIE)?.value);
+    const hasSession = Boolean(
+        request.cookies.get("__Secure-better-auth.session_token")?.value ||
+        request.cookies.get("better-auth.session_token")?.value
+    );
 
     if (!hasSession) {
         const { pathname, search } = request.nextUrl;
