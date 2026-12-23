@@ -155,6 +155,30 @@ const quickActions = [
         bg: "bg-[#F5F0FA]",
         fg: "text-[#8155B5]",
     },
+    {
+        href: "/dashboard/admin/orders",
+        title: "Order Management",
+        description: "Track every marketplace order",
+        icon: ShoppingBag,
+        bg: "bg-[#FDF0F7]",
+        fg: "text-[#BE3984]",
+    },
+    {
+        href: "/dashboard/admin/payments",
+        title: "Payment Ledger",
+        description: "Audit Stripe transactions",
+        icon: CreditCard,
+        bg: "bg-[#FBEBD9]",
+        fg: "text-[#C58A32]",
+    },
+    {
+        href: "/dashboard/admin/reviews",
+        title: "Review Moderation",
+        description: "Moderate customer reviews",
+        icon: Sparkles,
+        bg: "bg-[#E8F5EE]",
+        fg: "text-[#27866A]",
+    },
 ];
 
 export default function AdminDashboard() {
