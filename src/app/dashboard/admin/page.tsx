@@ -132,7 +132,7 @@ const stats: Stat[] = [
 
 const quickActions = [
     {
-        href: "/dashboard/admin/seller-applications",
+        href: "/dashboard/admin/sellers",
         title: "Seller Applications",
         description: "Review pending applications",
         icon: Store,

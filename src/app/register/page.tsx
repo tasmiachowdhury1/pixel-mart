@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { motion } from "framer-motion";
 import Link from "next/link";
 import toast from "react-hot-toast";
@@ -23,6 +23,41 @@ import {
     WandSparkles,
 } from "lucide-react";
 import { authClient } from "@/lib/auth-client";
+
+/**
+ * Reads ?callbackURL= from the current URL, only accepting same-origin
+ * paths so a crafted link can never bounce users off-site after auth.
+ */
+const readSafeCallbackURL = (): string | null => {
+    if (typeof window === "undefined") return null;
+
+    const value = new URLSearchParams(window.location.search).get(
+        "callbackURL"
+    );
+
+    if (!value || !value.startsWith("/") || value.startsWith("//")) {
+        return null;
+    }
+
+    if (value === "/login" || value === "/register") {
+        return null;
+    }
+
+    return value;
+};
+
+const subscribeToLocation = () => () => {};
+
+/**
+ * Reactive ?callbackURL= read that works during SSR/hydration without
+ * needing setState inside an effect.
+ */
+const useCallbackURL = (): string | null =>
+    useSyncExternalStore(
+        subscribeToLocation,
+        () => readSafeCallbackURL(),
+        () => null
+    );
 
 const containerVariants = {
     hidden: {},
@@ -100,6 +135,7 @@ const getPasswordStrength = (pwd: string) => {
 
 const RegisterPage = () => {
     const router = useRouter();
+    const { data: session, isPending } = authClient.useSession();
 
     const [name, setName] = useState("");
     const [email, setEmail] = useState("");
@@ -108,8 +144,17 @@ const RegisterPage = () => {
     const [showPassword, setShowPassword] = useState(false);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState("");
+    const callbackURL = useCallbackURL();
 
     const strength = getPasswordStrength(password);
+
+    // Already signed in? Leave the auth page — honor ?callbackURL= when
+    // present, otherwise go to the buyer dashboard.
+    useEffect(() => {
+        if (isPending || !session?.user) return;
+
+        router.replace(readSafeCallbackURL() ?? "/dashboard/buyer");
+    }, [isPending, session, router]);
 
     const handleRegister = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
@@ -149,7 +194,10 @@ const RegisterPage = () => {
             }
 
             toast.success("Account created successfully!");
-            router.push("/login");
+            // Better Auth signs the user in on signup; go straight to the
+            // intended destination (or the buyer dashboard). The proxy sends
+            // guests back through login if no session cookie was set.
+            router.push(readSafeCallbackURL() ?? "/dashboard/buyer");
         } catch {
             const message = "Something went wrong. Please try again.";
 
@@ -674,7 +722,11 @@ const RegisterPage = () => {
                         >
                             Already have an account?{" "}
                             <Link
-                                href="/login"
+                                href={
+                                    callbackURL
+                                        ? `/login?callbackURL=${encodeURIComponent(callbackURL)}`
+                                        : "/login"
+                                }
                                 className="font-bold text-[#59349A] underline-offset-4 transition hover:text-[#BE3984] hover:underline"
                             >
                                 Login

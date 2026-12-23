@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { motion } from "framer-motion";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -22,6 +22,47 @@ import {
     UserRound,
 } from "lucide-react";
 import { authClient } from "@/lib/auth-client";
+
+/**
+ * Reads ?callbackURL= from the current URL, only accepting same-origin
+ * paths so a crafted link can never bounce users off-site after login.
+ */
+const readSafeCallbackURL = (): string | null => {
+    if (typeof window === "undefined") return null;
+
+    const value = new URLSearchParams(window.location.search).get(
+        "callbackURL"
+    );
+
+    if (!value || !value.startsWith("/") || value.startsWith("//")) {
+        return null;
+    }
+
+    if (value === "/login" || value === "/register") {
+        return null;
+    }
+
+    return value;
+};
+
+const dashboardHomeForRole = (role: string) => {
+    if (role === "admin") return "/dashboard/admin";
+    if (role === "seller") return "/dashboard/seller";
+    return "/dashboard/buyer";
+};
+
+const subscribeToLocation = () => () => {};
+
+/**
+ * Reactive ?callbackURL= read that works during SSR/hydration without
+ * needing setState inside an effect.
+ */
+const useCallbackURL = (): string | null =>
+    useSyncExternalStore(
+        subscribeToLocation,
+        () => readSafeCallbackURL(),
+        () => null
+    );
 
 const containerVariants = {
     hidden: {},
@@ -67,6 +108,7 @@ const benefits = [
 
 const LoginPage = () => {
     const router = useRouter();
+    const { data: session, isPending } = authClient.useSession();
 
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
@@ -75,6 +117,17 @@ const LoginPage = () => {
     const [googleLoading, setGoogleLoading] = useState(false);
     const [error, setError] = useState("");
     const [loginMode, setLoginMode] = useState<"user" | "admin">("user");
+    const callbackURL = useCallbackURL();
+
+    // Already signed in? Leave the auth page — honor ?callbackURL= when
+    // present, otherwise go to the user's role dashboard.
+    useEffect(() => {
+        if (isPending || !session?.user) return;
+
+        const role = (session.user as { role?: string }).role || "buyer";
+
+        router.replace(readSafeCallbackURL() ?? dashboardHomeForRole(role));
+    }, [isPending, session, router]);
 
     // Email and password login
     const handleLogin = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -121,17 +174,14 @@ const LoginPage = () => {
                 return;
             }
 
-            // Redirect according to the verified account role.
-            if (role === "admin") {
-                router.push("/dashboard/admin");
-            } else if (role === "seller") {
-                router.push("/dashboard/seller");
-            } else if (role === "buyer") {
-                const callbackURL = new URLSearchParams(
-                    window.location.search
-                ).get("callbackURL");
+            // Redirect according to the verified account role, honoring the
+            // intended destination (?callbackURL=) for every role so
+            // product/checkout flows return guests to where they started.
+            const destination =
+                readSafeCallbackURL() ?? dashboardHomeForRole(role ?? "");
 
-                router.push(callbackURL || "/dashboard/buyer");
+            if (role === "admin" || role === "seller" || role === "buyer") {
+                router.push(destination);
             } else {
                 await authClient.signOut();
                 setError("Your account role could not be verified.");
@@ -652,7 +702,11 @@ const LoginPage = () => {
                             >
                                 Don&apos;t have an account?{" "}
                                 <Link
-                                    href="/register"
+                                    href={
+                                        callbackURL
+                                            ? `/register?callbackURL=${encodeURIComponent(callbackURL)}`
+                                            : "/register"
+                                    }
                                     className="font-bold text-[#59349A] underline-offset-4 transition hover:text-[#BE3984] hover:underline"
                                 >
                                     Create Account

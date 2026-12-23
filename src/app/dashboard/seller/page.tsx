@@ -135,7 +135,7 @@ const quickActions = [
         fg: "text-[#27866A]",
     },
     {
-        href: "/dashboard/seller/orders",
+        href: "/dashboard/seller/sales",
         title: "My Sales",
         description: "Keep track of your customer orders and sales.",
         label: "View Orders",
