@@ -1,33 +1,27 @@
-
 import { headers } from "next/headers";
+import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 
-export const dynamic = "force-dynamic";
+const DASHBOARD_ROLES = ["buyer", "seller", "admin"] as const;
 
+/**
+ * /dashboard index — resolves to the signed-in user's role dashboard, or
+ * forwards guests to login / invalid roles to /unauthorized.
+ */
 export default async function DashboardIndexPage() {
-    const requestHeaders = await headers();
-
     const session = await auth.api.getSession({
-        headers: requestHeaders,
+        headers: await headers(),
     });
 
-    return (
-        <pre className="p-8">
-            {JSON.stringify(
-                {
-                    sessionFound: !!session,
-                    user: session?.user
-                        ? {
-                            id: session.user.id,
-                            email: session.user.email,
-                            role: session.user.role,
-                        }
-                        : null,
-                    hasCookie: requestHeaders.has("cookie"),
-                },
-                null,
-                2
-            )}
-        </pre>
-    );
+    if (!session) {
+        redirect("/login?callbackURL=/dashboard");
+    }
+
+    const role = session.user.role;
+
+    if (!DASHBOARD_ROLES.includes(role as (typeof DASHBOARD_ROLES)[number])) {
+        redirect("/unauthorized");
+    }
+
+    redirect(`/dashboard/${role}`);
 }
