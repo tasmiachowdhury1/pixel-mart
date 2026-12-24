@@ -183,7 +183,8 @@ src/
 │   └── dashboard/
 │       ├── buyer/           # overview, purchases, reviews, profile
 │       ├── seller/          # overview, products, sales, earnings, reviews, profile
-│       └── admin/           # overview, users, sellers, products, profile
+│       └── admin/           # overview, users, sellers, products, orders,
+│                            # payments, reviews, profile
 ├── components/
 │   ├── home/ shared/ products/ dashboard/
 ├── lib/                     # auth (server), auth-client, helpers

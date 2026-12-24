@@ -81,6 +81,17 @@ export const navConfig: Record<DashboardRole, DashboardNavItem[]> = {
             href: "/dashboard/admin/products",
             icon: Package,
         },
+        { label: "Orders", href: "/dashboard/admin/orders", icon: Receipt },
+        {
+            label: "Payments",
+            href: "/dashboard/admin/payments",
+            icon: Wallet,
+        },
+        {
+            label: "Reviews",
+            href: "/dashboard/admin/reviews",
+            icon: Star,
+        },
         { label: "Profile", href: "/dashboard/admin/profile", icon: UserRound },
     ],
 };
