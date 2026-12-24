@@ -799,7 +799,7 @@ export default function ProductDetailsPage() {
 
                                 {product.sellerId && (
                                     <Link
-                                        href={`/ creators / ${product.sellerId} `}
+                                        href={`/creators/${product.sellerId}`}
                                         className="group/link inline-flex shrink-0 items-center gap-1.5 rounded-full border border-[#E8CFF0] px-4 py-2 text-xs font-bold text-[#59349A] transition-all duration-300 hover:border-[#8F51EA] hover:bg-[#FDF5F3]"
                                     >
                                         View Profile

@@ -92,7 +92,7 @@ export default function SellerApplicationsPage() {
             setProcessingId(userId);
 
             const response = await fetch(
-                `/ api / backend / admin / seller - applications / ${encodeURIComponent(userId)}/approve`,
+                `/api/backend/admin/seller-applications/${encodeURIComponent(userId)}/approve`,
                 {
                     method: "PATCH",
                     credentials: "include",

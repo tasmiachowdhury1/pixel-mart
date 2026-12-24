@@ -27,8 +27,14 @@ export default function TrendingProducts() {
     useEffect(() => {
         const fetchTrendingProducts = async () => {
             try {
+                const apiUrl = process.env.NEXT_PUBLIC_API_URL;
+
+                if (!apiUrl) {
+                    throw new Error("API URL is not configured.");
+                }
+
                 const response = await fetch(
-                    "http://localhost:5000/api/products?limit=4&sort=best-selling"
+                    `${apiUrl}/api/products?limit=4&sort=best-selling`
                 );
 
                 if (!response.ok) {
