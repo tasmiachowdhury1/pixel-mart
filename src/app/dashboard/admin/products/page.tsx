@@ -58,8 +58,6 @@ interface Pagination {
 
 type ProductStatus = "all" | "pending" | "approved" | "rejected";
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL;
-
 const statusOptions: {
     label: string;
     value: ProductStatus;
@@ -164,7 +162,6 @@ function ProductCard({
             className="group overflow-hidden rounded-2xl border border-[#E8CFF0] bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:shadow-[#59349A]/10"
         >
             <div className="flex flex-col sm:flex-row">
-                {/* Product Image */}
                 <div className="relative h-52 shrink-0 overflow-hidden bg-[#F3EAFB] sm:h-auto sm:w-52">
                     {image ? (
                         <Image
@@ -186,7 +183,6 @@ function ProductCard({
                     </div>
                 </div>
 
-                {/* Product Details */}
                 <div className="flex min-w-0 flex-1 flex-col justify-between p-5">
                     <div>
                         <div className="flex flex-wrap items-start justify-between gap-3">
@@ -234,7 +230,6 @@ function ProductCard({
                             )}
                     </div>
 
-                    {/* Actions */}
                     <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-[#F0E7F2] pt-4">
                         <button
                             type="button"
@@ -264,10 +259,7 @@ function ProductCard({
                                     className="inline-flex items-center gap-2 rounded-xl bg-[#27866A] px-3.5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#206E57] disabled:cursor-not-allowed disabled:opacity-50"
                                 >
                                     {busy ? (
-                                        <Loader2
-                                            size={16}
-                                            className="animate-spin"
-                                        />
+                                        <Loader2 size={16} className="animate-spin" />
                                     ) : (
                                         <CheckCircle2 size={16} />
                                     )}
@@ -319,7 +311,7 @@ export default function AdminProductsPage() {
             });
 
             const response = await fetch(
-                `${API_URL}/api/admin/products?${params.toString()}`,
+                `/api/backend/api/admin/products?${params.toString()}`,
                 {
                     credentials: "include",
                     cache: "no-store",
@@ -382,7 +374,7 @@ export default function AdminProductsPage() {
             setActionLoading(product._id);
 
             const response = await fetch(
-                `${API_URL}/api/admin/products/${product._id}/approve`,
+                `/api/backend/api/admin/products/${encodeURIComponent(product._id)}/approve`,
                 {
                     method: "PATCH",
                     credentials: "include",
@@ -428,7 +420,7 @@ export default function AdminProductsPage() {
             setActionLoading(rejectProduct._id);
 
             const response = await fetch(
-                `${API_URL}/api/admin/products/${rejectProduct._id}/reject`,
+                `/api/backend/api/admin/products/${encodeURIComponent(rejectProduct._id)}/reject`,
                 {
                     method: "PATCH",
                     credentials: "include",
@@ -476,166 +468,160 @@ export default function AdminProductsPage() {
 
     return (
         <DashboardShell>
-                {/* Header */}
-                <DashboardHeader
-                    eyebrow="ADMIN CONTROL CENTER"
-                    title="Product Management"
-                    description="Review marketplace submissions and manage product approvals."
-                    icon={ShieldCheck}
-                    backHref="/dashboard/admin"
-                    backLabel="Back to Dashboard"
-                    badge={
-                        <RoleBadge
-                            label="Product Review"
-                            sublabel={`${pagination.totalProducts} submissions`}
-                            icon={Package}
-                        />
-                    }
-                />
+            <DashboardHeader
+                eyebrow="ADMIN CONTROL CENTER"
+                title="Product Management"
+                description="Review marketplace submissions and manage product approvals."
+                icon={ShieldCheck}
+                backHref="/dashboard/admin"
+                backLabel="Back to Dashboard"
+                badge={
+                    <RoleBadge
+                        label="Product Review"
+                        sublabel={`${pagination.totalProducts} submissions`}
+                        icon={Package}
+                    />
+                }
+            />
 
-                {/* Filters */}
-                <section className="rounded-3xl border border-[#E8CFF0] bg-white p-5 shadow-sm sm:p-6">
-                    <div className="mb-5 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-                        <div>
-                            <h2 className="text-lg font-bold text-[#401047]">
-                                Marketplace Products
-                            </h2>
-                            <p className="mt-1 text-sm text-[#77718B]">
-                                Search and filter submitted products.
-                            </p>
-                        </div>
-
-                        <button
-                            type="button"
-                            onClick={() => setRefreshKey((key) => key + 1)}
-                            disabled={loading}
-                            className="inline-flex items-center justify-center gap-2 self-start rounded-xl border border-[#E8CFF0] px-4 py-2.5 text-sm font-semibold text-[#59349A] transition hover:bg-[#F3EAFB] disabled:opacity-50 lg:self-auto"
-                        >
-                            <RefreshCw
-                                size={16}
-                                className={loading ? "animate-spin" : ""}
-                            />
-                            Refresh
-                        </button>
-                    </div>
-
-                    <div className="grid gap-4 lg:grid-cols-[1fr_auto]">
-                        <div className="relative">
-                            <Search
-                                size={19}
-                                className="absolute left-4 top-1/2 -translate-y-1/2 text-[#9A8AA3]"
-                            />
-
-                            <input
-                                type="search"
-                                value={search}
-                                onChange={(event) =>
-                                    changeSearch(event.target.value)
-                                }
-                                placeholder="Search product name, description or category..."
-                                className="w-full rounded-xl border border-[#E8CFF0] bg-[#FDFBFD] py-3 pl-11 pr-4 text-sm text-[#401047] outline-none transition placeholder:text-[#A89DAF] focus:border-[#8F51EA] focus:ring-4 focus:ring-[#8F51EA]/10"
-                            />
-                        </div>
-
-                        <div className="flex items-center gap-2 text-sm text-[#77718B]">
-                            <Filter size={17} />
-                            <span>Filter by status</span>
-                        </div>
-                    </div>
-
-                    <div className="mt-5 flex flex-wrap gap-2">
-                        {statusOptions.map((option) => {
-                            const Icon = option.icon;
-                            const active = status === option.value;
-
-                            return (
-                                <button
-                                    key={option.value}
-                                    type="button"
-                                    onClick={() => changeStatus(option.value)}
-                                    className={`inline-flex items-center gap-2 rounded-xl border px-4 py-2.5 text-sm font-semibold transition ${active
-                                            ? "border-[#59349A] bg-[#59349A] text-white shadow-md shadow-[#59349A]/15"
-                                            : "border-[#E8CFF0] bg-white text-[#77718B] hover:border-[#8F51EA]/50 hover:bg-[#F3EAFB] hover:text-[#59349A]"
-                                        }`}
-                                >
-                                    <Icon size={16} />
-                                    {option.label}
-                                </button>
-                            );
-                        })}
-                    </div>
-
-                    <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-[#F0E7F2] pt-4">
-                        <p className="text-sm text-[#77718B]">
-                            Showing{" "}
-                            <span className="font-bold text-[#401047]">
-                                {products.length}
-                            </span>{" "}
-                            of{" "}
-                            <span className="font-bold text-[#401047]">
-                                {pagination.totalProducts}
-                            </span>{" "}
-                            products
+            <section className="rounded-3xl border border-[#E8CFF0] bg-white p-5 shadow-sm sm:p-6">
+                <div className="mb-5 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+                    <div>
+                        <h2 className="text-lg font-bold text-[#401047]">
+                            Marketplace Products
+                        </h2>
+                        <p className="mt-1 text-sm text-[#77718B]">
+                            Search and filter submitted products.
                         </p>
-
-                        <span className="text-xs font-medium text-[#A093A8]">
-                            Page {pagination.currentPage} of{" "}
-                            {Math.max(1, pagination.totalPages)}
-                        </span>
                     </div>
-                </section>
 
-                {/* Product List */}
-                <section className="space-y-4">
-                    {loading ? (
-                        <LoadingBlock label="Loading marketplace products..." />
-                    ) : error ? (
-                        <ErrorBanner
-                            message={`Unable to load products — ${error}`}
-                            onRetry={() =>
-                                setRefreshKey((key) => key + 1)
+                    <button
+                        type="button"
+                        onClick={() => setRefreshKey((key) => key + 1)}
+                        disabled={loading}
+                        className="inline-flex items-center justify-center gap-2 self-start rounded-xl border border-[#E8CFF0] px-4 py-2.5 text-sm font-semibold text-[#59349A] transition hover:bg-[#F3EAFB] disabled:opacity-50 lg:self-auto"
+                    >
+                        <RefreshCw
+                            size={16}
+                            className={loading ? "animate-spin" : ""}
+                        />
+                        Refresh
+                    </button>
+                </div>
+
+                <div className="grid gap-4 lg:grid-cols-[1fr_auto]">
+                    <div className="relative">
+                        <Search
+                            size={19}
+                            className="absolute left-4 top-1/2 -translate-y-1/2 text-[#9A8AA3]"
+                        />
+
+                        <input
+                            type="search"
+                            value={search}
+                            onChange={(event) =>
+                                changeSearch(event.target.value)
                             }
+                            placeholder="Search product name, description or category..."
+                            className="w-full rounded-xl border border-[#E8CFF0] bg-[#FDFBFD] py-3 pl-11 pr-4 text-sm text-[#401047] outline-none transition placeholder:text-[#A89DAF] focus:border-[#8F51EA] focus:ring-4 focus:ring-[#8F51EA]/10"
                         />
-                    ) : products.length === 0 ? (
-                        <EmptyState
-                            icon={Package}
-                            title="No products found"
-                            description={
-                                search
-                                    ? "Try a different search term."
-                                    : `There are no ${status === "all" ? "" : status} products to display right now.`
-                            }
-                        />
-                    ) : (
-                        <AnimatePresence mode="popLayout">
-                            {products.map((product, index) => (
-                                <ProductCard
-                                    key={product._id}
-                                    product={product}
-                                    index={index}
-                                    onApprove={approveProduct}
-                                    onReject={setRejectProduct}
-                                    onView={setSelectedProduct}
-                                    actionLoading={actionLoading}
-                                />
-                            ))}
-                        </AnimatePresence>
-                    )}
-                </section>
+                    </div>
 
-                {/* Pagination */}
-                {!loading &&
-                    !error &&
-                    pagination.totalPages > 1 && (
-                        <PaginationBar
-                            page={pagination.currentPage}
-                            totalPages={pagination.totalPages}
-                            onPageChange={goToPage}
-                            className="rounded-2xl border border-[#E8CFF0] bg-white p-4"
-                        />
-                    )}
+                    <div className="flex items-center gap-2 text-sm text-[#77718B]">
+                        <Filter size={17} />
+                        <span>Filter by status</span>
+                    </div>
+                </div>
 
-            {/* Product Details Modal */}
+                <div className="mt-5 flex flex-wrap gap-2">
+                    {statusOptions.map((option) => {
+                        const Icon = option.icon;
+                        const active = status === option.value;
+
+                        return (
+                            <button
+                                key={option.value}
+                                type="button"
+                                onClick={() => changeStatus(option.value)}
+                                className={`inline-flex items-center gap-2 rounded-xl border px-4 py-2.5 text-sm font-semibold transition ${active
+                                        ? "border-[#59349A] bg-[#59349A] text-white shadow-md shadow-[#59349A]/15"
+                                        : "border-[#E8CFF0] bg-white text-[#77718B] hover:border-[#8F51EA]/50 hover:bg-[#F3EAFB] hover:text-[#59349A]"
+                                    }`}
+                            >
+                                <Icon size={16} />
+                                {option.label}
+                            </button>
+                        );
+                    })}
+                </div>
+
+                <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-[#F0E7F2] pt-4">
+                    <p className="text-sm text-[#77718B]">
+                        Showing{" "}
+                        <span className="font-bold text-[#401047]">
+                            {products.length}
+                        </span>{" "}
+                        of{" "}
+                        <span className="font-bold text-[#401047]">
+                            {pagination.totalProducts}
+                        </span>{" "}
+                        products
+                    </p>
+
+                    <span className="text-xs font-medium text-[#A093A8]">
+                        Page {pagination.currentPage} of{" "}
+                        {Math.max(1, pagination.totalPages)}
+                    </span>
+                </div>
+            </section>
+
+            <section className="space-y-4">
+                {loading ? (
+                    <LoadingBlock label="Loading marketplace products..." />
+                ) : error ? (
+                    <ErrorBanner
+                        message={`Unable to load products — ${error}`}
+                        onRetry={() => setRefreshKey((key) => key + 1)}
+                    />
+                ) : products.length === 0 ? (
+                    <EmptyState
+                        icon={Package}
+                        title="No products found"
+                        description={
+                            search
+                                ? "Try a different search term."
+                                : `There are no ${status === "all" ? "" : status
+                                } products to display right now.`
+                        }
+                    />
+                ) : (
+                    <AnimatePresence mode="popLayout">
+                        {products.map((product, index) => (
+                            <ProductCard
+                                key={product._id}
+                                product={product}
+                                index={index}
+                                onApprove={approveProduct}
+                                onReject={setRejectProduct}
+                                onView={setSelectedProduct}
+                                actionLoading={actionLoading}
+                            />
+                        ))}
+                    </AnimatePresence>
+                )}
+            </section>
+
+            {!loading &&
+                !error &&
+                pagination.totalPages > 1 && (
+                    <PaginationBar
+                        page={pagination.currentPage}
+                        totalPages={pagination.totalPages}
+                        onPageChange={goToPage}
+                        className="rounded-2xl border border-[#E8CFF0] bg-white p-4"
+                    />
+                )}
+
             <AnimatePresence>
                 {selectedProduct && (
                     <motion.div
@@ -686,9 +672,7 @@ export default function AdminProductsPage() {
                                 </div>
 
                                 <div className="flex flex-wrap items-center justify-between gap-3">
-                                    <StatusBadge
-                                        status={selectedProduct.status}
-                                    />
+                                    <StatusBadge status={selectedProduct.status} />
                                     <span className="text-xl font-extrabold text-[#59349A]">
                                         {formatPrice(selectedProduct.price)}
                                     </span>
@@ -699,8 +683,7 @@ export default function AdminProductsPage() {
                                         {selectedProduct.name}
                                     </h3>
                                     <p className="mt-1 text-sm text-[#77718B]">
-                                        {selectedProduct.category ||
-                                            "Uncategorized"}
+                                        {selectedProduct.category || "Uncategorized"}
                                     </p>
                                 </div>
 
@@ -720,8 +703,7 @@ export default function AdminProductsPage() {
                                             Seller
                                         </p>
                                         <p className="mt-1 break-all text-sm font-semibold text-[#401047]">
-                                            {selectedProduct.sellerName ||
-                                                "Not available"}
+                                            {selectedProduct.sellerName || "Not available"}
                                         </p>
                                     </div>
 
@@ -730,9 +712,7 @@ export default function AdminProductsPage() {
                                             Submitted
                                         </p>
                                         <p className="mt-1 text-sm font-semibold text-[#401047]">
-                                            {formatDate(
-                                                selectedProduct.createdAt
-                                            )}
+                                            {formatDate(selectedProduct.createdAt)}
                                         </p>
                                     </div>
 
@@ -785,9 +765,7 @@ export default function AdminProductsPage() {
                                         <button
                                             type="button"
                                             onClick={() =>
-                                                setRejectProduct(
-                                                    selectedProduct
-                                                )
+                                                setRejectProduct(selectedProduct)
                                             }
                                             disabled={actionLoading !== null}
                                             className="rounded-xl border border-[#F2C9CD] px-4 py-2.5 text-sm font-semibold text-[#C34F5A] transition hover:bg-[#FCEBEC] disabled:opacity-50"
@@ -797,9 +775,7 @@ export default function AdminProductsPage() {
 
                                         <button
                                             type="button"
-                                            onClick={() =>
-                                                approveProduct(selectedProduct)
-                                            }
+                                            onClick={() => approveProduct(selectedProduct)}
                                             disabled={actionLoading !== null}
                                             className="rounded-xl bg-[#27866A] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#206E57] disabled:opacity-50"
                                         >
@@ -813,7 +789,6 @@ export default function AdminProductsPage() {
                 )}
             </AnimatePresence>
 
-            {/* Rejection Modal */}
             <AnimatePresence>
                 {rejectProduct && (
                     <motion.div
@@ -913,10 +888,7 @@ export default function AdminProductsPage() {
                                     className="inline-flex items-center gap-2 rounded-xl bg-[#C34F5A] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#A93E49] disabled:cursor-not-allowed disabled:opacity-50"
                                 >
                                     {rejectLoading && (
-                                        <Loader2
-                                            size={16}
-                                            className="animate-spin"
-                                        />
+                                        <Loader2 size={16} className="animate-spin" />
                                     )}
                                     Confirm Rejection
                                 </button>

@@ -47,8 +47,6 @@ interface Review {
 
 type RatingFilter = "all" | "5" | "4" | "3" | "2" | "1";
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL;
-
 const ratingOptions: { label: string; value: RatingFilter }[] = [
     { label: "All Ratings", value: "all" },
     { label: "5 ★", value: "5" },
@@ -127,7 +125,7 @@ export default function AdminReviewsPage() {
             });
 
             const response = await fetch(
-                `${API_URL}/api/admin/reviews?${params.toString()}`,
+                `/api/backend/admin/reviews?${params.toString()}`,
                 {
                     credentials: "include",
                     cache: "no-store",
@@ -183,7 +181,7 @@ export default function AdminReviewsPage() {
             setRemoveLoading(true);
 
             const response = await fetch(
-                `${API_URL}/api/admin/reviews/${removeTarget.reviewId}`,
+                `/api/backend/admin/reviews/${encodeURIComponent(removeTarget.reviewId)}`,
                 {
                     method: "DELETE",
                     credentials: "include",
@@ -278,11 +276,10 @@ export default function AdminReviewsPage() {
                                 key={option.value}
                                 type="button"
                                 onClick={() => changeRating(option.value)}
-                                className={`inline-flex items-center gap-2 rounded-xl border px-4 py-2.5 text-sm font-semibold transition ${
-                                    active
+                                className={`inline-flex items-center gap-2 rounded-xl border px-4 py-2.5 text-sm font-semibold transition ${active
                                         ? "border-[#59349A] bg-[#59349A] text-white shadow-md shadow-[#59349A]/15"
                                         : "border-[#E8CFF0] bg-white text-[#77718B] hover:border-[#8F51EA]/50 hover:bg-[#F3EAFB] hover:text-[#59349A]"
-                                }`}
+                                    }`}
                             >
                                 {option.label}
                             </button>
@@ -378,19 +375,13 @@ export default function AdminReviewsPage() {
                                                     </span>
 
                                                     <span className="inline-flex items-center gap-1.5">
-                                                        <CalendarDays
-                                                            size={14}
-                                                        />
-                                                        {formatDate(
-                                                            review.createdAt
-                                                        )}
+                                                        <CalendarDays size={14} />
+                                                        {formatDate(review.createdAt)}
                                                     </span>
                                                 </div>
                                             </div>
 
-                                            <StarRating
-                                                rating={review.rating}
-                                            />
+                                            <StarRating rating={review.rating} />
                                         </div>
 
                                         <p className="mt-3 whitespace-pre-wrap text-sm leading-6 text-[#77718B]">

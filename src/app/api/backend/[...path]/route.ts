@@ -1,30 +1,33 @@
 
 import { NextRequest, NextResponse } from "next/server";
 
-const BACKEND_URL = process.env.BACKEND_API_URL;
+const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
-async function handler(
+async function proxyRequest(
     request: NextRequest,
     context: { params: Promise<{ path: string[] }> }
 ) {
     try {
-        if (!BACKEND_URL) {
+        if (!API_URL) {
             return NextResponse.json(
-                {
-                    success: false,
-                    message: "BACKEND_API_URL is not configured.",
-                },
+                { success: false, message: "Backend API URL is not configured." },
                 { status: 500 }
             );
         }
 
         const { path } = await context.params;
 
-        const backendPath = path
-            .map((segment) => encodeURIComponent(segment))
-            .join("/");
+        if (!path || path.length === 0) {
+            return NextResponse.json(
+                { success: false, message: "API endpoint not found." },
+                { status: 404 }
+            );
+        }
 
-        const url = `${BACKEND_URL.replace(/\/+$/, "")}/api/${backendPath}${request.nextUrl.search}`;
+        const backendUrl = new URL(
+            `/api/${path.map(encodeURIComponent).join("/")}${request.nextUrl.search}`,
+            API_URL
+        );
 
         const headers = new Headers();
 
@@ -35,35 +38,42 @@ async function handler(
             headers.set("cookie", cookie);
         }
 
-        // Forward content type for requests containing a body.
+        // Forward request headers.
         const contentType = request.headers.get("content-type");
+        const authorization = request.headers.get("authorization");
 
         if (contentType) {
             headers.set("content-type", contentType);
         }
 
-        const hasBody = !["GET", "HEAD"].includes(request.method);
+        if (authorization) {
+            headers.set("authorization", authorization);
+        }
 
-        const response = await fetch(url, {
-            method: request.method,
+        const method = request.method;
+
+        const response = await fetch(backendUrl, {
+            method,
             headers,
-            body: hasBody
-                ? await request.arrayBuffer()
-                : undefined,
+            body:
+                method === "GET" || method === "HEAD"
+                    ? undefined
+                    : await request.arrayBuffer(),
             cache: "no-store",
             redirect: "manual",
         });
 
         const responseHeaders = new Headers();
 
-        const responseContentType =
-            response.headers.get("content-type");
+        const responseContentType = response.headers.get("content-type");
 
         if (responseContentType) {
             responseHeaders.set("content-type", responseContentType);
         }
 
-        return new Response(response.body, {
+        responseHeaders.set("cache-control", "no-store");
+
+        return new NextResponse(response.body, {
             status: response.status,
             headers: responseHeaders,
         });
@@ -80,8 +90,9 @@ async function handler(
     }
 }
 
-export const GET = handler;
-export const POST = handler;
-export const PATCH = handler;
-export const PUT = handler;
-export const DELETE = handler;
+export const GET = proxyRequest;
+export const POST = proxyRequest;
+export const PATCH = proxyRequest;
+export const PUT = proxyRequest;
+export const DELETE = proxyRequest;
+export const OPTIONS = proxyRequest;

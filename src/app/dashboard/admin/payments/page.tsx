@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
@@ -46,8 +47,6 @@ interface Payment {
 }
 
 type PaymentStatus = "all" | "pending" | "paid" | "failed" | "expired";
-
-const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
 const statusOptions: { label: string; value: PaymentStatus }[] = [
     { label: "All Payments", value: "all" },
@@ -106,9 +105,8 @@ function StatusBadge({ status }: { status?: string }) {
 
     return (
         <span
-            className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold capitalize ${
-                styles[key] || styles.expired
-            }`}
+            className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold capitalize ${styles[key] || styles.expired
+                }`}
         >
             <Icon size={13} />
             {key}
@@ -146,9 +144,9 @@ export default function AdminPaymentsPage() {
             });
 
             const response = await fetch(
-                `${API_URL}/api/admin/payments?${params.toString()}`,
+                `/api/backend/api/admin/payments?${params.toString()}`,
                 {
-                    credentials: "include",
+                    method: "GET",
                     cache: "no-store",
                 }
             );
@@ -261,11 +259,10 @@ export default function AdminPaymentsPage() {
                                 key={option.value}
                                 type="button"
                                 onClick={() => changeStatus(option.value)}
-                                className={`inline-flex items-center gap-2 rounded-xl border px-4 py-2.5 text-sm font-semibold transition ${
-                                    active
+                                className={`inline-flex items-center gap-2 rounded-xl border px-4 py-2.5 text-sm font-semibold transition ${active
                                         ? "border-[#59349A] bg-[#59349A] text-white shadow-md shadow-[#59349A]/15"
                                         : "border-[#E8CFF0] bg-white text-[#77718B] hover:border-[#8F51EA]/50 hover:bg-[#F3EAFB] hover:text-[#59349A]"
-                                }`}
+                                    }`}
                             >
                                 {option.label}
                             </button>
@@ -308,20 +305,18 @@ export default function AdminPaymentsPage() {
                         description={
                             search
                                 ? "Try a different search term."
-                                : `There are no ${
-                                      status === "all" ? "" : status
-                                  } payments to display right now.`
+                                : `There are no ${status === "all" ? "" : status
+                                } payments to display right now.`
                         }
                     />
                 ) : (
                     <AnimatePresence mode="popLayout">
                         {payments.map((payment, index) => (
                             <motion.article
-                                key={`${
-                                    payment.transactionId ||
+                                key={`${payment.transactionId ||
                                     payment.stripeSessionId ||
                                     index
-                                }`}
+                                    }`}
                                 initial={{ opacity: 0, y: 18 }}
                                 animate={{ opacity: 1, y: 0 }}
                                 transition={{
@@ -362,8 +357,7 @@ export default function AdminPaymentsPage() {
 
                                             <span className="inline-flex items-center gap-1.5">
                                                 <CreditCard size={15} />
-                                                {(payment.gateway || "stripe")
-                                                    .toUpperCase()}
+                                                {(payment.gateway || "stripe").toUpperCase()}
                                             </span>
                                         </div>
 

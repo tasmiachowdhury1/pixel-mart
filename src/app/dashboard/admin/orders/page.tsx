@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
@@ -59,8 +60,6 @@ type OrderStatus =
     | "expired"
     | "completed"
     | "cancelled";
-
-const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
 const statusOptions: { label: string; value: OrderStatus }[] = [
     { label: "All Orders", value: "all" },
@@ -125,9 +124,8 @@ function StatusBadge({ status }: { status?: string }) {
 
     return (
         <span
-            className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold capitalize ${
-                styles[key] || styles.expired
-            }`}
+            className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold capitalize ${styles[key] || styles.expired
+                }`}
         >
             <Icon size={13} />
             {key}
@@ -164,9 +162,9 @@ export default function AdminOrdersPage() {
             });
 
             const response = await fetch(
-                `${API_URL}/api/admin/orders?${params.toString()}`,
+                `/api/backend/api/admin/orders?${params.toString()}`,
                 {
-                    credentials: "include",
+                    method: "GET",
                     cache: "no-store",
                 }
             );
@@ -278,11 +276,10 @@ export default function AdminOrdersPage() {
                                 key={option.value}
                                 type="button"
                                 onClick={() => changeStatus(option.value)}
-                                className={`inline-flex items-center gap-2 rounded-xl border px-4 py-2.5 text-sm font-semibold transition ${
-                                    active
+                                className={`inline-flex items-center gap-2 rounded-xl border px-4 py-2.5 text-sm font-semibold transition ${active
                                         ? "border-[#59349A] bg-[#59349A] text-white shadow-md shadow-[#59349A]/15"
                                         : "border-[#E8CFF0] bg-white text-[#77718B] hover:border-[#8F51EA]/50 hover:bg-[#F3EAFB] hover:text-[#59349A]"
-                                }`}
+                                    }`}
                             >
                                 {option.label}
                             </button>
@@ -325,9 +322,8 @@ export default function AdminOrdersPage() {
                         description={
                             search
                                 ? "Try a different search term."
-                                : `There are no ${
-                                      status === "all" ? "" : status
-                                  } orders to display right now.`
+                                : `There are no ${status === "all" ? "" : status
+                                } orders to display right now.`
                         }
                     />
                 ) : (
@@ -346,8 +342,7 @@ export default function AdminOrdersPage() {
                                     <div className="min-w-0">
                                         <div className="flex flex-wrap items-center gap-3">
                                             <span className="font-mono text-sm font-bold text-[#59349A]">
-                                                #
-                                                {order.orderId.slice(-10)}
+                                                #{order.orderId.slice(-10)}
                                             </span>
 
                                             <StatusBadge
@@ -371,8 +366,7 @@ export default function AdminOrdersPage() {
                                             <span className="inline-flex items-center gap-1.5">
                                                 <ShoppingBag size={15} />
                                                 {order.items?.length || 0} item
-                                                {(order.items?.length || 0) ===
-                                                1
+                                                {(order.items?.length || 0) === 1
                                                     ? ""
                                                     : "s"}
                                             </span>
@@ -382,8 +376,7 @@ export default function AdminOrdersPage() {
                                             {order.items
                                                 ?.map(
                                                     (item) =>
-                                                        `${item.name || "Item"} ×${
-                                                            item.quantity || 1
+                                                        `${item.name || "Item"} ×${item.quantity || 1
                                                         }`
                                                 )
                                                 .join(", ")}
@@ -530,7 +523,8 @@ export default function AdminOrdersPage() {
                                         {selectedOrder.items?.map(
                                             (item, index) => (
                                                 <div
-                                                    key={`${item.productId || index}`}
+                                                    key={`${item.productId || index
+                                                        }`}
                                                     className="flex items-center justify-between rounded-xl border border-[#F0E7F2] px-4 py-3 text-sm"
                                                 >
                                                     <span className="min-w-0 truncate font-medium text-[#401047]">
