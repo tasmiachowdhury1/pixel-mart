@@ -397,8 +397,8 @@ export default function AdminUsersPage() {
                                     type="button"
                                     onClick={() => handleRoleFilter(value)}
                                     className={`rounded-xl px-4 py-2.5 text-sm font-semibold transition ${roleFilter === value
-                                            ? "bg-[#59349A] text-white shadow-sm"
-                                            : "border border-[#E8CFF0] bg-white text-[#77718B] hover:bg-purple-50 hover:text-[#59349A]"
+                                        ? "bg-[#59349A] text-white shadow-sm"
+                                        : "border border-[#E8CFF0] bg-white text-[#77718B] hover:bg-purple-50 hover:text-[#59349A]"
                                         }`}
                                 >
                                     {label}
@@ -517,16 +517,16 @@ export default function AdminUsersPage() {
                                                     <td className="px-6 py-4">
                                                         <div className="flex flex-wrap items-center gap-2">
                                                             <span className={`rounded-full px-3 py-1.5 text-xs font-semibold ${user.emailVerified
-                                                                    ? "bg-green-100 text-green-700"
-                                                                    : "bg-gray-100 text-gray-600"
+                                                                ? "bg-green-100 text-green-700"
+                                                                : "bg-gray-100 text-gray-600"
                                                                 }`}>
                                                                 {user.emailVerified ? "Verified" : "Registered"}
                                                             </span>
 
                                                             <span
                                                                 className={`rounded-full px-3 py-1.5 text-xs font-semibold ${user.accountStatus === "blocked"
-                                                                        ? "bg-red-100 text-red-700"
-                                                                        : "bg-emerald-50 text-emerald-700"
+                                                                    ? "bg-red-100 text-red-700"
+                                                                    : "bg-emerald-50 text-emerald-700"
                                                                     }`}
                                                             >
                                                                 {user.accountStatus === "blocked"
@@ -560,8 +560,8 @@ export default function AdminUsersPage() {
                                                                     onClick={() => handleToggleBlock(user)}
                                                                     disabled={blockingId === user._id}
                                                                     className={`inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-xs font-semibold transition disabled:cursor-not-allowed disabled:opacity-50 ${user.accountStatus === "blocked"
-                                                                            ? "border-[#C4E4D2] bg-[#E8F5EE] text-[#27866A] hover:bg-[#D7EDE3]"
-                                                                            : "border-[#F2C9CD] bg-[#FCEBEC] text-[#C34F5A] hover:bg-[#F8DDE0]"
+                                                                        ? "border-[#C4E4D2] bg-[#E8F5EE] text-[#27866A] hover:bg-[#D7EDE3]"
+                                                                        : "border-[#F2C9CD] bg-[#FCEBEC] text-[#C34F5A] hover:bg-[#F8DDE0]"
                                                                         }`}
                                                                     title={
                                                                         user.accountStatus === "blocked"
@@ -635,8 +635,8 @@ export default function AdminUsersPage() {
 
                                                         <span
                                                             className={`rounded-full px-3 py-1.5 text-xs font-semibold ${user.accountStatus === "blocked"
-                                                                    ? "bg-red-100 text-red-700"
-                                                                    : "bg-emerald-50 text-emerald-700"
+                                                                ? "bg-red-100 text-red-700"
+                                                                : "bg-emerald-50 text-emerald-700"
                                                                 }`}
                                                         >
                                                             {user.accountStatus === "blocked"
@@ -665,8 +665,8 @@ export default function AdminUsersPage() {
                                                             onClick={() => handleToggleBlock(user)}
                                                             disabled={blockingId === user._id}
                                                             className={`inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-xs font-semibold transition disabled:cursor-not-allowed disabled:opacity-50 ${user.accountStatus === "blocked"
-                                                                    ? "border-[#C4E4D2] bg-[#E8F5EE] text-[#27866A]"
-                                                                    : "border-[#F2C9CD] bg-[#FCEBEC] text-[#C34F5A]"
+                                                                ? "border-[#C4E4D2] bg-[#E8F5EE] text-[#27866A]"
+                                                                : "border-[#F2C9CD] bg-[#FCEBEC] text-[#C34F5A]"
                                                                 }`}
                                                         >
                                                             {blockingId === user._id ? (

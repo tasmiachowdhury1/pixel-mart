@@ -144,9 +144,10 @@ export default function AdminPaymentsPage() {
             });
 
             const response = await fetch(
-                `/api/admin/payments?${params.toString()}`,
+                `/api/backend/admin/payments?${params.toString()}`,
                 {
                     method: "GET",
+                    credentials: "include",
                     cache: "no-store",
                 }
             );

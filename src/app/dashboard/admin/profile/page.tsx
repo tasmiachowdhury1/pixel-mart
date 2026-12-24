@@ -204,248 +204,248 @@ export default function AdminProfilePage() {
             />
 
             <form onSubmit={handleSave}>
-                    <div className="grid gap-7 lg:grid-cols-[300px_1fr]">
+                <div className="grid gap-7 lg:grid-cols-[300px_1fr]">
 
-                        {/* Profile Sidebar */}
-                        <motion.div
-                            initial={{ opacity: 0, y: 15 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            className="h-fit rounded-3xl border border-[#E8CFF0] bg-white p-6 shadow-sm"
-                        >
-                            <div className="text-center">
-                                <div className="relative mx-auto h-28 w-28">
-                                    {profile.image ? (
+                    {/* Profile Sidebar */}
+                    <motion.div
+                        initial={{ opacity: 0, y: 15 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        className="h-fit rounded-3xl border border-[#E8CFF0] bg-white p-6 shadow-sm"
+                    >
+                        <div className="text-center">
+                            <div className="relative mx-auto h-28 w-28">
+                                {profile.image ? (
+                                    <img
+                                        src={profile.image}
+                                        alt={profile.name || "Admin"}
+                                        className="h-28 w-28 rounded-full border-4 border-[#F3ECFA] object-cover"
+                                        onError={(event) => {
+                                            event.currentTarget.style.display = "none";
+                                        }}
+                                    />
+                                ) : (
+                                    <div className="flex h-28 w-28 items-center justify-center rounded-full bg-[#F3ECFA] text-[#59349A]">
+                                        <UserRound size={42} />
+                                    </div>
+                                )}
+
+                                <div className="absolute bottom-0 right-0 flex h-9 w-9 items-center justify-center rounded-full border-4 border-white bg-[#59349A] text-white">
+                                    <Camera size={15} />
+                                </div>
+                            </div>
+
+                            <h2 className="mt-4 text-xl font-bold text-[#401047]">
+                                {profile.name || "Admin Name"}
+                            </h2>
+
+                            <p className="mt-1 break-all text-sm text-[#77718B]">
+                                {profile.email}
+                            </p>
+
+                            <div className="mt-4 inline-flex items-center gap-2 rounded-full bg-[#EDF7F0] px-3 py-1.5 text-xs font-bold text-[#39875A]">
+                                <CheckCircle2 size={14} />
+                                Verified Admin Account
+                            </div>
+                        </div>
+
+                        <div className="mt-7 border-t border-[#F0EAF3] pt-5">
+                            <div className="flex items-center gap-3">
+                                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#F3ECFA] text-[#59349A]">
+                                    <ShieldCheck size={20} />
+                                </div>
+
+                                <div>
+                                    <p className="text-sm font-bold text-[#401047]">
+                                        Account Role
+                                    </p>
+                                    <p className="text-xs capitalize text-[#77718B]">
+                                        Administrator
+                                    </p>
+                                </div>
+                            </div>
+
+                            <div className="mt-4 flex items-center gap-3">
+                                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#F3ECFA] text-[#59349A]">
+                                    <CheckCircle2 size={20} />
+                                </div>
+
+                                <div>
+                                    <p className="text-sm font-bold text-[#401047]">
+                                        Account Status
+                                    </p>
+                                    <p className="text-xs text-[#77718B]">
+                                        Active Account
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </motion.div>
+
+                    {/* Main Form */}
+                    <motion.div
+                        initial={{ opacity: 0, y: 15 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ delay: 0.08 }}
+                        className="rounded-3xl border border-[#E8CFF0] bg-white p-6 shadow-sm sm:p-8"
+                    >
+                        <div className="mb-8">
+                            <div className="mb-6">
+                                <h2 className="text-xl font-bold text-[#401047]">
+                                    Personal Information
+                                </h2>
+                                <p className="mt-1 text-sm text-[#77718B]">
+                                    Update your administrator account details.
+                                </p>
+                            </div>
+
+                            <div className="space-y-5">
+
+                                {/* Full Name */}
+                                <div>
+                                    <label className="mb-2 block text-sm font-semibold text-[#401047]">
+                                        Full Name
+                                    </label>
+
+                                    <div className="relative">
+                                        <UserRound
+                                            size={17}
+                                            className="absolute left-4 top-1/2 -translate-y-1/2 text-[#9A8FA5]"
+                                        />
+
+                                        <input
+                                            type="text"
+                                            value={profile.name}
+                                            onChange={(event) =>
+                                                handleChange(
+                                                    "name",
+                                                    event.target.value
+                                                )
+                                            }
+                                            maxLength={60}
+                                            placeholder="Enter your full name"
+                                            className={`${inputClass} pl-11`}
+                                            required
+                                        />
+                                    </div>
+                                </div>
+
+                                {/* Email */}
+                                <div>
+                                    <label className="mb-2 block text-sm font-semibold text-[#401047]">
+                                        Email Address
+                                    </label>
+
+                                    <div className="relative">
+                                        <Mail
+                                            size={17}
+                                            className="absolute left-4 top-1/2 -translate-y-1/2 text-[#9A8FA5]"
+                                        />
+
+                                        <input
+                                            type="email"
+                                            value={profile.email}
+                                            readOnly
+                                            className={`${inputClass} cursor-not-allowed bg-[#F7F4F8] pl-11`}
+                                        />
+
+                                        <ShieldCheck
+                                            size={17}
+                                            className="absolute right-4 top-1/2 -translate-y-1/2 text-[#59349A]"
+                                        />
+                                    </div>
+
+                                    <p className="mt-2 text-xs text-[#9990A3]">
+                                        Your registered email address cannot be changed here.
+                                    </p>
+                                </div>
+
+                                {/* Profile Image */}
+                                <div>
+                                    <label className="mb-2 block text-sm font-semibold text-[#401047]">
+                                        Profile Image URL
+                                    </label>
+
+                                    <div className="relative">
+                                        <ImageIcon
+                                            size={17}
+                                            className="absolute left-4 top-1/2 -translate-y-1/2 text-[#9A8FA5]"
+                                        />
+
+                                        <input
+                                            type="url"
+                                            value={profile.image}
+                                            onChange={(event) =>
+                                                handleChange(
+                                                    "image",
+                                                    event.target.value
+                                                )
+                                            }
+                                            placeholder="https://example.com/profile.jpg"
+                                            className={`${inputClass} pl-11`}
+                                        />
+                                    </div>
+
+                                    <p className="mt-2 text-xs text-[#9990A3]">
+                                        Paste a public image URL to update your profile photo.
+                                    </p>
+                                </div>
+
+                                {/* Image Preview */}
+                                {profile.image.trim() && (
+                                    <div className="rounded-2xl border border-[#E8CFF0] bg-[#FDF5F3] p-5">
+                                        <p className="mb-3 text-sm font-semibold text-[#401047]">
+                                            Profile Photo Preview
+                                        </p>
+
                                         <img
                                             src={profile.image}
-                                            alt={profile.name || "Admin"}
-                                            className="h-28 w-28 rounded-full border-4 border-[#F3ECFA] object-cover"
+                                            alt="Profile preview"
+                                            className="h-24 w-24 rounded-2xl border-2 border-white object-cover shadow-md"
                                             onError={(event) => {
                                                 event.currentTarget.style.display = "none";
                                             }}
                                         />
-                                    ) : (
-                                        <div className="flex h-28 w-28 items-center justify-center rounded-full bg-[#F3ECFA] text-[#59349A]">
-                                            <UserRound size={42} />
-                                        </div>
-                                    )}
-
-                                    <div className="absolute bottom-0 right-0 flex h-9 w-9 items-center justify-center rounded-full border-4 border-white bg-[#59349A] text-white">
-                                        <Camera size={15} />
                                     </div>
-                                </div>
-
-                                <h2 className="mt-4 text-xl font-bold text-[#401047]">
-                                    {profile.name || "Admin Name"}
-                                </h2>
-
-                                <p className="mt-1 break-all text-sm text-[#77718B]">
-                                    {profile.email}
-                                </p>
-
-                                <div className="mt-4 inline-flex items-center gap-2 rounded-full bg-[#EDF7F0] px-3 py-1.5 text-xs font-bold text-[#39875A]">
-                                    <CheckCircle2 size={14} />
-                                    Verified Admin Account
-                                </div>
+                                )}
                             </div>
+                        </div>
 
-                            <div className="mt-7 border-t border-[#F0EAF3] pt-5">
-                                <div className="flex items-center gap-3">
-                                    <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#F3ECFA] text-[#59349A]">
-                                        <ShieldCheck size={20} />
-                                    </div>
+                        {/* Save Buttons */}
+                        <div className="mt-8 flex flex-col-reverse gap-3 border-t border-[#F0EAF3] pt-6 sm:flex-row sm:justify-end">
+                            <button
+                                type="button"
+                                onClick={handleReset}
+                                disabled={saving}
+                                className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#E8CFF0] bg-white px-5 py-3 text-sm font-semibold text-[#59349A] transition hover:border-[#8F51EA] hover:shadow-md disabled:opacity-60"
+                            >
+                                <RefreshCw size={16} />
+                                Reset Changes
+                            </button>
 
-                                    <div>
-                                        <p className="text-sm font-bold text-[#401047]">
-                                            Account Role
-                                        </p>
-                                        <p className="text-xs capitalize text-[#77718B]">
-                                            Administrator
-                                        </p>
-                                    </div>
-                                </div>
-
-                                <div className="mt-4 flex items-center gap-3">
-                                    <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#F3ECFA] text-[#59349A]">
-                                        <CheckCircle2 size={20} />
-                                    </div>
-
-                                    <div>
-                                        <p className="text-sm font-bold text-[#401047]">
-                                            Account Status
-                                        </p>
-                                        <p className="text-xs text-[#77718B]">
-                                            Active Account
-                                        </p>
-                                    </div>
-                                </div>
-                            </div>
-                        </motion.div>
-
-                        {/* Main Form */}
-                        <motion.div
-                            initial={{ opacity: 0, y: 15 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            transition={{ delay: 0.08 }}
-                            className="rounded-3xl border border-[#E8CFF0] bg-white p-6 shadow-sm sm:p-8"
-                        >
-                            <div className="mb-8">
-                                <div className="mb-6">
-                                    <h2 className="text-xl font-bold text-[#401047]">
-                                        Personal Information
-                                    </h2>
-                                    <p className="mt-1 text-sm text-[#77718B]">
-                                        Update your administrator account details.
-                                    </p>
-                                </div>
-
-                                <div className="space-y-5">
-
-                                    {/* Full Name */}
-                                    <div>
-                                        <label className="mb-2 block text-sm font-semibold text-[#401047]">
-                                            Full Name
-                                        </label>
-
-                                        <div className="relative">
-                                            <UserRound
-                                                size={17}
-                                                className="absolute left-4 top-1/2 -translate-y-1/2 text-[#9A8FA5]"
-                                            />
-
-                                            <input
-                                                type="text"
-                                                value={profile.name}
-                                                onChange={(event) =>
-                                                    handleChange(
-                                                        "name",
-                                                        event.target.value
-                                                    )
-                                                }
-                                                maxLength={60}
-                                                placeholder="Enter your full name"
-                                                className={`${inputClass} pl-11`}
-                                                required
-                                            />
-                                        </div>
-                                    </div>
-
-                                    {/* Email */}
-                                    <div>
-                                        <label className="mb-2 block text-sm font-semibold text-[#401047]">
-                                            Email Address
-                                        </label>
-
-                                        <div className="relative">
-                                            <Mail
-                                                size={17}
-                                                className="absolute left-4 top-1/2 -translate-y-1/2 text-[#9A8FA5]"
-                                            />
-
-                                            <input
-                                                type="email"
-                                                value={profile.email}
-                                                readOnly
-                                                className={`${inputClass} cursor-not-allowed bg-[#F7F4F8] pl-11`}
-                                            />
-
-                                            <ShieldCheck
-                                                size={17}
-                                                className="absolute right-4 top-1/2 -translate-y-1/2 text-[#59349A]"
-                                            />
-                                        </div>
-
-                                        <p className="mt-2 text-xs text-[#9990A3]">
-                                            Your registered email address cannot be changed here.
-                                        </p>
-                                    </div>
-
-                                    {/* Profile Image */}
-                                    <div>
-                                        <label className="mb-2 block text-sm font-semibold text-[#401047]">
-                                            Profile Image URL
-                                        </label>
-
-                                        <div className="relative">
-                                            <ImageIcon
-                                                size={17}
-                                                className="absolute left-4 top-1/2 -translate-y-1/2 text-[#9A8FA5]"
-                                            />
-
-                                            <input
-                                                type="url"
-                                                value={profile.image}
-                                                onChange={(event) =>
-                                                    handleChange(
-                                                        "image",
-                                                        event.target.value
-                                                    )
-                                                }
-                                                placeholder="https://example.com/profile.jpg"
-                                                className={`${inputClass} pl-11`}
-                                            />
-                                        </div>
-
-                                        <p className="mt-2 text-xs text-[#9990A3]">
-                                            Paste a public image URL to update your profile photo.
-                                        </p>
-                                    </div>
-
-                                    {/* Image Preview */}
-                                    {profile.image.trim() && (
-                                        <div className="rounded-2xl border border-[#E8CFF0] bg-[#FDF5F3] p-5">
-                                            <p className="mb-3 text-sm font-semibold text-[#401047]">
-                                                Profile Photo Preview
-                                            </p>
-
-                                            <img
-                                                src={profile.image}
-                                                alt="Profile preview"
-                                                className="h-24 w-24 rounded-2xl border-2 border-white object-cover shadow-md"
-                                                onError={(event) => {
-                                                    event.currentTarget.style.display = "none";
-                                                }}
-                                            />
-                                        </div>
-                                    )}
-                                </div>
-                            </div>
-
-                            {/* Save Buttons */}
-                            <div className="mt-8 flex flex-col-reverse gap-3 border-t border-[#F0EAF3] pt-6 sm:flex-row sm:justify-end">
-                                <button
-                                    type="button"
-                                    onClick={handleReset}
-                                    disabled={saving}
-                                    className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#E8CFF0] bg-white px-5 py-3 text-sm font-semibold text-[#59349A] transition hover:border-[#8F51EA] hover:shadow-md disabled:opacity-60"
-                                >
-                                    <RefreshCw size={16} />
-                                    Reset Changes
-                                </button>
-
-                                <button
-                                    type="submit"
-                                    disabled={saving}
-                                    className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#401047] px-6 py-3 text-sm font-bold text-white shadow-[0_8px_20px_-12px_rgba(64,16,71,0.8)] transition hover:-translate-y-0.5 hover:bg-[#59349A] disabled:cursor-not-allowed disabled:opacity-60"
-                                >
-                                    {saving ? (
-                                        <>
-                                            <Loader2
-                                                size={17}
-                                                className="animate-spin"
-                                            />
-                                            Saving...
-                                        </>
-                                    ) : (
-                                        <>
-                                            <Save size={17} />
-                                            Save Changes
-                                        </>
-                                    )}
-                                </button>
-                            </div>
-                        </motion.div>
-                    </div>
-                </form>
+                            <button
+                                type="submit"
+                                disabled={saving}
+                                className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#401047] px-6 py-3 text-sm font-bold text-white shadow-[0_8px_20px_-12px_rgba(64,16,71,0.8)] transition hover:-translate-y-0.5 hover:bg-[#59349A] disabled:cursor-not-allowed disabled:opacity-60"
+                            >
+                                {saving ? (
+                                    <>
+                                        <Loader2
+                                            size={17}
+                                            className="animate-spin"
+                                        />
+                                        Saving...
+                                    </>
+                                ) : (
+                                    <>
+                                        <Save size={17} />
+                                        Save Changes
+                                    </>
+                                )}
+                            </button>
+                        </div>
+                    </motion.div>
+                </div>
+            </form>
         </DashboardShell>
     );
 }

@@ -311,7 +311,7 @@ export default function AdminProductsPage() {
             });
 
             const response = await fetch(
-                `/api/backend/api/admin/products?${params.toString()}`,
+                `/api/backend/admin/products?${params.toString()}`,
                 {
                     credentials: "include",
                     cache: "no-store",
@@ -374,7 +374,7 @@ export default function AdminProductsPage() {
             setActionLoading(product._id);
 
             const response = await fetch(
-                `/api/backend/api/admin/products/${encodeURIComponent(product._id)}/approve`,
+                `/api/backend/admin/products/${encodeURIComponent(product._id)}/approve`,
                 {
                     method: "PATCH",
                     credentials: "include",
@@ -420,7 +420,7 @@ export default function AdminProductsPage() {
             setActionLoading(rejectProduct._id);
 
             const response = await fetch(
-                `/api/backend/api/admin/products/${encodeURIComponent(rejectProduct._id)}/reject`,
+                `/api/backend/admin/products/${encodeURIComponent(rejectProduct._id)}/reject`,
                 {
                     method: "PATCH",
                     credentials: "include",
@@ -544,8 +544,8 @@ export default function AdminProductsPage() {
                                 type="button"
                                 onClick={() => changeStatus(option.value)}
                                 className={`inline-flex items-center gap-2 rounded-xl border px-4 py-2.5 text-sm font-semibold transition ${active
-                                        ? "border-[#59349A] bg-[#59349A] text-white shadow-md shadow-[#59349A]/15"
-                                        : "border-[#E8CFF0] bg-white text-[#77718B] hover:border-[#8F51EA]/50 hover:bg-[#F3EAFB] hover:text-[#59349A]"
+                                    ? "border-[#59349A] bg-[#59349A] text-white shadow-md shadow-[#59349A]/15"
+                                    : "border-[#E8CFF0] bg-white text-[#77718B] hover:border-[#8F51EA]/50 hover:bg-[#F3EAFB] hover:text-[#59349A]"
                                     }`}
                             >
                                 <Icon size={16} />

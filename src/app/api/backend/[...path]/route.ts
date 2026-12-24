@@ -71,6 +71,11 @@ async function proxyRequest(
             responseHeaders.set("content-type", responseContentType);
         }
 
+        const setCookies = response.headers.getSetCookie?.() ?? [];
+        for (const setCookie of setCookies) {
+            responseHeaders.append("set-cookie", setCookie);
+        }
+
         responseHeaders.set("cache-control", "no-store");
 
         return new NextResponse(response.body, {
@@ -96,3 +101,4 @@ export const PATCH = proxyRequest;
 export const PUT = proxyRequest;
 export const DELETE = proxyRequest;
 export const OPTIONS = proxyRequest;
+export const HEAD = proxyRequest;
