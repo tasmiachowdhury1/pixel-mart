@@ -30,6 +30,7 @@ import {
     BarChartCard,
     LineChartCard,
 } from "@/components/dashboard/Charts";
+import { defer } from "@/lib/defer";
 
 interface SellerOverview {
     totalProducts: number;
@@ -231,9 +232,10 @@ export default function SellerDashboard() {
         }
     };
 
-    useEffect(() => {
-        fetchOverview();
-    }, []);
+    useEffect(
+        () => defer(() => fetchOverview()),
+        []
+    );
 
     return (
         <DashboardShell>

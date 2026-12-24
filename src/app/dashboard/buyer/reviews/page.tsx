@@ -24,6 +24,7 @@ import {
     LoadingBlock,
     EmptyState,
 } from "@/components/dashboard";
+import { defer } from "@/lib/defer";
 
 interface Review {
     _id: string;
@@ -142,7 +143,7 @@ export default function BuyerReviewsPage() {
             return;
         }
 
-        fetchReviews();
+        defer(() => fetchReviews());
     }, [session, isPending, router, fetchReviews]);
 
     // Start editing a review

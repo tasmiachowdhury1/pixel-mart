@@ -28,6 +28,7 @@ import {
     EmptyState,
     Pagination as PaginationBar,
 } from "@/components/dashboard";
+import { defer } from "@/lib/defer";
 
 interface Product {
     _id: string;
@@ -349,9 +350,10 @@ export default function AdminProductsPage() {
         }
     }, [status, search, pagination.currentPage, pagination.pageSize]);
 
-    useEffect(() => {
-        fetchProducts();
-    }, [fetchProducts, refreshKey]);
+    useEffect(
+        () => defer(() => fetchProducts()),
+        [fetchProducts, refreshKey]
+    );
 
     const changeStatus = (nextStatus: ProductStatus) => {
         setStatus(nextStatus);

@@ -16,6 +16,7 @@ import {
 import Link from "next/link";
 import toast from "react-hot-toast";
 import { authClient } from "@/lib/auth-client";
+import { defer } from "@/lib/defer";
 
 interface Review {
     _id: string;
@@ -137,9 +138,14 @@ export default function ProductReviews({
     useEffect(() => {
         const controller = new AbortController();
 
-        fetchReviews(controller.signal);
+        const cancel = defer(() =>
+            fetchReviews(controller.signal)
+        );
 
-        return () => controller.abort();
+        return () => {
+            cancel();
+            controller.abort();
+        };
     }, [fetchReviews]);
 
     // Submit a new review

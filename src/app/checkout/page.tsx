@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import { authClient } from "@/lib/auth-client";
 import toast from "react-hot-toast";
+import { defer } from "@/lib/defer";
 
 interface Product {
     _id: string;
@@ -98,8 +99,10 @@ export default function CheckoutPage() {
         ).get("productId");
 
         if (!productId) {
-            setError("No product was selected.");
-            setLoading(false);
+            defer(() => {
+                setError("No product was selected.");
+                setLoading(false);
+            });
             return;
         }
 
@@ -482,7 +485,7 @@ export default function CheckoutPage() {
                             </div>
 
                             <p className="mt-4 text-xs leading-5 text-[#A18BA5]">
-                                You'll be redirected to Stripe's secure
+                                You&apos;ll be redirected to Stripe&apos;s secure
                                 checkout page to complete your payment.
                             </p>
                         </motion.section>

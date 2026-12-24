@@ -26,6 +26,7 @@ import {
     EmptyState,
     Pagination as PaginationBar,
 } from "@/components/dashboard";
+import { defer } from "@/lib/defer";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
@@ -150,9 +151,10 @@ export default function SellerOrdersPage() {
         }
     }, []);
 
-    useEffect(() => {
-        fetchOrders(1);
-    }, [fetchOrders]);
+    useEffect(
+        () => defer(() => fetchOrders(1)),
+        [fetchOrders]
+    );
 
     const filteredOrders = orders.filter((order) => {
         const keyword = search.toLowerCase();

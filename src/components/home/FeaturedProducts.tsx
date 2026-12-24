@@ -198,7 +198,7 @@ export default function FeaturedProducts() {
                         }}
                         className="grid grid-cols-1 gap-7 sm:grid-cols-2 lg:grid-cols-3"
                     >
-                        {products.map((product, index) => (
+                        {products.map((product) => (
                             <motion.article
                                 key={product._id}
                                 variants={cardVariants}

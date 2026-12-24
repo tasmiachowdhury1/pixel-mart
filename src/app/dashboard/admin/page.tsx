@@ -30,7 +30,6 @@ import {
     BarChartCard,
     LineChartCard,
     PieChartCard,
-    type SeriesPoint,
 } from "@/components/dashboard/Charts";
 
 interface Overview {

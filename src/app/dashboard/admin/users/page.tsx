@@ -744,7 +744,7 @@ export default function AdminUsersPage() {
                                     Manage User
                                 </h2>
                                 <p className="mt-1 text-sm text-[#77718B]">
-                                    Review this account's role.
+                                    Review this account&apos;s role.
                                 </p>
                             </div>
 

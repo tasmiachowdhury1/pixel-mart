@@ -6,12 +6,12 @@ import Link from "next/link";
 import { motion } from "framer-motion";
 import {
     CheckCircle2,
-    Download,
     ShoppingBag,
     LayoutDashboard,
     Loader2,
     AlertCircle,
 } from "lucide-react";
+import { defer } from "@/lib/defer";
 
 export default function PaymentSuccessPage() {
     const searchParams = useSearchParams();
@@ -27,8 +27,10 @@ export default function PaymentSuccessPage() {
 
     useEffect(() => {
         if (!sessionId) {
-            setMessage("Payment session was not found.");
-            setLoading(false);
+            defer(() => {
+                setMessage("Payment session was not found.");
+                setLoading(false);
+            });
             return;
         }
 
@@ -113,7 +115,7 @@ export default function PaymentSuccessPage() {
                 {verified && (
                     <div className="mt-8 rounded-2xl bg-[#FDF5F3] p-5 text-left">
                         <p className="text-sm font-bold text-[#401047]">
-                            What's next?
+                            What&apos;s next?
                         </p>
                         <p className="mt-2 text-xs leading-6 text-[#77718B]">
                             Your purchase will be available in your buyer

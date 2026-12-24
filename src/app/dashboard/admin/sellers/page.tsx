@@ -25,6 +25,7 @@ import {
     ErrorBanner,
     EmptyState,
 } from "@/components/dashboard";
+import { defer } from "@/lib/defer";
 
 interface SellerApplication {
     _id: string;
@@ -83,9 +84,10 @@ export default function SellerApplicationsPage() {
         }
     };
 
-    useEffect(() => {
-        fetchApplications();
-    }, []);
+    useEffect(
+        () => defer(() => fetchApplications()),
+        []
+    );
 
     const handleApprove = async (userId: string) => {
         try {

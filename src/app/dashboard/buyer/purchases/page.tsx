@@ -20,6 +20,7 @@ import {
     LoadingBlock,
     EmptyState,
 } from "@/components/dashboard";
+import { defer } from "@/lib/defer";
 
 interface OrderItem {
     productId: string;
@@ -62,7 +63,7 @@ export default function MyPurchasesPage() {
         if (isPending) return;
 
         if (!session?.user?.id) {
-            setLoading(false);
+            defer(() => setLoading(false));
             return;
         }
 
@@ -124,9 +125,12 @@ export default function MyPurchasesPage() {
             }
         };
 
-        fetchPurchases();
+        const cancel = defer(() => fetchPurchases());
 
-        return () => controller.abort();
+        return () => {
+            cancel();
+            controller.abort();
+        };
     }, [isPending, session?.user?.id]);
 
     if (isPending || loading) {

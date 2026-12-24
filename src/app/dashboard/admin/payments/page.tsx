@@ -26,6 +26,7 @@ import {
     EmptyState,
     Pagination as PaginationBar,
 } from "@/components/dashboard";
+import { defer } from "@/lib/defer";
 
 /* --------------------------------- Types --------------------------------- */
 
@@ -170,9 +171,10 @@ export default function AdminPaymentsPage() {
         }
     }, [status, search, page]);
 
-    useEffect(() => {
-        fetchPayments();
-    }, [fetchPayments, refreshKey]);
+    useEffect(
+        () => defer(() => fetchPayments()),
+        [fetchPayments, refreshKey]
+    );
 
     const changeStatus = (next: PaymentStatus) => {
         setStatus(next);

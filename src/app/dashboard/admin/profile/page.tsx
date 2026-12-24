@@ -23,6 +23,7 @@ import {
     RoleBadge,
     LoadingBlock,
 } from "@/components/dashboard";
+import { defer } from "@/lib/defer";
 
 interface AdminProfile {
     name: string;
@@ -47,15 +48,19 @@ export default function AdminProfilePage() {
         ? (session.user as typeof session.user & { role?: string }).role
         : undefined;
 
-    useEffect(() => {
-        if (session?.user) {
-            setProfile({
-                name: session.user.name || "",
-                email: session.user.email || "",
-                image: session.user.image || "",
-            });
-        }
-    }, [session]);
+    useEffect(
+        () =>
+            defer(() => {
+                if (session?.user) {
+                    setProfile({
+                        name: session.user.name || "",
+                        email: session.user.email || "",
+                        image: session.user.image || "",
+                    });
+                }
+            }),
+        [session]
+    );
 
     useEffect(() => {
         if (!isPending && session?.user && userRole !== "admin") {

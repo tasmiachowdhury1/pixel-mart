@@ -26,6 +26,7 @@ import {
     EmptyState,
     Pagination as PaginationBar,
 } from "@/components/dashboard";
+import { defer } from "@/lib/defer";
 
 /* --------------------------------- Types --------------------------------- */
 
@@ -188,9 +189,10 @@ export default function AdminOrdersPage() {
         }
     }, [status, search, page]);
 
-    useEffect(() => {
-        fetchOrders();
-    }, [fetchOrders, refreshKey]);
+    useEffect(
+        () => defer(() => fetchOrders()),
+        [fetchOrders, refreshKey]
+    );
 
     const changeStatus = (next: OrderStatus) => {
         setStatus(next);

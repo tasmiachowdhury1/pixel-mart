@@ -698,7 +698,7 @@ export default function BecomeASellerPage() {
                         </h2>
 
                         <div className="space-y-4">
-                            {benefits.map((item, index) => {
+                            {benefits.map((item) => {
                                 const Icon = item.icon;
 
                                 return (

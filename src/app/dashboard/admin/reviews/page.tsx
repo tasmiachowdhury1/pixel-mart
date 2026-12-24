@@ -26,6 +26,7 @@ import {
     EmptyState,
     Pagination as PaginationBar,
 } from "@/components/dashboard";
+import { defer } from "@/lib/defer";
 
 /* --------------------------------- Types --------------------------------- */
 
@@ -151,9 +152,10 @@ export default function AdminReviewsPage() {
         }
     }, [rating, page]);
 
-    useEffect(() => {
-        fetchReviews();
-    }, [fetchReviews, refreshKey]);
+    useEffect(
+        () => defer(() => fetchReviews()),
+        [fetchReviews, refreshKey]
+    );
 
     const changeRating = (next: RatingFilter) => {
         setRating(next);

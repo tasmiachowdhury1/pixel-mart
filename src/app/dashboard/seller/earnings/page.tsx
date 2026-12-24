@@ -23,6 +23,7 @@ import {
     EmptyState,
     Pagination as PaginationBar,
 } from "@/components/dashboard";
+import { defer } from "@/lib/defer";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
@@ -149,9 +150,10 @@ export default function SellerEarningsPage() {
         }
     }, []);
 
-    useEffect(() => {
-        fetchEarnings(1);
-    }, [fetchEarnings]);
+    useEffect(
+        () => defer(() => fetchEarnings(1)),
+        [fetchEarnings]
+    );
 
     const commission = summary.grossEarnings - summary.totalEarnings;
 

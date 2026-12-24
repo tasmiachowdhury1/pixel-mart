@@ -22,6 +22,7 @@ import {
     LoadingBlock,
     ErrorBanner,
 } from "@/components/dashboard";
+import { defer } from "@/lib/defer";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
@@ -85,9 +86,10 @@ export default function SellerProfilePage() {
         }
     }, []);
 
-    useEffect(() => {
-        fetchProfile();
-    }, [fetchProfile]);
+    useEffect(
+        () => defer(() => fetchProfile()),
+        [fetchProfile]
+    );
 
     const handleChange = (
         field: keyof SellerProfile,

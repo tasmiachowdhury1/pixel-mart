@@ -28,6 +28,7 @@ import {
     EmptyState,
     Pagination as PaginationBar,
 } from "@/components/dashboard";
+import { defer } from "@/lib/defer";
 
 interface SellerProduct {
     _id: string;
@@ -108,9 +109,10 @@ export default function SellerProductsPage() {
         }
     }, [page, search, status]);
 
-    useEffect(() => {
-        fetchProducts();
-    }, [fetchProducts]);
+    useEffect(
+        () => defer(() => fetchProducts()),
+        [fetchProducts]
+    );
 
     const handleDeleteProduct = async () => {
         if (!selectedProduct || deleting) return;

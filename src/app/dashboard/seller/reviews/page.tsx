@@ -22,6 +22,7 @@ import {
     ErrorBanner,
     EmptyState,
 } from "@/components/dashboard";
+import { defer } from "@/lib/defer";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
@@ -77,9 +78,10 @@ export default function SellerReviewsPage() {
         }
     }, []);
 
-    useEffect(() => {
-        fetchReviews();
-    }, [fetchReviews]);
+    useEffect(
+        () => defer(() => fetchReviews()),
+        [fetchReviews]
+    );
 
     const totalReviews = reviews.length;
 
