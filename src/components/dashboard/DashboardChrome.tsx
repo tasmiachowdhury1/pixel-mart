@@ -173,11 +173,10 @@ function NavLink({
             href={item.href}
             onClick={onNavigate}
             aria-current={active ? "page" : undefined}
-            className={`group flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-semibold transition-all duration-300 ${
-                active
+            className={`group flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-semibold transition-all duration-300 ${active
                     ? "bg-[#401047] text-white shadow-[0_10px_24px_-14px_rgba(64,16,71,0.8)]"
                     : "text-[#401047] hover:bg-[#F3EAFB] hover:text-[#59349A]"
-            }`}
+                }`}
         >
             <motion.span
                 whileHover={{ scale: 1.12 }}

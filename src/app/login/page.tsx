@@ -51,7 +51,7 @@ const dashboardHomeForRole = (role: string) => {
     return "/dashboard/buyer";
 };
 
-const subscribeToLocation = () => () => {};
+const subscribeToLocation = () => () => { };
 
 /**
  * Reactive ?callbackURL= read that works during SSR/hydration without
@@ -508,8 +508,8 @@ const LoginPage = () => {
                                     setError("");
                                 }}
                                 className={`flex items-center justify-center gap-2 rounded-lg px-3 py-3 text-sm font-semibold transition-all duration-300 ${loginMode === "user"
-                                        ? "bg-white text-[#59349A] shadow-sm"
-                                        : "text-[#77718B] hover:text-[#401047]"
+                                    ? "bg-white text-[#59349A] shadow-sm"
+                                    : "text-[#77718B] hover:text-[#401047]"
                                     }`}
                             >
                                 <UserRound size={17} />
@@ -523,8 +523,8 @@ const LoginPage = () => {
                                     setError("");
                                 }}
                                 className={`flex items-center justify-center gap-2 rounded-lg px-3 py-3 text-sm font-semibold transition-all duration-300 ${loginMode === "admin"
-                                        ? "bg-white text-[#59349A] shadow-sm"
-                                        : "text-[#77718B] hover:text-[#401047]"
+                                    ? "bg-white text-[#59349A] shadow-sm"
+                                    : "text-[#77718B] hover:text-[#401047]"
                                     }`}
                             >
                                 <ShieldCheck size={17} />

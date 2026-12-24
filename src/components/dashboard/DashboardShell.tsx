@@ -25,8 +25,8 @@ export default function DashboardShell({
     const containerWidth = maxWidth
         ? maxWidth
         : wide
-          ? "max-w-[1400px]"
-          : "max-w-7xl";
+            ? "max-w-[1400px]"
+            : "max-w-7xl";
 
     return (
         <main
