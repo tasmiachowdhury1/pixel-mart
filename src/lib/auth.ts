@@ -12,19 +12,24 @@ if (!uri) {
 }
 
 if (!googleClientId || !googleClientSecret) {
-    throw new Error("Google OAuth credentials are missing from environment variables");
+    throw new Error(
+        "Google OAuth credentials are missing from environment variables"
+    );
 }
 
+// Reuse the MongoDB client across warm server instances.
 const globalForMongo = globalThis as typeof globalThis & {
     mongoClient?: MongoClient;
 };
 
 const client =
-    globalForMongo.mongoClient ?? new MongoClient(uri);
+    globalForMongo.mongoClient ??
+    new MongoClient(uri, {
+        maxPoolSize: 10,
+        serverSelectionTimeoutMS: 10000,
+    });
 
-if (process.env.NODE_ENV !== "production") {
-    globalForMongo.mongoClient = client;
-}
+globalForMongo.mongoClient = client;
 
 const db = client.db("pixelmart");
 
