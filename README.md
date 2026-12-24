@@ -13,7 +13,7 @@ English request into matched product recommendations.
 
 | Resource         | URL                                                                    |
 | ---------------- | ---------------------------------------------------------------------- |
-| **Live Website** | [pixel-mart-client.vercel.app](https://pixel-mart-client.vercel.app)    |
+| **Live Website** | [pixel-mart-yiv8.vercel.app](https://pixel-mart-yiv8.vercel.app)        |
 | **Backend API**  | [pixel-mart-server.vercel.app](https://pixel-mart-server.vercel.app)    |
 | **Client repo**  | [github.com/tasmiachowdhury1/pixel-mart](https://github.com/tasmiachowdhury1/pixel-mart) |
 | **Server repo**  | [github.com/tasmiachowdhury1/pixel-mart-server](https://github.com/tasmiachowdhury1/pixel-mart-server) |
