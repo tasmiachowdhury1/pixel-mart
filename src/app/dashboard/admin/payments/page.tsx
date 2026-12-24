@@ -144,7 +144,7 @@ export default function AdminPaymentsPage() {
             });
 
             const response = await fetch(
-                `/api/backend/api/admin/payments?${params.toString()}`,
+                `/api/admin/payments?${params.toString()}`,
                 {
                     method: "GET",
                     cache: "no-store",
@@ -260,8 +260,8 @@ export default function AdminPaymentsPage() {
                                 type="button"
                                 onClick={() => changeStatus(option.value)}
                                 className={`inline-flex items-center gap-2 rounded-xl border px-4 py-2.5 text-sm font-semibold transition ${active
-                                        ? "border-[#59349A] bg-[#59349A] text-white shadow-md shadow-[#59349A]/15"
-                                        : "border-[#E8CFF0] bg-white text-[#77718B] hover:border-[#8F51EA]/50 hover:bg-[#F3EAFB] hover:text-[#59349A]"
+                                    ? "border-[#59349A] bg-[#59349A] text-white shadow-md shadow-[#59349A]/15"
+                                    : "border-[#E8CFF0] bg-white text-[#77718B] hover:border-[#8F51EA]/50 hover:bg-[#F3EAFB] hover:text-[#59349A]"
                                     }`}
                             >
                                 {option.label}
