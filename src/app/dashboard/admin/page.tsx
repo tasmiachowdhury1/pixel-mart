@@ -190,14 +190,13 @@ export default function AdminDashboard() {
     useEffect(() => {
         const fetchOverview = async () => {
             try {
-                const apiUrl = process.env.NEXT_PUBLIC_API_URL;
 
                 const [overviewResponse, chartsResponse] = await Promise.all([
-                    fetch(`${apiUrl}/api/admin/overview`, {
+                    fetch(`/api/backend/admin/overview`, {
                         credentials: "include",
                         cache: "no-store",
                     }),
-                    fetch(`${apiUrl}/api/admin/stats/charts`, {
+                    fetch(`/api/backend/admin/stats/charts`, {
                         credentials: "include",
                         cache: "no-store",
                     }),
@@ -208,7 +207,7 @@ export default function AdminDashboard() {
                 if (!overviewResponse.ok || !overviewResult.success) {
                     throw new Error(
                         overviewResult.message ||
-                            "Failed to load dashboard statistics."
+                        "Failed to load dashboard statistics."
                     );
                 }
 
