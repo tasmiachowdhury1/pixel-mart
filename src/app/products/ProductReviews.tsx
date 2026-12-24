@@ -97,16 +97,8 @@ export default function ProductReviews({
             setLoading(true);
             setError("");
 
-            const apiUrl = process.env.NEXT_PUBLIC_API_URL
-                ?.trim()
-                .replace(/\/+$/, "");
-
-            if (!apiUrl) {
-                throw new Error("API URL is not configured.");
-            }
-
             const response = await fetch(
-                `${apiUrl}/api/reviews/product/${encodeURIComponent(productId)}`,
+                `/api/backend/reviews/product/${encodeURIComponent(productId)}`,
                 {
                     signal,
                     cache: "no-store",
@@ -172,14 +164,8 @@ export default function ProductReviews({
         try {
             setSubmitting(true);
 
-            const apiUrl = process.env.NEXT_PUBLIC_API_URL
-                ?.trim()
-                .replace(/\/+$/, "");
-
-            if (!apiUrl) throw new Error("API URL is not configured.");
-
             const response = await fetch(
-                `${apiUrl}/api/reviews/product/${encodeURIComponent(productId)}`,
+                `/api/backend/reviews/product/${encodeURIComponent(productId)}`,
                 {
                     method: "POST",
                     headers: { "Content-Type": "application/json" },
@@ -253,14 +239,8 @@ export default function ProductReviews({
         try {
             setUpdating(true);
 
-            const apiUrl = process.env.NEXT_PUBLIC_API_URL
-                ?.trim()
-                .replace(/\/+$/, "");
-
-            if (!apiUrl) throw new Error("API URL is not configured.");
-
             const response = await fetch(
-                `${apiUrl}/api/reviews/${encodeURIComponent(editingReviewId)}`,
+                `/api/backend/reviews/${encodeURIComponent(editingReviewId)}`,
                 {
                     method: "PATCH",
                     headers: { "Content-Type": "application/json" },
@@ -305,14 +285,8 @@ export default function ProductReviews({
         try {
             setDeletingReviewId(reviewId);
 
-            const apiUrl = process.env.NEXT_PUBLIC_API_URL
-                ?.trim()
-                .replace(/\/+$/, "");
-
-            if (!apiUrl) throw new Error("API URL is not configured.");
-
             const response = await fetch(
-                `${apiUrl}/api/reviews/${encodeURIComponent(reviewId)}`,
+                `/api/backend/reviews/${encodeURIComponent(reviewId)}`,
                 {
                     method: "DELETE",
                     credentials: "include",

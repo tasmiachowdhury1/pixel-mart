@@ -184,14 +184,12 @@ export default function SellerDashboard() {
             setLoading(true);
             setError("");
 
-            const apiUrl = process.env.NEXT_PUBLIC_API_URL;
-
             const [response, statsResponse] = await Promise.all([
-                fetch(`${apiUrl}/api/sellers/overview`, {
+                fetch(`/api/backend/sellers/overview`, {
                     credentials: "include",
                     cache: "no-store",
                 }),
-                fetch(`${apiUrl}/api/sellers/monthly-stats`, {
+                fetch(`/api/backend/sellers/monthly-stats`, {
                     credentials: "include",
                     cache: "no-store",
                 }),

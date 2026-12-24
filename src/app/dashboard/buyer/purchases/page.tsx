@@ -74,16 +74,8 @@ export default function MyPurchasesPage() {
                 setLoading(true);
                 setError("");
 
-                const apiUrl = process.env.NEXT_PUBLIC_API_URL
-                    ?.trim()
-                    .replace(/\/+$/, "");
-
-                if (!apiUrl) {
-                    throw new Error("API URL is not configured.");
-                }
-
                 const response = await fetch(
-                    `${apiUrl}/api/orders/my-orders`,
+                    `/api/backend/orders/my-orders`,
                     {
                         credentials: "include",
                         cache: "no-store",

@@ -47,8 +47,6 @@ interface Pagination {
     pageSize: number;
 }
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL;
-
 export default function SellerProductsPage() {
     const [products, setProducts] = useState<SellerProduct[]>([]);
     const [loading, setLoading] = useState(true);
@@ -83,7 +81,7 @@ export default function SellerProductsPage() {
             }
 
             const response = await fetch(
-                `${API_URL}/api/sellers/my-products?${params.toString()}`,
+                `/api/backend/sellers/my-products?${params.toString()}`,
                 {
                     credentials: "include",
                     cache: "no-store",
@@ -121,7 +119,7 @@ export default function SellerProductsPage() {
             setDeleting(true);
 
             const response = await fetch(
-                `${API_URL}/api/sellers/my-products/${selectedProduct._id}`,
+                `/api/backend/sellers/my-products/${selectedProduct._id}`,
                 {
                     method: "DELETE",
                     credentials: "include",

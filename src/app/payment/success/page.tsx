@@ -36,16 +36,8 @@ export default function PaymentSuccessPage() {
 
         const verifyPayment = async () => {
             try {
-                const apiUrl = process.env.NEXT_PUBLIC_API_URL
-                    ?.trim()
-                    .replace(/\/+$/, "");
-
-                if (!apiUrl) {
-                    throw new Error("API URL is missing.");
-                }
-
                 const response = await fetch(
-                    `${apiUrl}/api/orders/verify-payment?session_id=${encodeURIComponent(sessionId)}`,
+                    `/api/backend/orders/verify-payment?session_id=${encodeURIComponent(sessionId)}`,
                     {
                         method: "GET",
                         credentials: "include",

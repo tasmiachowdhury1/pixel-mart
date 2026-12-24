@@ -24,8 +24,6 @@ import {
 } from "@/components/dashboard";
 import { defer } from "@/lib/defer";
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL;
-
 interface SellerReview {
     _id: string;
     reviewerName: string;
@@ -50,7 +48,7 @@ export default function SellerReviewsPage() {
             setError("");
 
             const response = await fetch(
-                `${API_URL}/api/reviews/seller-reviews`,
+                `/api/backend/reviews/seller-reviews`,
                 {
                     method: "GET",
                     credentials: "include",

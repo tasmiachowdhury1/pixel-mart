@@ -378,8 +378,6 @@ export default function BecomeASellerPage() {
     const loading =
         isPending || (!!session?.user && !applicationLoaded);
 
-    const apiUrl = process.env.NEXT_PUBLIC_API_URL?.trim().replace(/\/+$/, "");
-
     useEffect(() => {
         if (isPending) return;
 
@@ -390,7 +388,7 @@ export default function BecomeASellerPage() {
         const fetchApplication = async () => {
             try {
                 const response = await fetch(
-                    `${apiUrl}/api/sellers/my-application`,
+                    `/api/backend/sellers/my-application`,
                     {
                         credentials: "include",
                         cache: "no-store",
@@ -418,7 +416,7 @@ export default function BecomeASellerPage() {
         };
 
         fetchApplication();
-    }, [session, isPending, apiUrl]);
+    }, [session, isPending]);
 
     const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
@@ -431,7 +429,7 @@ export default function BecomeASellerPage() {
         setSubmitting(true);
 
         try {
-            const response = await fetch(`${apiUrl}/api/sellers/apply`, {
+            const response = await fetch(`/api/backend/sellers/apply`, {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json",

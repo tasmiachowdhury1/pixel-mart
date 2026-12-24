@@ -25,8 +25,6 @@ import {
 } from "@/components/dashboard";
 import { defer } from "@/lib/defer";
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL;
-
 interface OrderItem {
     productId: string;
     name: string;
@@ -107,7 +105,7 @@ export default function SellerEarningsPage() {
             }
 
             const response = await fetch(
-                `${API_URL}/api/sellers/my-orders?page=${page}&limit=10`,
+                `/api/backend/sellers/my-orders?page=${page}&limit=10`,
                 {
                     method: "GET",
                     credentials: "include",

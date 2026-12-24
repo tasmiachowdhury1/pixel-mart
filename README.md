@@ -107,6 +107,8 @@ PixelMart follows a full-stack client-server architecture:
 
 The frontend communicates with the Express backend through HTTP requests. For protected API requests, the backend verifies the Better Auth session and checks the user's role and account status before allowing access.
 
+**Cookie-authenticated requests go through the same-origin `/api/backend/[...path]` proxy.** A browser never sends a host-scoped session cookie to a different host, so all seller, buyer, checkout and admin fetches call the Next.js proxy instead of the API directly — the proxy forwards the cookie server-side to the backend. Public endpoints (products, creators, categories, featured reviews, AI) are called directly.
+
 **Architecture flow:**
 
 `User → Next.js Frontend → Express REST API → MongoDB`

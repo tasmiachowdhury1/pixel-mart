@@ -63,21 +63,11 @@ export default function BuyerReviewsPage() {
     const [saving, setSaving] = useState(false);
     const [deletingId, setDeletingId] = useState<string | null>(null);
 
-    const apiUrl = process.env.NEXT_PUBLIC_API_URL
-        ?.trim()
-        .replace(/\/+$/, "");
-
     // Fetch reviews belonging to the logged-in buyer
     const fetchReviews = useCallback(async () => {
-        if (!apiUrl) {
-            toast.error("API URL is missing.");
-            setLoading(false);
-            return;
-        }
-
         try {
             const response = await fetch(
-                `${apiUrl}/api/reviews/my-reviews`,
+                `/api/backend/reviews/my-reviews`,
                 {
                     credentials: "include",
                     cache: "no-store",
@@ -97,7 +87,7 @@ export default function BuyerReviewsPage() {
                 (result.data || []).map(async (review) => {
                     try {
                         const productResponse = await fetch(
-                            `${apiUrl}/api/products/${encodeURIComponent(
+                            `/api/backend/products/${encodeURIComponent(
                                 String(review.productId)
                             )}`,
                             { cache: "no-store" }
@@ -133,7 +123,7 @@ export default function BuyerReviewsPage() {
         } finally {
             setLoading(false);
         }
-    }, [apiUrl]);
+    }, []);
 
     useEffect(() => {
         if (isPending) return;
@@ -165,16 +155,11 @@ export default function BuyerReviewsPage() {
             return;
         }
 
-        if (!apiUrl) {
-            toast.error("API URL is missing.");
-            return;
-        }
-
         try {
             setSaving(true);
 
             const response = await fetch(
-                `${apiUrl}/api/reviews/${encodeURIComponent(reviewId)}`,
+                `/api/backend/reviews/${encodeURIComponent(reviewId)}`,
                 {
                     method: "PATCH",
                     headers: {
@@ -218,16 +203,11 @@ export default function BuyerReviewsPage() {
 
         if (!confirmed) return;
 
-        if (!apiUrl) {
-            toast.error("API URL is missing.");
-            return;
-        }
-
         try {
             setDeletingId(reviewId);
 
             const response = await fetch(
-                `${apiUrl}/api/reviews/${encodeURIComponent(reviewId)}`,
+                `/api/backend/reviews/${encodeURIComponent(reviewId)}`,
                 {
                     method: "DELETE",
                     credentials: "include",

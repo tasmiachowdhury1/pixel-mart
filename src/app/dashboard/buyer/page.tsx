@@ -50,12 +50,8 @@ const BuyerDashboard = () => {
 
         const fetchDashboardStats = async () => {
             try {
-                const apiUrl = process.env.NEXT_PUBLIC_API_URL
-                    ?.trim()
-                    .replace(/\/+$/, "");
-
                 const response = await fetch(
-                    `${apiUrl}/api/orders/my-orders`,
+                    `/api/backend/orders/my-orders`,
                     {
                         credentials: "include",
                         cache: "no-store",
@@ -102,12 +98,8 @@ const BuyerDashboard = () => {
 
         const fetchReviewCount = async () => {
             try {
-                const apiUrl = process.env.NEXT_PUBLIC_API_URL
-                    ?.trim()
-                    .replace(/\/+$/, "");
-
                 const response = await fetch(
-                    `${apiUrl}/api/reviews/my-reviews`,
+                    `/api/backend/reviews/my-reviews`,
                     {
                         credentials: "include",
                         cache: "no-store",

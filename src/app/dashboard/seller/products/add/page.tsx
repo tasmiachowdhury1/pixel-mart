@@ -23,8 +23,6 @@ import {
     SectionCard,
 } from "@/components/dashboard";
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL;
-
 const categories = [
     "Graphics & Illustrations",
     "UI/UX Design",
@@ -131,7 +129,7 @@ export default function AddProductPage() {
         try {
             setLoading(true);
 
-            const response = await fetch(`${API_URL}/api/sellers/my-products`, {
+            const response = await fetch(`/api/backend/sellers/my-products`, {
                 method: "POST",
                 credentials: "include",
                 headers: {

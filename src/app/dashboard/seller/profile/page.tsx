@@ -24,8 +24,6 @@ import {
 } from "@/components/dashboard";
 import { defer } from "@/lib/defer";
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL;
-
 interface SellerProfile {
     name: string;
     email: string;
@@ -56,7 +54,7 @@ export default function SellerProfilePage() {
             setError("");
 
             const response = await fetch(
-                `${API_URL}/api/sellers/profile`,
+                `/api/backend/sellers/profile`,
                 {
                     method: "GET",
                     credentials: "include",
@@ -146,7 +144,7 @@ export default function SellerProfilePage() {
             setSaving(true);
 
             const response = await fetch(
-                `${API_URL}/api/sellers/profile`,
+                `/api/backend/sellers/profile`,
                 {
                     method: "PATCH",
                     credentials: "include",
