@@ -252,9 +252,11 @@ export default function ProductDetailsPage() {
         typeof product.discountPrice === "number" &&
         product.discountPrice < product.price;
 
-    const displayPrice = hasDiscount
-        ? product.discountPrice!
-        : product.price;
+    // `price` may be missing or a string straight from the API; coercing it
+    // here keeps the `.toFixed(2)` calls below from throwing on render.
+    const displayPrice = Number(
+        hasDiscount ? product.discountPrice! : product.price
+    ) || 0;
 
     const discountPercentage = hasDiscount
         ? Math.round(
@@ -582,7 +584,7 @@ export default function ProductDetailsPage() {
 
                                     {hasDiscount && (
                                         <span className="text-lg text-[#A18BA5] line-through">
-                                            ${product.price.toFixed(2)}
+                                            ${(Number(product.price) || 0).toFixed(2)}
                                         </span>
                                     )}
                                 </div>

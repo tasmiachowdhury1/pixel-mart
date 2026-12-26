@@ -232,7 +232,7 @@ export default function CustomerReviews() {
                                     )}
 
                                     <span className="ml-2 text-sm font-bold text-[#401047]">
-                                        {review.rating.toFixed(1)}
+                                        {(Number(review.rating) || 0).toFixed(1)}
                                     </span>
                                 </div>
 

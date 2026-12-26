@@ -299,19 +299,24 @@ export default function SellerApplicationsPage() {
                                                 className="text-[#59349A]"
                                             />
                                             <h4 className="font-bold text-[#401047]">
-                                                {application.sellerApplication.storeName}
+                                                {application.sellerApplication
+                                                    ?.storeName ||
+                                                    "Unnamed Store"}
                                             </h4>
                                         </div>
 
                                         <p className="mt-3 text-sm leading-7 text-[#77718B]">
-                                            {application.sellerApplication.storeDescription}
+                                            {application.sellerApplication
+                                                ?.storeDescription ||
+                                                "No store description provided."}
                                         </p>
 
                                         <div className="mt-4 flex flex-wrap items-center gap-2 text-xs text-[#77718B]">
                                             <CalendarDays size={14} />
                                             Submitted:{" "}
                                             {new Date(
-                                                application.sellerApplication.submittedAt
+                                                application.sellerApplication
+                                                    ?.submittedAt
                                             ).toLocaleDateString("en-US", {
                                                 year: "numeric",
                                                 month: "long",

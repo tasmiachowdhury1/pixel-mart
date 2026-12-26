@@ -70,7 +70,11 @@ export default function SellerProfilePage() {
                 );
             }
 
-            setProfile(result.data);
+            // Spread, never assign: a `success: true` response without
+            // `data` would otherwise store `undefined`, and the form below
+            // reads profile.name / profile.image / storeDescription.length
+            // unconditionally on every render.
+            setProfile({ ...emptyProfile, ...result.data });
         } catch (error) {
             const message =
                 error instanceof Error
@@ -169,7 +173,9 @@ export default function SellerProfilePage() {
                 );
             }
 
-            setProfile(result.data);
+            // Merge into the previous value so a response without `data`
+            // keeps the user's edits instead of blanking the whole form.
+            setProfile((previous) => ({ ...previous, ...result.data }));
             toast.success("Seller profile updated successfully!");
         } catch (error) {
             toast.error(

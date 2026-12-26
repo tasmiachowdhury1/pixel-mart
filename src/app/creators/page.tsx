@@ -94,7 +94,12 @@ export default function ExploreCreatorsPage() {
                 const result: CreatorsApiResponse = await response.json();
 
                 if (result.success) {
-                    setCreators(result.creators);
+                    // `Array.isArray`, not a bare assign: `creators` is
+                    // .filter()/.reduce()'d on every render below, so an
+                    // undefined value would take down the whole page.
+                    setCreators(
+                        Array.isArray(result.creators) ? result.creators : []
+                    );
                 } else {
                     throw new Error(result.message || "Failed to load creators");
                 }
@@ -110,7 +115,9 @@ export default function ExploreCreatorsPage() {
     }, []);
 
     const filteredCreators = creators.filter((creator) =>
-        creator.name.toLowerCase().includes(search.toLowerCase())
+        // Legacy/Google accounts can have no `name`; `|| ""` keeps the
+        // search box from crashing the page on render.
+        (creator.name || "").toLowerCase().includes(search.toLowerCase())
     );
 
     const totalProducts = creators.reduce(

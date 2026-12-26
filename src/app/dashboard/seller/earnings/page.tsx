@@ -158,13 +158,16 @@ export default function SellerEarningsPage() {
     const filteredOrders = orders.filter((order) => {
         const keyword = search.toLowerCase();
 
-        return (
-            order._id.toLowerCase().includes(keyword) ||
-            order.buyerName?.toLowerCase().includes(keyword) ||
-            order.buyerEmail?.toLowerCase().includes(keyword) ||
-            order.items.some((item) =>
-                item.name.toLowerCase().includes(keyword)
-            )
+        // This runs on every render, before the loading branch. One order
+        // missing `_id`, `items` or an item `name` would otherwise throw
+        // here and blank the entire earnings page.
+        return Boolean(
+            (order._id || "").toLowerCase().includes(keyword) ||
+                order.buyerName?.toLowerCase().includes(keyword) ||
+                order.buyerEmail?.toLowerCase().includes(keyword) ||
+                order.items?.some((item) =>
+                    item.name?.toLowerCase().includes(keyword)
+                )
         );
     });
 

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useEffect } from "react";
 import { motion } from "framer-motion";
 import {
     AlertTriangle,
@@ -24,6 +25,14 @@ export default function Error({
     reset?: () => void;
 }) {
     const handleRetry = retry ?? reset ?? (() => {});
+
+    // The UI deliberately shows no message, so this console entry is the only
+    // place the real cause surfaces. `error` may not be an Error instance — a
+    // value thrown in a Client Component is forwarded as-is — so log it whole
+    // rather than reading `.message` off it.
+    useEffect(() => {
+        console.error("Route error boundary caught:", error);
+    }, [error]);
 
     return (
         <main className="relative flex min-h-[70vh] items-center justify-center overflow-hidden bg-[#FDF5F3] px-5 py-16">

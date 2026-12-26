@@ -294,11 +294,20 @@ export default function SellerOrdersPage() {
                     <>
                         <div className="divide-y divide-[#F0E8F2]">
                             {filteredOrders.map((order, index) => {
-                                const isExpanded = selectedOrder === order._id;
+                                // The fetch only proves HTTP success, not
+                                // shape. Normalising here keeps a row that is
+                                // missing `_id` or `items` from throwing in
+                                // the JSX below and blanking the whole page.
+                                const orderId = order._id || "";
+                                const items = Array.isArray(order.items)
+                                    ? order.items
+                                    : [];
+
+                                const isExpanded = selectedOrder === orderId;
 
                                 return (
                                     <motion.div
-                                        key={order._id}
+                                        key={orderId}
                                         initial={{ opacity: 0, y: 10 }}
                                         animate={{ opacity: 1, y: 0 }}
                                         transition={{ delay: index * 0.04 }}
@@ -310,7 +319,7 @@ export default function SellerOrdersPage() {
                                             <div className="min-w-0 flex-1">
                                                 <div className="mb-3 flex flex-wrap items-center gap-2">
                                                     <span className="rounded-full bg-[#F3EAFB] px-3 py-1 text-xs font-bold text-[#59349A] ring-1 ring-inset ring-[#E8CFF0]">
-                                                        #{order._id.slice(-8).toUpperCase()}
+                                                        #{orderId.slice(-8).toUpperCase()}
                                                     </span>
 
                                                     <span className="inline-flex items-center gap-1.5 rounded-full bg-green-50 px-3 py-1 text-xs font-semibold text-green-700 ring-1 ring-inset ring-green-200">
@@ -336,8 +345,8 @@ export default function SellerOrdersPage() {
                                                 </div>
 
                                                 <p className="mt-3 text-sm font-medium text-[#401047]">
-                                                    {order.items.length} product type
-                                                    {order.items.length !== 1 ? "s" : ""}
+                                                    {items.length} product type
+                                                    {items.length !== 1 ? "s" : ""}
                                                     {" · "}
                                                     {order.totalItems} unit
                                                     {order.totalItems !== 1 ? "s" : ""}
@@ -396,7 +405,7 @@ export default function SellerOrdersPage() {
                                                 </div>
 
                                                 <div className="space-y-3">
-                                                    {order.items.map((item, itemIndex) => (
+                                                    {items.map((item, itemIndex) => (
                                                         <div
                                                             key={`${item.productId}-${itemIndex}`}
                                                             className="flex flex-col gap-3 rounded-xl border border-[#EEE5F0] bg-white p-3 sm:flex-row sm:items-center"

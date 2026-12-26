@@ -129,8 +129,10 @@ function UserAvatar({
     user: DashboardUser;
     className?: string;
 }) {
+    // OAuth and legacy accounts can have a null/undefined name; trimming it
+    // here keeps every dashboard avatar from throwing on render.
     const initial =
-        user.name.trim().charAt(0).toUpperCase() || "?";
+        (user.name ?? "").trim().charAt(0).toUpperCase() || "?";
 
     if (user.image) {
         return (

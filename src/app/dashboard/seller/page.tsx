@@ -399,7 +399,9 @@ export default function SellerDashboard() {
                                 color: "#27866A",
                             },
                         ]}
-                        valueFormatter={(value) => `$${value.toFixed(2)}`}
+                        valueFormatter={(value) =>
+                            `$${(Number(value) || 0).toFixed(2)}`
+                        }
                         emptyLabel="No earnings recorded yet — make your first sale!"
                         delay={0.05}
                     />

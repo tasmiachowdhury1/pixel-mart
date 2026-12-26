@@ -78,10 +78,16 @@ function formatAmount(amount?: number, currency?: string) {
     const value = Number(amount) || 0;
     const code = (currency || "USD").toUpperCase();
 
-    return value.toLocaleString("en-US", {
-        style: "currency",
-        currency: code === "USD" ? "USD" : code,
-    });
+    try {
+        return value.toLocaleString("en-US", {
+            style: "currency",
+            currency: code,
+        });
+    } catch {
+        // A non-ISO string ("US$", "dollars") makes Intl throw RangeError
+        // during render and would blank the payments page.
+        return `${value.toFixed(2)} ${code}`;
+    }
 }
 
 function StatusBadge({ status }: { status?: string }) {

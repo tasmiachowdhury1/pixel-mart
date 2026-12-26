@@ -236,12 +236,16 @@ export default function CheckoutPage() {
         );
     }
 
+    // Normalise once: `product.price` can be missing or arrive as a string,
+    // and `.toFixed(2)` on either throws during render.
+    const unitPrice = Number(product.price) || 0;
+
     const displayPrice =
         typeof product.discountPrice === "number" &&
             product.discountPrice > 0 &&
             product.discountPrice < product.price
             ? product.discountPrice
-            : product.price;
+            : unitPrice;
 
     const userName = session?.user?.name || "";
     const userEmail = session?.user?.email || "";
@@ -492,7 +496,7 @@ export default function CheckoutPage() {
                                     Product Price
                                 </span>
                                 <span className="font-semibold text-[#401047]">
-                                    ${product.price.toFixed(2)}
+                                    ${unitPrice.toFixed(2)}
                                 </span>
                             </div>
 
@@ -505,7 +509,7 @@ export default function CheckoutPage() {
                                         </span>
                                         <span className="font-semibold text-[#59349A]">
                                             -${(
-                                                product.price -
+                                                unitPrice -
                                                 product.discountPrice
                                             ).toFixed(2)}
                                         </span>

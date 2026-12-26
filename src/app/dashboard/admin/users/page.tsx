@@ -66,6 +66,19 @@ const roleStyles = {
     },
 };
 
+// Accounts created before `role` had a default can arrive with no role at
+// all. Indexing roleStyles with `undefined` yields `undefined`, and reading
+// `.icon` off it throws mid-render — inside `users.map`, which would take
+// down the whole admin users page.
+const FALLBACK_ROLE_STYLE = {
+    label: "User",
+    icon: UserRound,
+    className: "bg-gray-100 text-gray-700 border-gray-200",
+};
+
+const getRoleStyle = (role: string | null | undefined) =>
+    roleStyles[role as keyof typeof roleStyles] ?? FALLBACK_ROLE_STYLE;
+
 export default function AdminUsersPage() {
     const [users, setUsers] = useState<AdminUser[]>([]);
     const [loading, setLoading] = useState(true);
@@ -120,8 +133,19 @@ export default function AdminUsersPage() {
                 throw new Error(result.message || "Failed to fetch users.");
             }
 
-            setUsers(result.data || []);
-            setPagination(result.pagination);
+            // Array.isArray rather than `|| []` — a truthy non-array would
+            // reach `users.map(...)` and throw during render.
+            setUsers(Array.isArray(result.data) ? result.data : []);
+
+            // Defaults first so a missing/partial `pagination` cannot leave
+            // `undefined` in fields rendered unconditionally below.
+            setPagination({
+                totalUsers: 0,
+                currentPage: 1,
+                totalPages: 1,
+                pageSize: 10,
+                ...result.pagination,
+            });
         } catch (err) {
             const message =
                 err instanceof Error ? err.message : "Something went wrong.";
@@ -465,7 +489,9 @@ export default function AdminUsersPage() {
 
                                     <tbody className="divide-y divide-[#F0E5F2]">
                                         {users.map((user) => {
-                                            const role = roleStyles[user.role];
+                                            const role = getRoleStyle(
+                                                user.role
+                                            );
                                             const RoleIcon = role.icon;
 
                                             return (
@@ -593,7 +619,7 @@ export default function AdminUsersPage() {
                             {/* Mobile User Cards */}
                             <div className="divide-y divide-[#F0E5F2] md:hidden">
                                 {users.map((user) => {
-                                    const role = roleStyles[user.role];
+                                    const role = getRoleStyle(user.role);
                                     const RoleIcon = role.icon;
 
                                     return (

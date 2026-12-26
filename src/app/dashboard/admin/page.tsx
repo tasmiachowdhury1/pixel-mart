@@ -211,19 +211,37 @@ export default function AdminDashboard() {
                     );
                 }
 
-                setOverview(overviewResult.data);
+                // `data` is spread, never assigned: a `success: true`
+                // response without `data` must not replace the state with
+                // `undefined`, because lines below dereference it on every
+                // render — including this one.
+                setOverview({ ...initialOverview, ...overviewResult.data });
 
                 // Charts are supplementary — a failure here should not
                 // blank the whole dashboard.
                 try {
                     const chartsResult = await chartsResponse.json();
 
+                    // `|| []` only rejects nullish values, so a truthy
+                    // non-array (an object) would reach `.map()` and throw
+                    // during render. Array.isArray is the actual contract.
                     if (chartsResponse.ok && chartsResult.success) {
                         setCharts({
-                            monthlySales: chartsResult.monthlySales || [],
-                            monthlyUsers: chartsResult.monthlyUsers || [],
-                            categoryDistribution:
-                                chartsResult.categoryDistribution || [],
+                            monthlySales: Array.isArray(
+                                chartsResult.monthlySales
+                            )
+                                ? chartsResult.monthlySales
+                                : [],
+                            monthlyUsers: Array.isArray(
+                                chartsResult.monthlyUsers
+                            )
+                                ? chartsResult.monthlyUsers
+                                : [],
+                            categoryDistribution: Array.isArray(
+                                chartsResult.categoryDistribution
+                            )
+                                ? chartsResult.categoryDistribution
+                                : [],
                         });
                     }
                 } catch {

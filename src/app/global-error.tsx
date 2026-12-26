@@ -1,5 +1,7 @@
 "use client";
 
+import { useEffect } from "react";
+
 /**
  * Last-resort error boundary for the root layout. It replaces the whole
  * document (including the root layout), so it renders its own <html> and
@@ -16,6 +18,13 @@ export default function GlobalError({
     reset?: () => void;
 }) {
     const handleRetry = retry ?? reset ?? (() => {});
+
+    // Same reason as app/error.tsx: the fallback UI shows no message, so the
+    // real cause must be logged or it is lost entirely. `error` may be any
+    // thrown value, not necessarily an Error.
+    useEffect(() => {
+        console.error("Global error boundary caught:", error);
+    }, [error]);
 
     return (
         <html lang="en">

@@ -295,7 +295,8 @@ export default function CreatorProfilePage() {
         );
     }
 
-    const formatPrice = (price: number) => `$${price.toFixed(2)}`;
+    const formatPrice = (price: number) =>
+        `$${(Number(price) || 0).toFixed(2)}`;
 
     const initial = (creator.name || "C").charAt(0).toUpperCase();
 
