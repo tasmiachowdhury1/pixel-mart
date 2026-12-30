@@ -205,7 +205,7 @@ const LoginPage = () => {
 
             await authClient.signIn.social({
                 provider: "google",
-                callbackURL: "/auth/callback",
+                callbackURL: "/",
             });
         } catch {
             setError("Google login failed. Please try again.");
